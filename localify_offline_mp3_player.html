@@ -3226,7 +3226,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      min-height: 44px;
+      min-height: 40px;
       padding: 0 14px;
       list-style: none;
       cursor: pointer;
@@ -3285,24 +3285,21 @@
     }
 
     .focus-alarm .settings-row {
-      padding: 12px 0;
-      gap: 12px;
-    }
-
-    .focus-alarm .settings-row:first-child {
-      padding-top: 4px;
-    }
-
-    .focus-alarm .settings-row + .settings-row {
-      border-top: 1px solid var(--fp-divider);
-    }
-
-    .focus-alarm .settings-row.stacked {
+      padding: 8px 0;
       gap: 10px;
     }
 
+    .focus-alarm .settings-row:first-child {
+      padding-top: 2px;
+    }
+
+    .focus-alarm .settings-row.stacked {
+      gap: 8px;
+      padding-bottom: 10px;
+    }
+
     .focus-alarm .settings-row:not(.stacked) {
-      align-items: flex-start;
+      align-items: center;
     }
 
     .focus-alarm .settings-row:not(.stacked) > .settings-label {
@@ -3317,21 +3314,47 @@
     }
 
     .focus-alarm .settings-hint {
-      margin-top: 3px;
+      margin-top: 2px;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.4;
       color: var(--fp-hint);
       text-wrap: pretty;
     }
 
-    .focus-alarm .settings-row-head {
-      align-items: center;
+    .focus-alarm .settings-hint:empty {
+      display: none;
+    }
+
+    /* Volume: label, slider and value on one line */
+    .focus-alarm .settings-row.focus-vol-row > .settings-label {
+      flex: 0 0 auto;
+      width: 132px;
+      white-space: nowrap;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .focus-alarm .focus-vol-row .speed-range-slider {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+    }
+
+    .focus-alarm .settings-row.stacked + .focus-vol-row {
+      border-top: 1px solid var(--fp-divider);
+      padding-top: 10px;
+    }
+
+    .focus-alarm .focus-vol-row + .settings-row:not(.focus-vol-row) {
+      border-top: 1px solid var(--fp-divider);
+      margin-top: 2px;
     }
 
     .focus-alarm .settings-value {
       flex-shrink: 0;
-      min-width: 42px;
-      padding: 2px 8px;
+      min-width: 40px;
+      padding: 1px 6px;
+      font-size: 12px;
       border-radius: var(--radius-full);
       background: rgba(var(--fg-rgb), 0.07);
       color: var(--text-primary);
@@ -3340,9 +3363,21 @@
 
     .focus-alarm .focus-custom-actions .btn-secondary,
     .focus-alarm .focus-custom-actions .btn-ghost {
-      min-height: 32px;
-      padding: 0 12px;
+      min-height: 28px;
+      padding: 0 10px;
       font-size: 12px;
+    }
+
+    .focus-alarm .focus-sound-list {
+      gap: 4px;
+    }
+
+    .focus-alarm .focus-sound [role="radio"] {
+      padding: 6px 9px;
+    }
+
+    .focus-alarm .focus-preview {
+      width: 30px;
     }
 
     .focus-big {
@@ -7377,29 +7412,25 @@
           </div>
         </div>
 
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-            <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
-          </div>
+        <div class="settings-row focus-vol-row">
+          <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
           <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
+          <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
         </div>
 
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setFocusDuck">Music Volume While Ringing<span class="settings-hint">Fades back up when you stop the alarm.</span></label>
-            <span class="settings-value" id="setFocusDuckValue">15%</span>
-          </div>
+        <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
+          <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
           <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
+          <span class="settings-value" id="setFocusDuckValue">15%</span>
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setFocusNotifyLabel">Desktop Notification<span class="settings-hint" id="setFocusNotifyHint">Alerts you even in the background.</span></span>
+          <span class="settings-label" id="setFocusNotifyLabel">Desktop Notification<span class="settings-hint" id="setFocusNotifyHint"></span></span>
           <button type="button" class="switch" id="setFocusNotify" role="switch" aria-checked="false" aria-labelledby="setFocusNotifyLabel"></button>
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setFocusVibrateLabel">Vibrate<span class="settings-hint">On phones that support it.</span></span>
+          <span class="settings-label" id="setFocusVibrateLabel">Vibrate</span>
           <button type="button" class="switch" id="setFocusVibrate" role="switch" aria-checked="true" aria-labelledby="setFocusVibrateLabel"></button>
         </div>
       </div>
@@ -13150,7 +13181,7 @@
         const blocked = 'Notification' in window && Notification.permission === 'denied';
         d.notifyHint.textContent = !('Notification' in window) ? 'Not supported in this browser.'
           : blocked ? 'Blocked for this page in your browser settings.'
-          : 'Alerts you even in the background.';
+          : '';
       }
 
       function resetPitchFocusSettings() {
