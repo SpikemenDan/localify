@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- A song that won't play now shows one message instead of two. Songs that fail back to back share a single message, and if nothing in the queue can play, the player stops instead of skipping round forever.
 - **Now Playing is first in the side bar**, and its screen is new: big cover art, then title, then artist, with a soft glow that moves with the bass.
 - **Shuffle picks the whole order up front.** Up Next shows exactly what will play, and the same order comes back after a reload.
 - **Edit Up Next**: drag the grip to reorder (mouse or touch) or press Alt + ↑ / ↓. Each song has Play Now, Play Next, Move to End and Remove, with Undo.
