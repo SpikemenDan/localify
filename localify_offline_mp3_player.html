@@ -2943,6 +2943,81 @@
       .speed-popover { width: min(300px, calc(100vw - 24px)); }
     }
 
+    /* Speed popover: solid body, step keys and a recessed readout */
+    .speed-popover {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--bg-elevated);
+      box-shadow:
+        inset 0 1px 0 rgba(var(--fg-rgb), 0.07),
+        0 1px 2px rgba(0, 0, 0, 0.25),
+        0 18px 40px -8px rgba(0, 0, 0, 0.5);
+      transform-origin: calc(100% - 28px) 100%;
+    }
+    .speed-stepper {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .speed-step-btn {
+      flex: 0 0 38px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(var(--fg-rgb), 0.1);
+      background: linear-gradient(rgba(var(--fg-rgb), 0.09), rgba(var(--fg-rgb), 0.035));
+      color: var(--text-secondary);
+      box-shadow: inset 0 1px 0 rgba(var(--fg-rgb), 0.08), 0 1px 0 rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: color var(--transition-fast), background var(--transition-fast), transform 60ms ease, box-shadow 60ms ease;
+    }
+    .speed-step-btn svg { pointer-events: none; }
+    .speed-step-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: linear-gradient(rgba(var(--fg-rgb), 0.13), rgba(var(--fg-rgb), 0.06));
+    }
+    .speed-step-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      color: var(--accent);
+      background: rgba(var(--fg-rgb), 0.04);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .speed-step-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .speed-step-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      box-shadow: none;
+    }
+    .speed-popover .speed-stepper .speed-val-badge {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      border-radius: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      background: rgba(var(--fg-rgb), 0.05);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(var(--fg-rgb), 0.05);
+    }
+    .speed-val-badge.bump-up { animation: speedBumpUp 160ms ease-out; }
+    .speed-val-badge.bump-down { animation: speedBumpDown 160ms ease-out; }
+    @keyframes speedBumpUp { from { transform: translateY(2px); } to { transform: none; } }
+    @keyframes speedBumpDown { from { transform: translateY(-2px); } to { transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .speed-val-badge.bump-up, .speed-val-badge.bump-down { animation: none; }
+      .speed-step-btn:active:not(:disabled) { transform: none; }
+    }
+
     /* ==========================================================================
        [Focus] Lock-in timer: top-bar chip, popover, time's-up alert, settings
        ========================================================================== */
@@ -6444,10 +6519,17 @@
           <div class="speed-popover" id="speedPopover" role="dialog" aria-label="Speed and Sound">
             <div class="speed-popover-header">
               <span class="sp-title">Speed and Sound</span>
-              <span class="speed-val-badge" id="speedValueBadge">1x</span>
             </div>
 
             <section class="sp-section" aria-label="Speed">
+              <h3 class="sp-label" aria-hidden="true">Speed</h3>
+              <div class="speed-stepper" id="speedStepper" role="group" aria-label="Step Speed">
+                <button type="button" class="speed-step-btn" data-step="-0.1" aria-label="Slower by 0.1x" title="−0.1x  ([)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6l-6 6 6 6"/><path d="M19 6l-6 6 6 6"/></svg></button>
+                <button type="button" class="speed-step-btn" data-step="-0.05" aria-label="Slower by 0.05x" title="−0.05x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <span class="speed-val-badge" id="speedValueBadge" aria-live="polite">1x</span>
+                <button type="button" class="speed-step-btn" data-step="0.05" aria-label="Faster by 0.05x" title="+0.05x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
+              </div>
               <div class="speed-slider-row">
                 <input type="range" id="speedSlider" min="0.25" max="3" step="0.05" value="1" class="speed-range-slider" aria-label="Speed">
                 <div class="speed-range-labels">
@@ -7503,6 +7585,7 @@
         speedValueBadge: $('speedValueBadge'),
         speedSlider: $('speedSlider'),
         speedPresetsGrid: $('speedPresetsGrid'),
+        speedStepper: $('speedStepper'),
         btnSpeedReset: $('btnSpeedReset'),
         btnVisualizerToggle: $('btnVisualizerToggle'),
         btnMute: $('btnMute'),
@@ -9642,7 +9725,35 @@
             btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.speed) - val) < 0.01);
           });
         }
+        if (dom.speedStepper) {
+          const [min, max] = speedSliderRange();
+          dom.speedStepper.querySelectorAll('.speed-step-btn').forEach(btn => {
+            const d = parseFloat(btn.dataset.step);
+            btn.disabled = d < 0 ? val <= min : val >= max;
+          });
+        }
         pitchUpdateUI();   // [Pitch] preset name on the badge, semitone readout
+      }
+
+      function speedSliderRange() {
+        const s = dom.speedSlider;
+        const min = s ? parseFloat(s.min) : 0.25, max = s ? parseFloat(s.max) : 3;
+        return [Number.isFinite(min) ? min : 0.25, Number.isFinite(max) ? max : 3];
+      }
+
+      // Step buttons: clamp to the slider's range, round to 0.01 so 1.1 + 0.05 is 1.15,
+      // then go through setPlaybackSpeed like the slider does.
+      function stepPlaybackSpeed(delta) {
+        const [min, max] = speedSliderRange();
+        const next = Math.round(Math.min(max, Math.max(min, state.playbackRate + delta)) * 100) / 100;
+        if (next === state.playbackRate) return;
+        setPlaybackSpeed(next);
+        const badge = dom.speedValueBadge;
+        if (badge) {
+          badge.classList.remove('bump-up', 'bump-down');
+          void badge.offsetWidth;   // restart the nudge animation
+          badge.classList.add(delta > 0 ? 'bump-up' : 'bump-down');
+        }
       }
 
       function clearLibrary() {
@@ -11042,6 +11153,14 @@
           if (!btn) return;
           const target = parseFloat(btn.dataset.speed);
           if (!Number.isNaN(target)) setPlaybackSpeed(target, true);
+        });
+      }
+      if (dom.speedStepper) {
+        dom.speedStepper.addEventListener('click', (e) => {
+          const btn = e.target.closest('.speed-step-btn');
+          if (!btn || btn.disabled) return;
+          const d = parseFloat(btn.dataset.step);
+          if (!Number.isNaN(d)) stepPlaybackSpeed(d);
         });
       }
       if (dom.btnSpeedReset) dom.btnSpeedReset.addEventListener('click', () => { setPitchReverb(0); setPlaybackSpeed(1, true); });
