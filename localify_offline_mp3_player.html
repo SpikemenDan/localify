@@ -16403,6 +16403,45 @@ self.onmessage = async (e) => {
         const pref = () => T.prefs();
         const norm = T.norm;
 
+        /* ---------------- Same recording? ---------------- */
+        // A lookup only fills in a song's title, album, year, track and cover when it found the same
+        // recording: about as long as the file, and the same kind of version. An extended cut, a remix
+        // or a YouTube upload keeps its own name instead of taking the album version's details.
+        // Entries made before this check (no `lv`) are looked up again once.
+        const LEN_SLACK_S = 10;       // seconds a match may differ by (a little silence at either end)
+        const LEN_SLACK_PART = 0.07;  // or this share of the song's length, if more
+        const RE_VERSION = /\b(extended|re-?mix(?:ed)?|rework|flip|bootleg|mash-?up|medley|live|acoustic|unplugged|instrumental|karaoke|cover|demo|reprise|orchestral|piano|slowed|reverb|sped\s*up|nightcore|daycore|bass\s*boost(?:ed)?|8d|loop(?:ed)?|traileri[sz]ed|hours?)\b/gi;
+        /** Version words in a title's brackets or after " - ": "Song (Extended Remix)" → {extended, remix} */
+        function versionWords(title) {
+          const s = String(title || '');
+          const parts = [...s.matchAll(/[\(\[]([^\)\]]*)[\)\]]/g)].map(m => m[1]);
+          const dash = s.split(/\s+[-–—]\s+/);
+          if (dash.length > 1) parts.push(dash.slice(1).join(' '));
+          const out = new Set();
+          for (const p of parts) {
+            for (const m of p.matchAll(RE_VERSION)) {
+              // "Re-Mixed" → remix, "Bass Boosted" → bassboost, "Hours" → hour…
+              out.add(m[1].toLowerCase().replace(/[\s-]+/g, '').replace(/^(remix|bassboost|loop|hour|traileri).*/, '$1'));
+            }
+          }
+          return out;
+        }
+        function sameVersion(a, b) {
+          const x = versionWords(a), y = versionWords(b);
+          return x.size === y.size && [...x].every(w => y.has(w));
+        }
+        /** len, dur in seconds; unknown lengths don't count against a match */
+        function lenFits(len, dur) {
+          if (!(len > 0) || !(dur > 0)) return true;
+          return Math.abs(len - dur) <= Math.max(LEN_SLACK_S, dur * LEN_SLACK_PART);
+        }
+        /** Filled in from a lookup before the same-recording check, and not answered by the user */
+        function needsRecheck(e) {
+          if (!e || typeof e !== 'object' || e.lv || e.state === 'unsorted' || !e.src) return false;
+          const srcs = Object.values(e.src);
+          return srcs.some(s => s === 'mb' || s === 'itunes') && !srcs.includes('user');
+        }
+
         /* ---------------- Storage ---------------- */
         function loadDetails() {
           const d = loadJSON(STORAGE_KEYS.SONG_DETAILS, {});
@@ -16474,6 +16513,7 @@ self.onmessage = async (e) => {
           if (!pref().autoFill) return;
           const e = details[keyOf(track)];
           if (e === 'ok') return;
+          if (needsRecheck(e)) { track.afState = 'unsorted'; patchTrackEverywhere(track); enqueue(track); return; }
           if (e && e.state !== 'unsorted') { overlay(track, e); updateChip(); return; }
           if (e) { track.afState = 'unsorted'; patchTrackEverywhere(track); }
           enqueue(track);
@@ -16661,20 +16701,31 @@ self.onmessage = async (e) => {
               const readings = [{ title: ti.v, artist: ar ? ar.v : '' }];
               if (pair && !(T.sameish(pair.title, ti.v) && T.sameish(pair.artist, ar ? ar.v : ''))) readings.push(pair);
               const fits = (r, x) => T.sameish(r.title, x.title) && (!x.artist || !r.artist || T.sameish(r.artist, x.artist));
+              // The same recording as the file: about as long, and the same kind of version (see "Same recording?")
+              const dur = +track.duration || 0;
+              const sameRec = (r, x) => lenFits(r.len, dur) && sameVersion(r.title, x.title);
 
               // MusicBrainz: one reading at a time, the other only if the first finds nothing that fits
               let mbGood = 0, confirmed = null;
               for (const x of readings) {
                 const recs = await mbSearch(x.title, x.artist);
-                // The exact title before remixes and versions ("Get Lucky (… remix)"); otherwise keep MusicBrainz's order
+                // The same recording first, then the exact title before remixes and versions ("Get Lucky (… remix)");
+                // otherwise keep MusicBrainz's order
                 const exact = (r) => (norm(r.title) === norm(x.title) ? 0 : 1);
-                recs.sort((a, b) => exact(a) - exact(b));
+                const other = (r) => (sameRec(r, x) ? 0 : 1);
+                recs.sort((a, b) => other(a) - other(b) || exact(a) - exact(b));
                 for (const r of recs.slice(0, 3)) {
                   if (r.score < 60) continue;
                   if (exact(r) && recs[0] && !exact(recs[0])) continue;   // a remix when the plain song was found too
                   let c = (r.score / 100) * CONF.mb;
                   if (!T.sameish(r.title, x.title)) c *= 0.5;
                   if (x.artist && r.artist && !T.sameish(r.artist, x.artist)) c *= 0.8;
+                  if (other(r)) {
+                    // Another version of the song (a different length, or a remix of it): it still names the artist
+                    if (fits(r, x) && c >= 0.7 && !confirmed) confirmed = x;
+                    add('artist', r.artist, 'mb', c * 0.8);
+                    continue;
+                  }
                   if (fits(r, x) && c > mbGood) { mbGood = c; if (c >= 0.7) confirmed = x; }
                   add('title', r.title, 'mb', c);
                   add('artist', r.artist, 'mb', c);
@@ -16697,21 +16748,25 @@ self.onmessage = async (e) => {
                 for (const r of hits) {
                   const x = readings.find(rd => fits(r, rd));
                   if (!x) continue;
-                  const c = CONF.itunes * (x.artist && r.artist ? 1 : 0.75);
-                  if (!best || c > best.c) best = { r, x, c };
+                  const same = sameRec(r, x);
+                  const c = CONF.itunes * (x.artist && r.artist ? 1 : 0.75) * (same ? 1 : 0.8);
+                  if (!best || (same && !best.same) || (same === best.same && c > best.c)) best = { r, x, c, same };
                 }
                 if (best) {
-                  const { r, x, c } = best;
+                  const { r, x, c, same } = best;
                   if (!confirmed && x.artist) confirmed = x;
                   // iTunes credits list every artist ("A, B & C"): back up the name we already had instead
                   const credit = x.artist && T.sameish(r.artist, x.artist) && norm(r.artist) !== norm(x.artist);
-                  add('title', T.sameish(r.title, x.title) && r.title.length > x.title.length + 2 ? x.title : r.title, 'itunes', c);
                   add('artist', credit ? x.artist : r.artist, 'itunes', credit ? c * 0.7 : c);
-                  if (r.album) add('album', r.album, 'itunes', c * (r.single ? 0.6 : 0.85));
-                  add('year', r.year, 'itunes', c * 0.8);
                   add('genre', r.genre, 'itunes', c * 0.9);
-                  if (!r.single) add('track', r.track, 'itunes', c * 0.7);
-                  art = r.art;
+                  // Another version of the song: its title, album, year and cover aren't this file's
+                  if (same) {
+                    add('title', T.sameish(r.title, x.title) && r.title.length > x.title.length + 2 ? x.title : r.title, 'itunes', c);
+                    if (r.album) add('album', r.album, 'itunes', c * (r.single ? 0.6 : 0.85));
+                    add('year', r.year, 'itunes', c * 0.8);
+                    if (!r.single) add('track', r.track, 'itunes', c * 0.7);
+                    art = r.art;
+                  }
                 }
               }
 
@@ -16816,7 +16871,7 @@ self.onmessage = async (e) => {
             saveDetails();
             return { state: 'ok', sound };
           }
-          const e = { state: q.length ? 'question' : 'filled', f, src, conf, q, orig, at: Date.now() };
+          const e = { state: q.length ? 'question' : 'filled', f, src, conf, q, orig, at: Date.now(), lv: 1 };
           if (mbid) e.mbid = mbid;
           if (art && IT_ART.test(art)) e.art = art;
           details[key] = e;
@@ -17019,7 +17074,7 @@ self.onmessage = async (e) => {
               score: +r.score || 0, title: String(r.title || ''), artist,
               album: rel ? String(rel.title) : '', mbid: rel && /^[0-9a-f-]{36}$/i.test(rel.id || '') ? rel.id : '',
               year: /^(19|20)\d{2}$/.test(year) ? year : '', track: /^\d{1,3}$/.test(trk) ? trk : '',
-              rank: rel ? releaseRank(rel) : 9
+              rank: rel ? releaseRank(rel) : 9, len: +r.length > 0 ? r.length / 1000 : 0
             };
           // Equally good matches (score 90+): the one on an official studio album first, not a live set or mixtape
           }).sort((a, b) => Math.min(b.score, 90) - Math.min(a.score, 90) || a.rank - b.rank);
@@ -17069,7 +17124,7 @@ self.onmessage = async (e) => {
               title: String(r.trackName), artist: String(r.artistName || ''), album, single,
               year: /^(19|20)\d{2}$/.test(year) ? year : '', genre: String(r.primaryGenreName || '').replace(/^Music$/, ''),
               track: Number.isInteger(r.trackNumber) && r.trackNumber > 0 && r.trackNumber < 1000 ? String(r.trackNumber) : '',
-              art: IT_ART.test(art) ? art : ''
+              art: IT_ART.test(art) ? art : '', len: +r.trackTimeMillis > 0 ? r.trackTimeMillis / 1000 : 0
             };
           });
         }
@@ -17514,6 +17569,7 @@ self.onmessage = async (e) => {
           isOpen: () => qa.dialog.open,
           // For tests in the console
           _test: { details: () => details, answers: () => answers, isOnline, mbSearch, mbRecording, namesSure, parseMB, itSearch, parseIT, knownArtists, keyOf, folderKey, resumeUnsorted,
+            versionWords, sameVersion, lenFits, needsRecheck,
             reset: () => { reach.ok = null; knownCache.at = 0; } }
         };
       })();
