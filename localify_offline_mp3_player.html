@@ -269,6 +269,28 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --transition-fast: 150ms cubic-bezier(0.3, 0, 0.4, 1);
       --transition-med: 250ms cubic-bezier(0.3, 0, 0.4, 1);
+
+      /* [Buttons] One set of sizes, edges and motion for every button.
+         Buttons sit on a small lip (--btn-edge) and sink into it when pressed,
+         like a key, instead of growing on hover. */
+      --btn-h: 38px;
+      --btn-h-sm: 30px;
+      --btn-pad-x: 16px;
+      --btn-font: 13.5px;
+      --btn-radius: var(--radius-full);
+      --btn-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --btn-edge: inset 0 -2px 0 rgba(0, 0, 0, 0.24);
+      --btn-drop: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --btn-sunk: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+      --btn-line: rgba(var(--fg-rgb), 0.14);
+      --btn-line-hover: rgba(var(--fg-rgb), 0.28);
+      --btn-fill: rgba(var(--fg-rgb), 0.05);
+      --btn-wash: rgba(var(--fg-rgb), 0.08);
+      --btn-wash-press: rgba(var(--fg-rgb), 0.14);
+      --btn-press: translateY(1px);
+      --btn-off: 0.42;
+      --btn-motion: background-color 120ms ease, border-color 120ms ease, color 120ms ease,
+                    box-shadow 120ms ease, transform 70ms ease-out;
     }
 
     /* ==========================================================================
@@ -289,6 +311,11 @@
       --text-muted: #80808a;
       --fg-rgb: 0, 0, 0;
       --surface-rgb: 255, 255, 255;
+      --btn-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      --btn-edge: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+      --btn-drop: 0 1px 2px rgba(0, 0, 0, 0.12);
+      --btn-sunk: inset 0 2px 3px rgba(0, 0, 0, 0.16);
+      --btn-fill: #ffffff;
       color-scheme: light;
     }
 
@@ -392,6 +419,8 @@
       border: none;
       cursor: pointer;
       outline: none;
+      white-space: nowrap;          /* a button label is always one line */
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -575,65 +604,87 @@
       margin-bottom: 18px;
     }
 
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
-      border-radius: var(--radius-full);
-      background: var(--accent);
-      color: var(--on-accent);
-      font-weight: 700;
-      font-size: 14px;
-      transition: transform var(--transition-fast), background var(--transition-fast);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: scale(1.02);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: var(--radius-full);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      font-weight: 600;
-      font-size: 13px;
-      transition: background var(--transition-fast), border-color var(--transition-fast);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-highlight);
-      border-color: rgba(var(--fg-rgb), 0.2);
-    }
-
+    /* ==========================================================================
+       [Buttons] Three kinds, one shape
+       Primary: the one thing to do here (solid accent, raised on a lip).
+       Secondary: other actions (a quiet filled key with a hairline edge).
+       Ghost: small text actions and toolbars (no fill until you point at it).
+       Round icon buttons and menu items share the same hover/press/focus/disabled
+       states; see "[Buttons] Shared states" at the end of this stylesheet.
+       ========================================================================== */
+    .btn-primary,
+    .btn-secondary,
     .btn-ghost {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      min-height: var(--btn-h);
+      padding: 0 var(--btn-pad-x);
+      border-radius: var(--btn-radius);
+      font-size: var(--btn-font);
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+      transition: var(--btn-motion);
+    }
+
+    .btn-primary svg,
+    .btn-secondary svg,
+    .btn-ghost svg { flex-shrink: 0; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 750;
+      box-shadow: var(--btn-sheen), var(--btn-edge), var(--btn-drop);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: var(--btn-press);
+      box-shadow: var(--btn-sunk);
+    }
+
+    .btn-secondary {
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      color: var(--text-primary);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+    }
+
+    .btn-secondary:active {
+      transform: var(--btn-press);
+      background: var(--bg-press);
+      box-shadow: var(--btn-sunk);
+    }
+
+    .btn-ghost {
+      min-height: var(--btn-h-sm);
+      padding: 0 12px;
       gap: 6px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
+      font-size: 12.5px;
       color: var(--text-secondary);
-      font-weight: 600;
-      font-size: 12px;
-      transition: color var(--transition-fast), background var(--transition-fast);
     }
 
     .btn-ghost:hover {
       color: var(--text-primary);
-      background: rgba(var(--fg-rgb), 0.06);
+      background: var(--btn-wash);
+    }
+
+    .btn-ghost:active {
+      transform: var(--btn-press);
+      background: var(--btn-wash-press);
     }
 
     /* ==========================================================================
@@ -1223,40 +1274,53 @@
       color: var(--on-accent);
       display: grid;
       place-items: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-      transition: transform var(--transition-fast), background var(--transition-fast);
+      flex-shrink: 0;
+      box-shadow: var(--btn-sheen), inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.32);
+      transition: var(--btn-motion);
     }
 
     .btn-play-hero:hover {
       background: var(--accent-hover);
-      transform: scale(1.05);
     }
 
     .btn-play-hero:active {
-      transform: scale(0.97);
+      transform: translateY(2px);
+      box-shadow: var(--btn-sunk), 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
+    /* The hero's other actions are secondary buttons with a little more room */
     .btn-action-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-full);
-      border: 1px solid rgba(var(--fg-rgb), 0.22);
+      flex-shrink: 0;
+      min-height: var(--btn-h);
+      padding: 0 18px;
+      border-radius: var(--btn-radius);
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
       color: var(--text-primary);
       font-weight: 700;
-      font-size: 13px;
-      transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+      font-size: var(--btn-font);
+      white-space: nowrap;
+      transition: var(--btn-motion);
     }
 
     .btn-action-pill:hover {
-      border-color: var(--text-primary);
-      background: rgba(var(--fg-rgb), 0.06);
-      transform: scale(1.02);
+      background: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+    }
+
+    .btn-action-pill:active {
+      transform: var(--btn-press);
+      background: var(--bg-press);
+      box-shadow: var(--btn-sunk);
     }
 
     .btn-action-pill.active {
-      border-color: var(--accent);
+      border-color: rgba(var(--accent-rgb), 0.6);
       color: var(--accent);
       background: var(--accent-dim);
     }
@@ -1582,13 +1646,13 @@
       display: grid;
       place-items: center;
       color: var(--text-secondary);
-      transition: color var(--transition-fast), transform var(--transition-fast);
+      transition: var(--btn-motion);
       margin: 0 auto;
     }
 
     .btn-like:hover {
       color: var(--text-primary);
-      transform: scale(1.1);
+      background: var(--btn-wash);
     }
 
     .btn-like.liked {
@@ -1884,12 +1948,12 @@
       place-items: center;
       color: var(--text-secondary);
       position: relative;
-      transition: color var(--transition-fast), transform var(--transition-fast);
+      transition: var(--btn-motion);
     }
 
     .ctrl-btn:hover {
       color: var(--text-primary);
-      transform: scale(1.06);
+      background: var(--btn-wash);
     }
 
     .ctrl-btn.active {
@@ -1935,16 +1999,17 @@
       color: var(--bg-base);
       display: grid;
       place-items: center;
-      transition: transform var(--transition-fast), background var(--transition-fast);
+      box-shadow: inset 0 -2px 0 rgba(var(--surface-rgb), 0.22), var(--btn-drop);
+      transition: var(--btn-motion);
     }
 
     .ctrl-play:hover {
-      transform: scale(1.07);
-      background: var(--text-primary);
+      background: rgba(var(--fg-rgb), 0.86);
     }
 
     .ctrl-play:active {
-      transform: scale(0.96);
+      transform: var(--btn-press);
+      box-shadow: inset 0 2px 3px rgba(var(--surface-rgb), 0.3);
     }
 
     .progress-row {
@@ -3937,7 +4002,7 @@
     }
 
     .btn-secondary[aria-disabled="true"] {
-      opacity: 0.5;
+      opacity: var(--btn-off);
       cursor: not-allowed;
     }
 
@@ -5455,7 +5520,10 @@
     .af-qa-status { min-height: 1.4em; font-size: 12.5px; color: var(--accent); margin: 10px 0 0; }
     .af-qa .tg-foot { justify-content: flex-end; }
     @media (max-width: 640px) {
-      .af-chip { max-width: 120px; padding: 0 10px; }
+      /* No room beside the search and the round buttons: the chip gets its own line
+         under them (only while it has something to say) instead of being cut short. */
+      .topbar:has(.af-chip:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
+      .af-chip { order: 10; flex: 0 0 auto; max-width: 100%; padding: 0 12px; }
       .af-qa-body { padding: 8px 16px 4px; }
       .af-qa-song { flex-wrap: wrap; }
       .af-qa-play { width: 100%; }
@@ -5657,6 +5725,120 @@
       .ly-play { display: grid; }
     }
     /* [/Lyrics] */
+
+    /* ==========================================================================
+       [Buttons] Shared states
+       Last in the stylesheet so every kind of button answers the same way:
+       point at it and it lights up, press it and it sinks, tab to it and it
+       gets a ring, turn it off and it fades and stops reacting.
+       ========================================================================== */
+
+    /* Raised round keys in the top bar: same fill and edge as secondary buttons */
+    .settings-btn,
+    .mobile-menu-btn,
+    .focus-btn,
+    .lp-chip,
+    .af-chip {
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
+      white-space: nowrap;
+      transition: var(--btn-motion);
+    }
+    .mobile-menu-btn { flex-shrink: 0; }
+    .settings-btn:hover, .settings-btn[aria-expanded="true"],
+    .mobile-menu-btn:hover,
+    .focus-btn:hover, .focus-btn[aria-expanded="true"],
+    .lp-chip:hover, .lp-chip[aria-expanded="true"],
+    .af-chip:hover {
+      background: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+    }
+    .af-chip[data-mode="question"] { background: var(--accent-dim); border-color: rgba(var(--accent-rgb), 0.45); }
+
+    /* Small outlined actions inside dialogs and lists: secondary buttons, smaller */
+    .tg-act,
+    .tg-chip,
+    .af-opt {
+      min-height: var(--btn-h-sm);
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      font-weight: 600;
+      transition: var(--btn-motion);
+    }
+    .tg-act:hover, .tg-chip:hover { background: var(--bg-highlight); border-color: var(--btn-line-hover); }
+    .tg-chip[aria-pressed="true"] { background: var(--accent-dim); border-color: rgba(var(--accent-rgb), 0.6); }
+    .tg-act.tg-accept[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+    /* Answer choices hold song details, which can be long: they may wrap, they are not labels */
+    .af-opt { white-space: normal; }
+
+    /* Ghost icon buttons: no fill until you point at them */
+    .ctrl-btn, .btn-like, .row-action, .search-clear, .settings-close,
+    .ed-icon-btn, .ly-icon-btn, .fs-icon-btn, .fs-ctrl, .pl-add-btn,
+    .focus-pop-close, .pwa-update-close, .tg-close, .looks-hero-back {
+      transition: var(--btn-motion);
+    }
+
+    /* Press: everything sinks a pixel. Buttons positioned with transform only darken. */
+    .ctrl-btn:active, .btn-like:active, .row-action:active, .search-clear:active,
+    .settings-close:active, .ed-icon-btn:active, .ly-icon-btn:active, .fs-icon-btn:active,
+    .fs-ctrl:active, .pl-add-btn:active, .focus-pop-close:active, .pwa-update-close:active,
+    .tg-close:active, .looks-hero-back:active, .sel-btn:active, .btn-ghost:active,
+    .tg-linkbtn:active, .af-toast-btn:active, .ly-action:active {
+      transform: var(--btn-press);
+      background: var(--btn-wash-press);
+    }
+    .ed-icon-btn.ed-play:active { background: var(--accent); }
+    .settings-btn:active, .mobile-menu-btn:active, .focus-btn:active, .lp-chip:active,
+    .af-chip:active, .tg-act:active, .tg-chip:active, .af-opt:active {
+      transform: var(--btn-press);
+      background: var(--bg-press);
+      box-shadow: var(--btn-sunk);
+    }
+    .looks-menu-item:active, .lp-menu-item:active, .sd-option:active, .nav-item:active,
+    .pl-item:active {
+      background: var(--btn-wash-press);
+    }
+    .recent-folder-remove:active { background: rgba(var(--fg-rgb), 0.24); }
+    .looks-card-play:active { box-shadow: var(--btn-sunk); background: var(--accent-deep); }
+
+    /* Keyboard focus: one accent ring, outside the button; inside for full-width rows */
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .looks-menu-item:focus-visible,
+    .lp-menu-item:focus-visible,
+    .nav-item:focus-visible,
+    .pl-item:focus-visible,
+    .sd-option:focus-visible,
+    .track-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Off: faded, flat, and no hover or press feedback. :where() keeps this at zero
+       specificity, so a button that hides itself (opacity: 0 until hover) stays hidden.
+       Pointer events stay on so the tooltip can still say why it's off. */
+    :where(button:disabled, button[aria-disabled="true"]) {
+      opacity: var(--btn-off);
+      cursor: not-allowed;
+    }
+    :where(button:disabled, button[aria-disabled="true"]):active {
+      transform: none !important;
+    }
+    .btn-primary:disabled, .btn-primary[aria-disabled="true"] { background: var(--accent); box-shadow: none; }
+    .btn-secondary:disabled, .btn-secondary[aria-disabled="true"],
+    .btn-action-pill:disabled, .btn-action-pill[aria-disabled="true"] {
+      background: var(--btn-fill); border-color: var(--btn-line); box-shadow: none;
+    }
+    .btn-ghost:disabled, .btn-ghost[aria-disabled="true"] { background: none; color: var(--text-secondary); }
+
+    @media (prefers-reduced-motion: reduce) {
+      button:active, [role="button"]:active { transform: none !important; }
+    }
   </style>
 </head>
 <body>

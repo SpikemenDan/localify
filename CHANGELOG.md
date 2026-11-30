@@ -8,6 +8,7 @@
 - **Extended cuts, remixes and YouTube uploads keep their own names.** When Localify looks a song up online, it now checks that the match is about as long as your file and is the same kind of version (extended, remix, live, slowed and so on). A different version can still confirm the artist, but its title, album, year and cover are no longer copied onto your song, so two versions of a song no longer show the same name. Songs filled in before this are looked up again once.
 - **Pick up where you left off**: after a reload, the song you were playing is ready at the same spot, with your Up Next order (including songs you queued) and the list it came from.
 - **A cleaner speed and sound menu**: speed and sound now sit in their own sections, and reverb is a slider (0 to 100%) instead of an on/off switch. The Nightcore, Daycore and Slowed + reverb buttons are gone: set the speed and reverb yourself. Each setting has a short line saying what it does.
+- **Buttons feel like real keys**: every button now shares one look, with a solid edge and a small press when you click. Labels stay on one line, even on phones, and a clear ring shows which button the keyboard is on.
 - Buttons, menus, settings and headings use title case ("Load Folder", "Shuffle Play", "Speed and Sound", "Liked Songs").
 - Notices now have a short title, an icon and a line of detail.
 - **All Tracks shows each song's folder** (its name and icon) next to the artist.
