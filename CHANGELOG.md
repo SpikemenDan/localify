@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- **Saved copies tell you when there's an update.** If you open Localify from a file on your computer, it checks once a day and offers the new version. Turn it off in **Settings → App**.
 - **Settings are easier to scan**: each section sits in its own panel, the short line under each setting is softer, and switches line up with their names.
 - **Your songs come back after a reload or an update.** The browser asks again before Localify may open your folders; now one click anywhere asks for all of them at once, and every folder's songs return to All Tracks.
 - Folders you **drag onto the page** are now remembered after a reload too, like ones opened with **Load Folder**. 

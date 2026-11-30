@@ -36,6 +36,33 @@ jobs:
           # A new service-worker version per deploy makes installed apps offer "Reload".
           sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA::12}';/" _site/sw.js
           grep -q "const VERSION = '${GITHUB_SHA::12}';" _site/sw.js
+          # Saved copies (opened from disk, no service worker) compare their build with
+          # version.json once a day and offer the new file. Stamp the build and its date.
+          BUILD="${GITHUB_SHA::12}"
+          BUILD_DATE="$(git log -1 --format=%cI "$GITHUB_SHA")"
+          sed -i "s/^    const LOCALIFY_BUILD = 'dev';/    const LOCALIFY_BUILD = '${BUILD}';/" _site/localify_offline_mp3_player.html
+          sed -i "s/^    const LOCALIFY_BUILD_DATE = '';/    const LOCALIFY_BUILD_DATE = '${BUILD_DATE}';/" _site/localify_offline_mp3_player.html
+          grep -q "^    const LOCALIFY_BUILD = '${BUILD}';" _site/localify_offline_mp3_player.html
+          grep -q "^    const LOCALIFY_BUILD_DATE = '${BUILD_DATE}';" _site/localify_offline_mp3_player.html
+          # Headline: the first bullet of the top CHANGELOG section, as plain text.
+          BUILD="$BUILD" BUILD_DATE="$BUILD_DATE" python3 - > _site/version.json <<'PY'
+          import json, os, re
+          lines = open('CHANGELOG.md', encoding='utf-8').read().splitlines()
+          start = next(i for i, l in enumerate(lines) if l.startswith('## '))
+          bullet = next(l for l in lines[start + 1:] if l.startswith('- ') or l.startswith('## '))
+          if bullet.startswith('## '):
+              raise SystemExit('No bullet in the top CHANGELOG section')
+          text = bullet[2:]
+          text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)   # [text](link) -> text
+          text = re.sub(r'<[^>]+>', '', text)                     # <kbd> and other tags
+          text = re.sub(r'[*`]', '', text)
+          text = re.sub(r'\s+', ' ', text).strip()
+          if len(text) > 120:
+              text = text[:119].rsplit(' ', 1)[0].rstrip(' ,;:.') + '…'
+          print(json.dumps({'version': os.environ['BUILD'], 'date': os.environ['BUILD_DATE'], 'headline': text}))
+          PY
+          grep -q "\"version\": \"${BUILD}\"" _site/version.json
+          cat _site/version.json
           find _site -type f | sort
 
       - uses: actions/configure-pages@v6
