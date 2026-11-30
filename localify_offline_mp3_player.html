@@ -10921,8 +10921,8 @@
         audio.play().catch((err) => {
           // AbortError = a newer load interrupted this one (fast skipping): not an error
           if (err && err.name === 'AbortError') return;
-          // A file the browser can't decode also fires the player's 'error' event,
-          // which already says "Can't play …" and skips on: one message is enough.
+          // A file the browser can't decode also fires the player's 'error' event, which
+          // says which song failed and skips it: one toast for one failure
           if ((err && err.name === 'NotSupportedError') || audio.error) return;
           showToast('Playback failed: ' + ((err && err.message) || 'Unable to play this track'));
         });
@@ -12591,11 +12591,29 @@
       });
       onPlayers('ratechange', updateMediaSessionPlayback);
       onPlayers('seeked', () => { updateMediaSessionPlayback(); if (!audio.paused) return; saveResumePoint(true); });
+      // Songs that fail back to back share one toast, and once every song in the queue
+      // has failed we stop instead of skipping round forever (repeat all)
+      let failStreak = 0, failToast = null;
+      onPlayers('playing', () => { failStreak = 0; });
       onPlayers('error', () => {
         if (!audio.getAttribute('src')) return;
         const track = state.trackMap.get(state.currentTrackId);
-        showToast(`Can't play “${track ? track.title : 'this file'}”. Skipping.`);
-        if (state.playQueue.length > 1) setTimeout(() => playNextTrack(true), 400);
+        failStreak++;
+        if (failToast) dismissToast(failToast);
+        const queueLen = state.playQueue.length;
+        if (queueLen > 1 && failStreak >= queueLen) {
+          failToast = showToast("None of the songs in the queue can be played.", { kind: 'warn', ms: 5200 });
+          failStreak = 0;
+          audio.pause();
+          state.isPlaying = false;   // a failed load can leave the 'play' event's state behind
+          updatePlayStateUI();
+          return;
+        }
+        const name = track ? `“${track.title}”` : 'this file';
+        failToast = showToast(failStreak > 1
+          ? `Can't play ${failStreak} songs in a row (last: ${name}). Skipping.`
+          : `Can't play ${name}. Skipping.`, { kind: 'warn' });
+        if (queueLen > 1) setTimeout(() => playNextTrack(true), 400);
       });
 
       // Keyboard shortcuts

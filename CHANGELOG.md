@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- A song that won't play now shows one message instead of two. Songs that fail back to back share a single message, and if nothing in the queue can play, the player stops instead of skipping round forever.
 - **Now Playing is first in the side bar**, and its screen is new: big cover art, then title, then artist, with a soft glow that moves with the bass.
 - **Shuffle picks the whole order up front.** Up Next shows exactly what will play, and the same order comes back after a reload.
 - **Edit Up Next**: drag the grip to reorder (mouse or touch) or press Alt + ↑ / ↓. Each song has Play Now, Play Next, Move to End and Remove, with Undo.
@@ -13,7 +14,7 @@
 - **Settings are easier to scan**: each section sits in its own panel, the short line under each setting is softer, and switches line up with their names.
 - **Your songs come back after a reload or an update.** The browser asks again before Localify may open your folders; now one click anywhere asks for all of them at once, and every folder's songs return to All Tracks.
 - Folders you **drag onto the page** are now remembered after a reload too, like ones opened with **Load Folder**. 
-- **The player feels more alive**: songs without a cover get their own full colour tile and tint the screen to match, artists show their initials, cards lift and rows dip when you press them, a new song slides its name in, songs you add to Up Next slide into place, and a failed song shows one message instead of two.
+- **The player feels more alive**: songs without a cover get their own full colour tile and tint the screen to match, artists show their initials, cards lift and rows dip when you press them, a new song slides its name in, songs you add to Up Next slide into place, and the same message twice nudges the first one instead of stacking a copy.
 - **Firefox and Safari keep your songs after a reload.** They can't reopen folders, so Localify saves its own copy of your songs in the browser and loads them from there. Single songs added with **Add Files** are kept the same way in every browser.
 - **Extended cuts, remixes and YouTube uploads keep their own names.** When Localify looks a song up online, it now checks that the match is about as long as your file and is the same kind of version (extended, remix, live, slowed and so on). A different version can still confirm the artist, but its title, album, year and cover are no longer copied onto your song, so two versions of a song no longer show the same name. Songs filled in before this are looked up again once.
 - **Pick up where you left off**: after a reload, the song you were playing is ready at the same spot, with your Up Next order (including songs you queued) and the list it came from.
