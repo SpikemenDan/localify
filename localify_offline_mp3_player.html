@@ -20246,7 +20246,7 @@ self.onmessage = async (e) => {
           layoutDrag();
           drag.raf = requestAnimationFrame(dragFrame);
         }
-        function onPointerMove(e) { if (drag && e.pointerId === drag.id) drag.y = e.clientY; }
+        function onPointerMove(e) { if (drag && e.pointerId === drag.id) { drag.y = e.clientY; layoutDrag(); } }
         function endDrag(commit) {
           const d = drag;
           if (!d) return;
@@ -20267,7 +20267,7 @@ self.onmessage = async (e) => {
           const root = ui.body.contains(d.row) ? ui.body : ui.list;
           if (moveQueueItem(from, to)) land(to, root, true);
         }
-        function onPointerUp(e) { if (drag && e.pointerId === drag.id) endDrag(true); }
+        function onPointerUp(e) { if (drag && e.pointerId === drag.id) { drag.y = e.clientY; layoutDrag(); endDrag(true); } }
         function onPointerCancel(e) { if (drag && e.pointerId === drag.id) endDrag(false); }
         function onDragKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endDrag(false); } }
 
