@@ -2,6 +2,11 @@
 
 ## 1.0.1 — polish
 
+- **Now Playing is first in the side bar**, and its screen is new: big cover art, then title, then artist, with a soft glow that moves with the bass.
+- **Shuffle picks the whole order up front.** Up Next shows exactly what will play, and the same order comes back after a reload.
+- **Edit Up Next**: drag the grip to reorder (mouse or touch) or press Alt + ↑ / ↓. Each song has Play Now, Play Next, Move to End and Remove, with Undo.
+- **View Full Queue** shows what you played, what's playing, everything coming up with a song count and length, and with Repeat All the next pass too.
+- **Reshuffle** mixes up the songs still to come without stopping the one that's playing.
 - **Your songs come back after a reload or an update.** The browser asks again before Localify may open your folders; now one click anywhere asks for all of them at once, and every folder's songs return to All Tracks.
 - Folders you **drag onto the page** are now remembered after a reload too, like ones opened with **Load Folder**. 
 - **Firefox and Safari keep your songs after a reload.** They can't reopen folders, so Localify saves its own copy of your songs in the browser and loads them from there. Single songs added with **Add Files** are kept the same way in every browser.
