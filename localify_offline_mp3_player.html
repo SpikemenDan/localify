@@ -4675,6 +4675,198 @@
     /* [/Looks] Settings + editor */
 
     /* ==========================================================================
+       [Settings Look] Grouped trays, quieter helper text, aligned controls.
+       Scoped to .settings-panel so it only touches the Settings drawer.
+       Each section's heading sits above a tray drawn by ::before, so the
+       markup stays as it is.
+       ========================================================================== */
+    .settings-panel {
+      --set-tray: rgba(var(--fg-rgb), 0.035);
+      --set-tray-line: rgba(var(--fg-rgb), 0.07);
+      --set-divider: rgba(var(--fg-rgb), 0.06);
+      --set-hint: rgba(var(--fg-rgb), 0.6);
+      --set-head-h: 30px;
+      --set-pad: 16px;
+    }
+
+    [data-mode="light"] .settings-panel {
+      --set-tray: rgba(var(--fg-rgb), 0.028);
+      --set-tray-line: rgba(var(--fg-rgb), 0.08);
+      --set-divider: rgba(var(--fg-rgb), 0.07);
+      --set-hint: rgba(var(--fg-rgb), 0.62);
+    }
+
+    .settings-panel .settings-header {
+      padding: 18px 14px 14px 20px;
+    }
+
+    .settings-panel .settings-body {
+      padding: 6px 14px 28px;
+    }
+
+    .settings-panel .settings-section {
+      position: relative;
+      isolation: isolate;
+      padding: var(--set-head-h) var(--set-pad) 0;
+      margin-top: 26px;
+      border-top: none;
+    }
+
+    .settings-panel .settings-section:first-child {
+      margin-top: 12px;
+    }
+
+    /* the tray */
+    .settings-panel .settings-section::before {
+      content: "";
+      position: absolute;
+      inset: var(--set-head-h) 0 0 0;
+      z-index: -1;
+      background: var(--set-tray);
+      border: 1px solid var(--set-tray-line);
+      border-radius: var(--radius-md);
+    }
+
+    .settings-panel .settings-section-title {
+      position: absolute;
+      top: 0;
+      left: 4px;
+      right: 4px;
+      height: calc(var(--set-head-h) - 8px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      color: var(--text-secondary);
+    }
+
+    /* small accent notch: ties each group to the chosen accent color */
+    .settings-panel .settings-section-title::before {
+      content: "";
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .settings-panel .settings-row {
+      padding: 14px 0;
+      gap: 16px;
+    }
+
+    .settings-panel .settings-row + .settings-row {
+      border-top: 1px solid var(--set-divider);
+    }
+
+    .settings-panel .settings-row.stacked {
+      gap: 12px;
+    }
+
+    .settings-panel .settings-row.flash {
+      margin: 0 calc(var(--set-pad) * -1);
+      padding-left: var(--set-pad);
+      padding-right: var(--set-pad);
+    }
+
+    .settings-panel .settings-row:not(.stacked) > .settings-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .settings-panel .settings-label {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* Helper line under a setting: smaller, softer, easy to skip */
+    .settings-panel .settings-hint {
+      display: block;
+      margin-top: 4px;
+      max-width: 44ch;
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0.005em;
+      color: var(--set-hint);
+      text-wrap: pretty;
+    }
+
+    .settings-panel .settings-hint b {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* When a label has a helper line, pin its control to the label's first line
+       instead of floating in the middle of the paragraph */
+    .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) {
+      align-items: flex-start;
+    }
+
+    .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > .switch {
+      margin-top: calc((14px * 1.35 - 26px) / 2);
+    }
+
+    .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > button:not(.switch) {
+      margin-top: -6px;
+    }
+
+    .settings-panel .settings-row-head {
+      align-items: center;
+    }
+
+    /* Live values (crossfade, speed, volumes, EQ gains) read as small readouts */
+    .settings-panel .settings-value {
+      flex-shrink: 0;
+      min-width: 44px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      background: rgba(var(--fg-rgb), 0.07);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .settings-panel .eq-band .settings-value {
+      justify-self: end;
+      text-align: center;
+    }
+
+    .settings-panel .eq-bands {
+      padding: 2px 0 0;
+    }
+
+    .settings-panel .settings-footer-note {
+      margin-top: 24px;
+      color: var(--set-hint);
+    }
+
+    @media (max-width: 768px) {
+      .settings-panel .settings-body {
+        padding-left: max(12px, var(--safe-left));
+        padding-right: max(12px, var(--safe-right));
+      }
+
+      .settings-panel {
+        --set-pad: 14px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > .switch {
+        margin-top: calc((14px * 1.35 - 30px) / 2);
+      }
+    }
+    /* [/Settings Look] */
+
+    /* ==========================================================================
        [Looks] Visual pass: tint, crossfade, skeletons, browse grids, empty
        states, typography, mobile full-screen player, track menu, layouts.
        ========================================================================== */
