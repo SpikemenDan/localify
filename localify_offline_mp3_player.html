@@ -1683,11 +1683,14 @@
 
     /* ==========================================================================
        Now Playing / Visualizer View
+       [Queue] Big art on the album tint, a strong title, then Up Next you can edit.
+       --np-level (0..1) is the bass level, set from the visualizer loop.
        ========================================================================== */
     .now-playing-view {
       display: none;
       padding: 28px;
       min-height: 100%;
+      --np-level: 0;
     }
 
     .now-playing-view.active {
@@ -1698,32 +1701,51 @@
 
     .np-grid {
       display: grid;
-      grid-template-columns: minmax(260px, 340px) 1fr;
-      gap: 28px;
+      grid-template-columns: minmax(260px, 360px) 1fr;
+      gap: 36px;
       align-items: start;
     }
 
     .np-art-card {
-      background: var(--bg-elevated);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      border: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 4px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      gap: 22px;
+      min-width: 0;
     }
 
+    .np-art-stage { position: relative; }
+    /* the album colour glows behind the cover and swells with the bass */
+    .np-art-stage::before {
+      content: '';
+      position: absolute;
+      inset: 10% 8% -4%;
+      border-radius: 28px;
+      background: rgb(var(--tint-rgb));
+      filter: blur(42px);
+      opacity: calc(0.28 + var(--np-level) * 0.42);
+      transform: scale(calc(0.92 + var(--np-level) * 0.1));
+      transition: opacity 90ms linear, transform 90ms linear;
+      pointer-events: none;
+    }
+    :root[data-mode="light"] .np-art-stage::before { opacity: calc(0.18 + var(--np-level) * 0.3); }
+
     .np-artwork {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: var(--radius-md);
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
       display: grid;
       place-items: center;
-      margin-bottom: 18px;
-      position: relative;
+      background: var(--bg-highlight);
+      box-shadow:
+        inset 0 0 0 1px rgba(var(--fg-rgb), 0.08),
+        0 28px 56px -18px rgba(0, 0, 0, 0.65),
+        0 8px 18px -8px rgba(0, 0, 0, 0.4);
+      transform: scale(calc(1 + var(--np-level) * 0.012));
+      transition: transform 90ms linear;
     }
 
     .np-artwork img {
@@ -1732,38 +1754,63 @@
       object-fit: cover;
     }
 
-    .np-track-title {
-      font-size: 20px;
+    .np-meta { display: flex; flex-direction: column; min-width: 0; }
+
+    .np-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      width: 100%;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .np-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .np-eq i { display: block; width: 3px; border-radius: 1px; background: currentColor; height: 40%; transform-origin: bottom; }
+    .np-eq i:nth-child(2) { height: 85%; }
+    .np-eq i:nth-child(3) { height: 55%; }
+    .np-eq i:nth-child(4) { height: 70%; }
+    .is-playing .np-eq i { animation: npEq 1s ease-in-out infinite; }
+    .is-playing .np-eq i:nth-child(2) { animation-duration: 0.8s; animation-delay: -0.3s; }
+    .is-playing .np-eq i:nth-child(3) { animation-duration: 1.15s; animation-delay: -0.6s; }
+    .is-playing .np-eq i:nth-child(4) { animation-duration: 0.9s; animation-delay: -0.15s; }
+    @keyframes npEq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+    .np-track-title {
+      font-size: clamp(28px, 3.3vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
     }
 
     .np-track-artist {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-      width: 100%;
+      font-size: clamp(15px, 1.35vw, 19px);
+      font-weight: 600;
+      color: var(--text-primary);
+      opacity: 0.8;
+      margin-top: 8px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .np-track-album {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      margin-top: 6px;
-      padding: 4px 10px;
-      background: rgba(var(--fg-rgb), 0.05);
-      border-radius: var(--radius-full);
-      max-width: 100%;
+      margin-top: 4px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .np-track-album:empty { display: none; }
 
     .np-right-col {
       display: flex;
@@ -1809,7 +1856,7 @@
 
     .visualizer-wrap {
       width: 100%;
-      height: 220px;
+      height: 170px;
       border-radius: var(--radius-md);
       background: radial-gradient(circle at 50% 100%, rgba(var(--accent-rgb), 0.14), rgba(0, 0, 0, 0.45));
       overflow: hidden;
@@ -1822,40 +1869,188 @@
       display: block;
     }
 
+    /* ---- [Queue] Up Next card ---- */
     .queue-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-    }
-
-    .queue-list {
+      border-radius: 16px;
+      padding: 18px 12px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      margin-top: 10px;
     }
+    .queue-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px 12px;
+      flex-wrap: wrap;
+      padding: 0 8px 12px;
+    }
+    .queue-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .queue-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .queue-sum { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .queue-sum:empty { display: none; }
+    .queue-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .queue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(var(--fg-rgb), 0.06);
+      box-shadow: inset 0 0 0 1px transparent;
+      transition: color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+      white-space: nowrap;
+    }
+    .queue-chip:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.11); }
+    .queue-chip:active { transform: scale(0.96); }
+    .queue-chip[aria-pressed="true"] { color: var(--accent); background: var(--accent-dim); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.35); }
+    .queue-chip[disabled] { opacity: 0.45; cursor: default; transform: none; }
+    .queue-chip.is-spinning svg { animation: qSpin 640ms cubic-bezier(0.3, 0.7, 0.2, 1); }
+    @keyframes qSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    .queue-item {
+    .queue-more {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
+      gap: 8px;
+      margin: 6px 0 0;
+      padding: 12px 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: color var(--transition-fast);
+    }
+    .queue-more:hover { color: var(--text-primary); }
+    .queue-more:hover svg { transform: translateX(2px); }
+    .queue-more svg { margin-left: auto; transition: transform var(--transition-fast); }
+    .queue-more-count { font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    /* ---- [Queue] rows (shared by the card and the full queue panel) ---- */
+    .queue-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; position: relative; }
+    .q-row {
+      --q-art: 40px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 18px 22px var(--q-art) minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 10px;
+      min-height: 52px;
+      padding: 6px 6px 6px 2px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: background var(--transition-fast);
+      background: transparent;
+      transition: background var(--transition-fast), box-shadow 180ms ease;
     }
-
-    .queue-item:hover {
-      background: rgba(var(--fg-rgb), 0.07);
-    }
-
-    .queue-pos {
-      width: 20px;
-      text-align: center;
-      font-size: 12px;
+    .q-row:hover { background: rgba(var(--fg-rgb), 0.06); }
+    .q-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .q-grip {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 36px;
       color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+      cursor: grab;
+      touch-action: none;
+      opacity: 0;
+      transition: opacity var(--transition-fast), color var(--transition-fast);
+    }
+    .q-row:hover .q-grip, .q-row:focus-within .q-grip { opacity: 1; }
+    .q-grip:hover { color: var(--text-primary); }
+    .q-num { font-size: 12.5px; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
+    .q-art { width: var(--q-art); height: var(--q-art); border-radius: 6px; overflow: hidden; background: var(--bg-highlight); display: grid; place-items: center; }
+    .q-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .q-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .q-line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .q-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .q-artist { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .q-tag {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-accent);
+      background: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .q-dur { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; padding: 0 4px; }
+    /* row actions float over the duration on hover, so titles keep their room */
+    .q-acts {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--bg-highlight);
+      box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-fast);
+    }
+    .q-row:hover .q-acts, .q-row:focus-within .q-acts { opacity: 1; pointer-events: auto; }
+    .q-act {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .q-act:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.1); }
+    .q-act[data-q="remove"]:hover { color: var(--danger); }
+    .q-act[hidden] { display: none; }
+
+    /* the song that plays next stands out a little */
+    .q-row.is-next { --q-art: 48px; }
+    .q-row.is-next .q-num { color: var(--accent); font-weight: 800; }
+    .q-row.is-next .q-title { font-size: 14.5px; font-weight: 700; }
+    /* the current song (full queue only) */
+    .q-row.is-current { background: rgba(var(--accent-rgb), 0.1); cursor: default; }
+    .q-row.is-current .q-num { color: var(--accent); display: grid; place-items: center; }
+    .q-row.is-current .q-title { color: var(--accent); }
+    /* songs already played, and the next pass of Repeat All: shown, but not editable */
+    .q-row.is-ghost { opacity: 0.55; }
+    .q-row.is-ghost:hover { opacity: 0.8; }
+
+    /* dragging */
+    .queue-list.is-sorting .q-row:not(.is-dragging) { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .queue-list.is-sorting .q-row:not(.is-dragging):hover { background: transparent; }
+    .q-row.is-dragging {
+      z-index: 3;
+      background: var(--bg-highlight);
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(var(--accent-rgb), 0.45);
+      cursor: grabbing;
+    }
+    .q-row.is-dragging .q-grip, .q-row.is-dragging .q-acts { opacity: 1; }
+    .q-row.is-dragging .q-grip { color: var(--accent); cursor: grabbing; }
+    body.q-grabbing, body.q-grabbing * { cursor: grabbing !important; }
+    /* after a keyboard move or a drop, the row flashes where it landed */
+    .q-row.is-landed { animation: qLand 700ms ease-out; }
+    @keyframes qLand { from { background: rgba(var(--accent-rgb), 0.22); } to { background: transparent; } }
+    /* Reshuffle deals the rows back in like cards */
+    .queue-list.is-dealing .q-row { animation: qDeal 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 38ms); }
+    @keyframes qDeal {
+      from { opacity: 0; transform: translateY(14px) rotate(-1.5deg); }
+      to { opacity: 1; transform: none; }
+    }
+    .queue-list .queue-empty { list-style: none; padding: 18px 10px; text-align: center; }
+
+    @media (hover: none) {
+      .q-row { grid-template-columns: 18px 22px var(--q-art) minmax(0, 1fr) auto auto; }
+      .q-grip { opacity: 1; }
+      .q-acts { position: static; transform: none; padding: 0; background: none; box-shadow: none; opacity: 1; pointer-events: auto; }
+      .q-act[data-q="next"] { display: none; }
     }
 
     /* ==========================================================================
@@ -4182,10 +4377,16 @@
         grid-template-columns: 1fr;
       }
       .np-art-card {
-        max-width: 360px;
+        position: static;
+        max-width: 560px;
         margin: 0 auto;
         width: 100%;
+        display: grid;
+        grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+        align-items: end;
+        gap: 18px 22px;
       }
+      .np-art-card .np-edit-actions { grid-column: 1 / -1; }
       .volume-control {
         width: 96px;
       }
@@ -5832,7 +6033,7 @@
       .hero-banner { padding: 36px 36px 26px; }
       .looks-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
       .looks-grid-wrap { padding: 4px 28px 40px; }
-      .np-grid { grid-template-columns: minmax(300px, 420px) 1fr; gap: 40px; }
+      .np-grid { grid-template-columns: minmax(300px, 440px) 1fr; gap: 48px; }
     }
 
     /* --- Windows PC: crisp scaling, focus, scrollbars --- */
@@ -6282,6 +6483,101 @@
     /* [/Lyrics] */
 
     /* ==========================================================================
+       [Queue] Full queue panel (right-hand drawer on desktop, full screen on phones)
+       ========================================================================== */
+    .qp-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: var(--player-height);
+      width: min(440px, 100vw);
+      z-index: 46;
+      display: flex;
+      flex-direction: column;
+      background:
+        linear-gradient(180deg, rgba(var(--tint-rgb), 0.16) 0%, rgba(var(--tint-rgb), 0.03) 35%, transparent 60%),
+        var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+      color: var(--text-primary);
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform var(--transition-med), visibility 0s linear 250ms;
+    }
+    .qp-panel.open { transform: none; visibility: visible; transition: transform var(--transition-med), visibility 0s; }
+    .qp-head { display: flex; align-items: center; gap: 10px; padding: 16px 12px 4px 20px; }
+    .qp-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .qp-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .qp-sum { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .qp-close {
+      width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+      color: var(--text-secondary); transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .qp-close:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.08); }
+    .qp-tools { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px 12px; border-bottom: 1px solid var(--border-subtle); }
+    .qp-tools .queue-chip[data-q="clear"] { margin-left: auto; }
+    .qp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 16px; }
+    .qp-section {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding: 16px 10px 6px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .qp-section span:last-child { letter-spacing: 0; text-transform: none; font-weight: 600; }
+    .qp-showmore { display: block; margin: 8px auto 0; }
+    .qp-history-toggle { font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; display: inline-flex; gap: 6px; align-items: center; }
+    .qp-history-toggle:hover { color: var(--text-primary); }
+    .qp-history-toggle svg { transition: transform var(--transition-fast); }
+    .qp-history-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+    .qp-hint { padding: 0 10px 8px; font-size: 12px; color: var(--text-muted); }
+    #btnQueue.active { color: var(--accent); }
+    #btnQueue[disabled] { opacity: 0.4; cursor: default; }
+    @media (prefers-reduced-motion: reduce) {
+      .qp-panel, .qp-panel.open { transition: none; }
+      .queue-list.is-dealing .q-row, .q-row.is-landed, .queue-chip.is-spinning svg, .is-playing .np-eq i { animation: none; }
+      .np-art-stage::before, .np-artwork { transition: none; transform: none; }
+    }
+    @media (max-width: 768px) {
+      .qp-panel {
+        inset: 0;
+        width: auto;
+        z-index: 1150;
+        border-left: 0;
+        box-shadow: none;
+        background:
+          linear-gradient(180deg, rgba(var(--tint-rgb), 0.2) 0%, rgba(var(--tint-rgb), 0.05) 40%, var(--bg-base) 80%),
+          var(--bg-base);
+        transform: translateY(100%);
+        padding: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px);
+      }
+      .qp-head { padding: 12px 8px 4px 16px; }
+      .qp-close { width: var(--tap, 44px); height: var(--tap, 44px); }
+      .qp-tools { padding: 8px 16px 12px; }
+      .qp-scroll { padding: 4px 6px 24px; }
+      .q-row { column-gap: 8px; grid-template-columns: 22px var(--q-art) minmax(0, 1fr) auto; padding-left: 0; min-height: 56px; }
+      .q-num, .q-row.is-current .q-num { display: none; }
+      .q-grip { width: 22px; height: 44px; }
+      .q-act { width: 40px; height: 40px; }
+      .q-dur { display: none; }
+      #btnQueue { display: none; }   /* phones reach the queue from the full-screen player and Now Playing */
+      .now-playing-view { padding: 18px 16px 28px; }
+      .np-art-card { grid-template-columns: 124px minmax(0, 1fr); gap: 14px 16px; }
+      .np-track-title { font-size: 23px; }
+      .np-track-artist { font-size: 15px; margin-top: 6px; }
+      .np-eyebrow { margin-bottom: 6px; }
+      .queue-card { padding: 14px 8px 6px; }
+      .queue-head { padding: 0 6px 10px; }
+    }
+    /* the Now Playing nav icon dances while music plays */
+    .nav-now svg line { transform-box: fill-box; transform-origin: 50% 100%; }
+    .nav-now.is-playing svg line { animation: navEq 1s ease-in-out infinite; }
+    .nav-now.is-playing svg line:nth-child(2) { animation-duration: 0.8s; animation-delay: -0.3s; }
+    .nav-now.is-playing svg line:nth-child(3) { animation-duration: 1.15s; animation-delay: -0.6s; }
+    .nav-now.is-playing svg line:nth-child(4) { animation-duration: 0.9s; animation-delay: -0.2s; }
+    @keyframes navEq { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) { .nav-now.is-playing svg line { animation: none; } }
+    /* [/Queue] */
+
+    /* ==========================================================================
        [Buttons] Shared states
        Last in the stylesheet so every kind of button answers the same way:
        point at it and it lights up, press it and it sinks, tab to it and it
@@ -6630,6 +6926,16 @@
         </div>
 
         <nav class="nav-list">
+          <button class="nav-item nav-now" data-view="visualizer" id="navVisualizer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="20" x2="4" y2="10"></line>
+              <line x1="10" y1="20" x2="10" y2="4"></line>
+              <line x1="16" y1="20" x2="16" y2="12"></line>
+              <line x1="22" y1="20" x2="22" y2="7"></line>
+            </svg>
+            <span>Now Playing</span>
+          </button>
+
           <button class="nav-item active" data-view="all" id="navAll">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18V5l12-2v13"></path>
@@ -6665,16 +6971,6 @@
             </svg>
             <span>Unsorted</span>
             <span class="nav-count" id="countUnsorted">0</span>
-          </button>
-
-          <button class="nav-item" data-view="visualizer" id="navVisualizer">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="20" x2="4" y2="10"></line>
-              <line x1="10" y1="20" x2="10" y2="4"></line>
-              <line x1="16" y1="20" x2="16" y2="12"></line>
-              <line x1="22" y1="20" x2="22" y2="7"></line>
-            </svg>
-            <span>Now Playing</span>
           </button>
         </nav>
       </div>
@@ -7043,19 +7339,24 @@
         </section>
 
         <!-- Now Playing & Web Audio Visualizer View -->
-        <section id="nowPlayingView" class="now-playing-view">
+        <section id="nowPlayingView" class="now-playing-view" aria-label="Now Playing">
           <div class="np-grid">
             <div class="np-art-card">
-              <div class="np-artwork" id="npArtwork">
-                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 18V5l12-2v13"></path>
-                  <circle cx="6" cy="18" r="3"></circle>
-                  <circle cx="18" cy="16" r="3"></circle>
-                </svg>
+              <div class="np-art-stage">
+                <div class="np-artwork" id="npArtwork">
+                  <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                  </svg>
+                </div>
               </div>
-              <div class="np-track-title" id="npTitle">No Track Playing</div>
-              <div class="np-track-artist" id="npArtist">Select a track to start listening</div>
-              <div class="np-track-album" id="npAlbum">Local Library</div>
+              <div class="np-meta">
+                <div class="np-eyebrow"><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="npState">Now Playing</span></div>
+                <h1 class="np-track-title" id="npTitle">No Track Playing</h1>
+                <div class="np-track-artist" id="npArtist">Select a track to start listening</div>
+                <div class="np-track-album" id="npAlbum">Local Library</div>
+              </div>
               <div class="np-edit-actions" id="npEditActions" hidden>
                 <button type="button" class="btn-secondary ed-btn" id="btnNpEdit" title="Open this track in the built-in editor">Edit Audio</button>
                 <button type="button" class="btn-secondary ed-btn" id="btnNpAudacity" title="Open the original file in Audacity (Shift+click to change the folder path)">Open in Audacity</button>
@@ -7064,6 +7365,34 @@
             </div>
 
             <div class="np-right-col">
+              <!-- [Queue] A short look at what plays next; the full queue opens in its own panel -->
+              <section class="queue-card" aria-labelledby="upNextHeading">
+                <div class="queue-head">
+                  <div class="queue-head-text">
+                    <h2 class="queue-title" id="upNextHeading">Up Next</h2>
+                    <span class="queue-sum" id="upNextSummary"></span>
+                  </div>
+                  <div class="queue-tools">
+                    <button type="button" class="queue-chip" id="queueModeBadge" aria-pressed="false" title="Shuffle (S)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                      <span class="queue-chip-label">In Order</span>
+                    </button>
+                    <button type="button" class="queue-chip queue-reshuffle" data-q="reshuffle" title="Shuffle the songs coming up again">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+                      <span>Reshuffle</span>
+                    </button>
+                  </div>
+                </div>
+                <ol class="queue-list" id="upNextList" aria-labelledby="upNextHeading">
+                  <li class="queue-empty">Load and play tracks to view your upcoming queue.</li>
+                </ol>
+                <button type="button" class="queue-more" id="btnViewQueue" aria-controls="queuePanel" aria-expanded="false">
+                  <span>View Full Queue</span>
+                  <span class="queue-more-count" id="queueMoreCount"></span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </section>
+
               <div class="visualizer-card">
                 <div class="visualizer-header">
                   <div class="visualizer-title">
@@ -7074,18 +7403,6 @@
                 </div>
                 <div class="visualizer-wrap">
                   <canvas id="visualizerCanvas"></canvas>
-                </div>
-              </div>
-
-              <div class="queue-card">
-                <div class="sidebar-section-title" style="margin-bottom: 4px;">
-                  <span>Up Next in Queue</span>
-                  <span id="queueModeBadge" style="color: var(--accent);">Sequential</span>
-                </div>
-                <div class="queue-list" id="upNextList">
-                  <div style="color: var(--text-muted); font-size: 13px; padding: 10px 0;">
-                    Load and play tracks to view your upcoming queue.
-                  </div>
                 </div>
               </div>
             </div>
@@ -7247,6 +7564,10 @@
         </button>
         <!-- [/Lyrics] -->
 
+        <button class="ctrl-btn" id="btnQueue" aria-label="Queue" aria-pressed="false" aria-controls="queuePanel" title="Queue (Q in Now Playing)" disabled><!-- [Queue] -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="11" y2="18"></line><polygon points="17 14 22 17.5 17 21 17 14" fill="currentColor"></polygon></svg>
+        </button>
+
         <button class="ctrl-btn" id="btnEditCurrent" aria-label="Edit Current Track" title="Edit current track (E in the track list)" disabled>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
         </button>
@@ -7293,6 +7614,9 @@
           <span class="fs-eyebrow">Now Playing</span>
           <span class="fs-context" id="fsContext">Your Library</span>
         </div>
+        <button type="button" class="fs-icon-btn" id="fsQueue" aria-label="Queue" aria-controls="queuePanel"><!-- [Queue] -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="11" y2="18"></line><polygon points="17 14 22 17.5 17 21 17 14" fill="currentColor"></polygon></svg>
+        </button>
         <button type="button" class="fs-icon-btn" id="fsLyrics" aria-label="Lyrics" aria-controls="lyricsPanel"><!-- [Lyrics] -->
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="13" x2="13" y2="13"></line></svg>
         </button>
@@ -7355,6 +7679,37 @@
     </div>
   </aside>
   <!-- [/Lyrics] -->
+
+  <!-- [Queue] Full queue panel -->
+  <aside class="qp-panel" id="queuePanel" role="dialog" aria-labelledby="qpTitle" aria-describedby="qpSum" inert>
+    <div class="qp-head">
+      <div class="qp-head-text">
+        <h2 class="qp-title" id="qpTitle">Queue</h2>
+        <span class="qp-sum" id="qpSum"></span>
+      </div>
+      <button type="button" class="qp-close" id="qpClose" aria-label="Close Queue" title="Close (Esc)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="qp-tools">
+      <button type="button" class="queue-chip" data-q="shuffle" aria-pressed="false" title="Shuffle (S)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+        <span class="queue-chip-label">In Order</span>
+      </button>
+      <button type="button" class="queue-chip queue-reshuffle" data-q="reshuffle" title="Shuffle the songs coming up again">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+        <span>Reshuffle</span>
+      </button>
+      <button type="button" class="queue-chip" data-q="clear" title="Take every song out of Up Next">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <span>Clear Up Next</span>
+      </button>
+    </div>
+    <div class="qp-scroll" id="qpScroll">
+      <div id="qpBody"></div>
+    </div>
+  </aside>
+  <!-- [/Queue] -->
 
   <div class="looks-menu-backdrop" id="looksMenuBackdrop" hidden></div>
   <div class="looks-menu" id="looksMenu" role="menu" aria-label="Track Actions" hidden></div>
@@ -8139,6 +8494,7 @@
         // Playback queue (true shuffle with history)
         baseQueue: [],
         playQueue: [],
+        nextCycle: null,     // [Queue] the next shuffled pass, decided ahead (shuffle + Repeat All)
         queueIndex: -1,
         currentTrackId: null,
         isPlaying: false,
@@ -8383,6 +8739,26 @@
         return mountToast(toast, { kind, ms });
       }
       /* [/Toasts] */
+
+      /** [Queue] A toast with an Undo button; Undo works once, while the toast is up. */
+      function undoToast(message, undo) {
+        const toast = document.createElement('div');
+        toast.className = 'toast has-action';
+        toast.setAttribute('role', 'status');
+        toast.appendChild(document.createTextNode(message));
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lp-toast-action';
+        b.textContent = 'Undo';
+        b.addEventListener('click', () => { toast.remove(); undo(); });
+        toast.appendChild(b);
+        dom.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 250ms ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 6000);
+      }
 
       /* ========================================================================
          Filename fallback metadata ("Title - Artist.mp3")
@@ -10230,9 +10606,90 @@
         return copy;
       }
 
+      /* ---- [Queue] The play order is decided up front, never picked at the last moment ----
+         playQueue holds this pass (history, current, upcoming). With shuffle and Repeat All on,
+         nextCycle holds the next pass too, so even the order after the wrap is known and shown. */
+      function shuffledCycle(avoidFirst) {
+        const out = fisherYatesShuffle(state.baseQueue);
+        // don't start the new pass with the song that just ended
+        if (out.length > 1 && out[0] === avoidFirst) {
+          const j = 1 + Math.floor(Math.random() * (out.length - 1));
+          out[0] = out[j]; out[j] = avoidFirst;
+        }
+        return out;
+      }
+      /** The next shuffled pass, made once and then kept, so what you see is what plays. */
+      function getNextCycle() {
+        if (!state.shuffle || state.baseQueue.length < 2) return null;
+        if (!state.nextCycle) state.nextCycle = shuffledCycle(state.playQueue[state.playQueue.length - 1]);
+        return state.nextCycle;
+      }
+      /** End of the queue with Repeat All (or Next on the last song): start the next pass. Returns its first index. */
+      function wrapQueue() {
+        const cycle = getNextCycle();
+        if (cycle) { state.playQueue = cycle.slice(); state.nextCycle = null; }
+        return 0;
+      }
+      /** After any change to the order: redraw and save, so a reload gets the same queue back. */
+      function queueChanged() {
+        renderUpNextQueue();
+        saveResumePoint(true);
+      }
+      const upcomingFirst = () => state.queueIndex + 1;
+      const isUpcoming = (i) => Number.isInteger(i) && i > state.queueIndex && i < state.playQueue.length;
+
+      function moveQueueItem(from, to) {
+        if (!isUpcoming(from)) return false;
+        to = Math.max(upcomingFirst(), Math.min(state.playQueue.length - 1, to));
+        if (to === from) return false;
+        const [id] = state.playQueue.splice(from, 1);
+        state.playQueue.splice(to, 0, id);
+        queueChanged();
+        return true;
+      }
+      /** Take a song out of this pass of the queue (the list it came from keeps it). */
+      function removeQueueItem(idx) {
+        if (!isUpcoming(idx)) return;
+        const [id] = state.playQueue.splice(idx, 1);
+        queueChanged();
+        const t = state.trackMap.get(id);
+        undoToast(`Removed ${t ? '“' + t.title + '”' : 'song'} from the queue`, () => {
+          state.playQueue.splice(Math.min(idx, state.playQueue.length), 0, id);
+          queueChanged();
+        });
+      }
+      function clearUpNext() {
+        const tail = state.playQueue.slice(upcomingFirst());
+        if (!tail.length) return;
+        const cycle = state.nextCycle;
+        state.playQueue.length = upcomingFirst();
+        queueChanged();
+        undoToast(`Cleared ${songsText(tail.length)} from Up Next`, () => {
+          state.playQueue.push(...tail);
+          state.nextCycle = cycle;
+          queueChanged();
+        });
+      }
+      /** Shuffle only what's coming up; the current song keeps playing. */
+      function reshuffleQueue() {
+        if (!state.currentTrackId || !state.playQueue.length) { showToast('Play something first, then reshuffle.'); return false; }
+        if (!state.shuffle) { toggleShuffle(true); return true; }
+        const head = state.playQueue.slice(0, upcomingFirst());
+        const tail = state.playQueue.slice(upcomingFirst());
+        let next = fisherYatesShuffle(tail);
+        // make sure the order visibly changes when it can
+        if (next.length > 1 && next.every((id, i) => id === tail[i])) next = [...next.slice(1), next[0]];
+        state.playQueue = [...head, ...next];
+        state.nextCycle = null;
+        queueChanged();
+        showToast(tail.length ? `Up Next Reshuffled · ${songsText(tail.length)}` : 'Up Next Reshuffled');
+        return true;
+      }
+
       function startPlaybackFromList(trackList, startTrackId = null) {
         if (!trackList || trackList.length === 0) return;
         state.baseQueue = trackList.map(t => t.id);
+        state.nextCycle = null;
 
         if (state.shuffle) {
           const chosenId = startTrackId || state.baseQueue[Math.floor(Math.random() * state.baseQueue.length)];
@@ -10251,6 +10708,7 @@
         state.shuffle = forceValue !== null ? forceValue : !state.shuffle;
         saveJSON(STORAGE_KEYS.SHUFFLE, state.shuffle);
 
+        state.nextCycle = null;
         if (state.baseQueue.length > 0 && state.currentTrackId) {
           if (state.shuffle) {
             const currentId = state.currentTrackId;
@@ -10263,7 +10721,7 @@
           }
         }
         updateControlStatesUI();
-        renderUpNextQueue();
+        queueChanged();
         showToast(state.shuffle ? 'Shuffle On' : 'Shuffle Off');
       }
 
@@ -10272,6 +10730,7 @@
         state.repeatMode = modes[(modes.indexOf(state.repeatMode) + 1) % modes.length];
         saveJSON(STORAGE_KEYS.REPEAT, state.repeatMode);
         updateControlStatesUI();
+        renderUpNextQueue();   // [Queue] Repeat All shows the next pass under Up Next
         showToast({ off: 'Repeat Off', all: 'Repeat All', one: 'Repeat One' }[state.repeatMode]);
       }
 
@@ -10359,10 +10818,7 @@
         if (state.queueIndex + 1 < state.playQueue.length) {
           loadAndPlayQueueIndex(state.queueIndex + 1);
         } else if (state.repeatMode === 'all' || !isAutoEnd) {
-          if (state.shuffle && state.baseQueue.length > 1) {
-            state.playQueue = fisherYatesShuffle(state.baseQueue);
-          }
-          loadAndPlayQueueIndex(0);
+          loadAndPlayQueueIndex(wrapQueue());
         }
         // else: end of queue, the 'ended' event already left us paused
       }
@@ -10509,6 +10965,7 @@
         state.trackMap.clear();
         state.baseQueue = [];
         state.playQueue = [];
+        state.nextCycle = null;
         state.queueIndex = -1;
         state.currentTrackId = null;
         state.isPlaying = false;
@@ -10547,7 +11004,9 @@
           key: track.likeKey,
           time: Math.floor(audio.currentTime || 0),
           queue: state.playQueue.slice(start, start + MAX).map(keyOf),
-          base: state.baseQueue.slice(0, MAX).map(keyOf)
+          pos: state.queueIndex - start,   // [Queue] where the current song sits (a song can be in it twice)
+          base: state.baseQueue.slice(0, MAX).map(keyOf),
+          cycle: state.nextCycle ? state.nextCycle.slice(0, MAX).map(keyOf) : null
         });
       }
 
@@ -10570,11 +11029,22 @@
           for (const k of keys || []) { const id = byKey.get(k); if (id && !seen.has(id)) { seen.add(id); out.push(id); } }
           return out;
         };
-        const savedQueue = toIds(r.queue);
+        // [Queue] keep repeats in the saved order (a song played earlier and queued again), and the exact spot
+        let savedPos = -1;
+        const savedQueue = [];
+        (r.queue || []).forEach((k, i) => {
+          const id = byKey.get(k);
+          if (!id) return;
+          if (i === r.pos && id === track.id) savedPos = savedQueue.length;
+          savedQueue.push(id);
+        });
+        state.nextCycle = null;
         if (savedQueue.includes(track.id)) {
           state.playQueue = savedQueue;
           const savedBase = toIds(r.base);
           state.baseQueue = savedBase.length ? savedBase : savedQueue.slice();
+          const cycle = state.shuffle && r.cycle ? toIds(r.cycle) : [];
+          if (cycle.length > 1) state.nextCycle = cycle;
         } else {
           const list = getVisibleTracks().some(t => t.id === track.id) ? getVisibleTracks() : state.tracks;
           state.baseQueue = list.map(t => t.id);
@@ -10582,7 +11052,7 @@
             ? [track.id, ...fisherYatesShuffle(state.baseQueue.filter(id => id !== track.id))]
             : state.baseQueue.slice();
         }
-        state.queueIndex = state.playQueue.indexOf(track.id);
+        state.queueIndex = savedPos >= 0 ? savedPos : state.playQueue.indexOf(track.id);
         setCurrentTrack(track);
         renderUpNextQueue();
         if (r.time > 0) {
@@ -10701,6 +11171,19 @@
             if (freq[i] > 4) active = true;
             time[i] = 128;
           }
+        }
+
+        // [Queue] the cover's glow follows the bass (fast attack, slow release)
+        if (!prefersReducedMotion()) {
+          let bass = 0;
+          for (let i = 1; i < 7; i++) bass += freq[i];
+          const target = Math.max(0, (bass / (6 * 255) - 0.35) / 0.6);
+          const lvl = (vis.level || 0) + (target - (vis.level || 0)) * (target > (vis.level || 0) ? 0.5 : 0.12);
+          if (Math.abs(lvl - (vis.levelShown || 0)) > 0.015 || (lvl < 0.01 && vis.levelShown)) {
+            vis.levelShown = lvl < 0.01 ? 0 : lvl;
+            dom.nowPlayingView.style.setProperty('--np-level', Math.min(1, vis.levelShown).toFixed(3));
+          }
+          vis.level = lvl;
         }
 
         if (w > 0 && h > 0) {
@@ -11025,7 +11508,8 @@
         state.playQueue = next ? [...head, ...ids, ...tail] : [...head, ...tail, ...ids];
         const inBase = new Set(state.baseQueue);
         for (const id of ids) if (!inBase.has(id)) state.baseQueue.push(id);
-        renderUpNextQueue();
+        if (state.nextCycle) { const inCycle = new Set(state.nextCycle); for (const id of ids) if (!inCycle.has(id)) state.nextCycle.push(id); }
+        queueChanged();
         showToast(next ? `${songsText(ids.length)} will play next` : `Added ${songsText(ids.length)} to the queue`);
       }
 
@@ -11245,7 +11729,7 @@
         const el = rowEls.get(track.id);
         if (el) fillRow(el, track, +el.dataset.index);
         Browse.trackChanged();   // [Looks] tags arrived: refresh the card grid
-        if (state.activeView === 'visualizer' && dom.upNextList.querySelector(`[data-tid="${track.id}"]`)) {
+        if (document.querySelector(`.q-row[data-tid="${CSS.escape(track.id)}"]`)) {   // [Queue] card or panel
           scheduleUI({ queue: true });
         }
       }
@@ -11376,6 +11860,10 @@
         dom.btnShuffle.classList.toggle('active', state.shuffle);
         dom.btnShuffle.setAttribute('aria-pressed', state.shuffle ? 'true' : 'false');
         dom.btnShuffleHero.classList.toggle('active', state.shuffle);
+        // [Queue] Now Playing comes alive while music plays; shuffle chips follow the shuffle state
+        dom.navVisualizer.classList.toggle('is-playing', state.isPlaying);
+        dom.nowPlayingView.classList.toggle('is-playing', state.isPlaying);
+        if (queueUI) queueUI.syncChrome();
 
         dom.btnRepeat.classList.toggle('active', state.repeatMode !== 'off');
         dom.btnRepeat.classList.toggle('repeat-one', state.repeatMode === 'one');
@@ -11441,34 +11929,10 @@
         looksSetArt(dom.npArtwork, artHTML(track, 76, true));   // [Looks] crossfade
       }
 
+      // [Queue] the Up Next preview and the queue panel are drawn by queueUI (set up further down)
+      let queueUI = null;
       function renderUpNextQueue() {
-        dom.queueModeBadge.textContent = state.shuffle ? 'Shuffled' : 'Sequential';
-        if (state.activeView !== 'visualizer') return;   // only visible in Now Playing
-        if (state.playQueue.length === 0 || state.queueIndex < 0) {
-          dom.upNextList.innerHTML = '<div class="queue-empty">Load and play tracks to view your upcoming queue.</div>';
-          return;
-        }
-        const items = [];
-        for (let i = 1; i <= 8; i++) {
-          const idx = state.queueIndex + i;
-          if (idx >= state.playQueue.length) break;
-          const t = state.trackMap.get(state.playQueue[idx]);
-          if (t) items.push({ track: t, qIndex: idx });
-        }
-        if (items.length === 0) {
-          dom.upNextList.innerHTML = '<div class="queue-empty">End of current queue.</div>';
-          return;
-        }
-        dom.upNextList.innerHTML = items.map((item, i) => `
-          <div class="queue-item" role="button" tabindex="0" data-qindex="${item.qIndex}" data-tid="${item.track.id}" aria-label="Play ${escapeHtml(item.track.title)} by ${escapeHtml(item.track.artist)}">
-            <span class="queue-pos">${i + 1}</span>
-            <div class="track-thumb" style="width:36px;height:36px;">${artHTML(item.track, 16)}</div>
-            <div class="track-text" style="flex:1;">
-              <div class="track-name" style="font-size:13px;">${escapeHtml(item.track.title)}</div>
-              <div class="track-artist">${escapeHtml(item.track.artist)}</div>
-            </div>
-            <div class="track-dur">${item.track.duration ? formatTime(item.track.duration) : '--:--'}</div>
-          </div>`).join('');
+        if (queueUI) queueUI.render();
       }
 
       /* ========================================================================
@@ -11820,24 +12284,6 @@
 
       dom.mainScroll.addEventListener('scroll', onListScroll, { passive: true });
 
-      // Up Next
-      const playQueueItem = (item) => {
-        const qIdx = parseInt(item.dataset.qindex, 10);
-        if (!Number.isNaN(qIdx)) loadAndPlayQueueIndex(qIdx);
-      };
-      dom.upNextList.addEventListener('click', (e) => {
-        const item = e.target.closest('.queue-item');
-        if (item) playQueueItem(item);
-      });
-      dom.upNextList.addEventListener('keydown', (e) => {
-        const item = e.target.closest('.queue-item');
-        if (item && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          e.stopPropagation();
-          playQueueItem(item);
-        }
-      });
-
       // Recent folders
       dom.recentFoldersList.addEventListener('click', (e) => {
         const removeBtn = e.target.closest('.recent-folder-remove');
@@ -12024,6 +12470,7 @@
           closeSettings();   // [Settings]
           closeFocusPop();   // [Focus]
           Lyrics.close();    // [Lyrics]
+          if (queueUI) queueUI.close();   // [Queue]
           return;
         }
         if (isTypingTarget(target)) return;
@@ -12340,9 +12787,7 @@
         if (remaining > secs || remaining < 0.5) return;
         let next = autoNextIndex();
         if (next < 0) return;
-        if (next === 0 && state.queueIndex + 1 >= state.playQueue.length && state.shuffle && state.baseQueue.length > 1) {
-          state.playQueue = fisherYatesShuffle(state.baseQueue);
-        }
+        if (next === 0 && state.queueIndex + 1 >= state.playQueue.length) next = wrapQueue();
         startCrossfade(next, remaining);
       }
 
@@ -18935,6 +19380,7 @@ self.onmessage = async (e) => {
         const sheetQuery = matchMedia('(max-width: 768px)');
         let opener = null, trackId = null, isOpen = false;
         let multi = null;   // the selected songs, when the menu acts on several
+        let qctx = null;    // [Queue] { qIndex } when opened from a queue row
         const ic = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
         const MI = {
           play: ic('<polygon points="7 4 19 12 7 20 7 4" fill="currentColor"></polygon>'),
@@ -18971,8 +19417,30 @@ self.onmessage = async (e) => {
           ];
         }
 
+        // [Queue] a row in Up Next: its place in the queue first, then the usual song actions
+        function queueItems(t) {
+          const i = qctx.qIndex, first = state.queueIndex + 1, last = state.playQueue.length - 1;
+          const liked = state.likedKeys.has(t.likeKey);
+          const arrow = (d) => ic(d);
+          return [
+            { act: 'q-play', label: 'Play Now', icon: MI.play, kbd: 'Enter' },
+            { act: 'q-top', label: 'Play Next', icon: MI.next, disabled: i <= first, title: 'Already next' },
+            { act: 'q-up', label: 'Move Up', icon: arrow('<polyline points="6 14 12 8 18 14"></polyline>'), kbd: 'Alt ↑', disabled: i <= first, title: 'Already at the top' },
+            { act: 'q-down', label: 'Move Down', icon: arrow('<polyline points="6 10 12 16 18 10"></polyline>'), kbd: 'Alt ↓', disabled: i >= last, title: 'Already at the end' },
+            { act: 'q-end', label: 'Move to End', icon: arrow('<polyline points="6 8 12 14 18 8"></polyline><line x1="6" y1="19" x2="18" y2="19"></line>'), kbd: 'Alt End', disabled: i >= last, title: 'Already at the end' },
+            { act: 'q-remove', label: 'Remove From Queue', icon: SVG.close, kbd: 'Del' },
+            null,
+            { act: 'like', label: liked ? 'Remove from Liked Songs' : 'Add to Liked Songs', icon: SVG.heart, on: liked },
+            { act: 'pl', label: 'Add to Playlist', icon: SVG.playlist, chev: true },
+            null,
+            { act: 'album', label: 'Go to Album', icon: LOOKS_SVG.disc(16) },
+            { act: 'artist', label: 'Go to Artist', icon: LOOKS_SVG.person(16) }
+          ];
+        }
+
         function items(t) {
           if (multi) return multiItems(multi);
+          if (qctx) return queueItems(t);
           const liked = state.likedKeys.has(t.likeKey);
           const canAud = Audacity.canOpen(t);
           return [
@@ -19031,12 +19499,13 @@ self.onmessage = async (e) => {
         function enabledItems() { return Array.from(menu.querySelectorAll('.looks-menu-item:not([aria-disabled="true"])')); }
 
         /** point: {x, y} for right-click; otherwise the menu anchors to `from`. */
-        function openFor(id, from, point) {
+        function openFor(id, from, point, queue) {
           const t = state.trackMap.get(id);
           if (!t) return;
           close(false);
           trackId = id; opener = from || document.activeElement; isOpen = true;
-          multi = Sel.ids.size > 1 && Sel.ids.has(id) ? selectedTracks() : null;
+          qctx = queue || null;
+          multi = !qctx && Sel.ids.size > 1 && Sel.ids.has(id) ? selectedTracks() : null;
           const sheet = sheetQuery.matches;
           menu.classList.toggle('is-sheet', sheet);
           menu.classList.remove('open');
@@ -19082,6 +19551,13 @@ self.onmessage = async (e) => {
           if (act.startsWith('pl-add:')) { close(); if (multi) Playlists.addMany(act.slice(7), multi); else Playlists.toggle(act.slice(7), t); return; }
           if (act === 'pl-new') { close(false); Playlists.create(multi || t); return; }
           if (act === 'af-wait') return;
+          if (act.startsWith('q-')) {   // [Queue]
+            if (menu.querySelector(`[data-act="${act}"][aria-disabled="true"]`)) return;
+            const q = qctx;
+            close(false);   // the queue puts focus back on the row (it may have moved)
+            if (q && queueUI) queueUI.act(act.slice(2), q.qIndex, trackId, true);
+            return;
+          }
           if (act.startsWith('m-') || act === 'next' || act === 'queue') {
             const list = multi || [t];
             close(act !== 'm-play');
@@ -19872,6 +20348,7 @@ self.onmessage = async (e) => {
         }
         function open(from) {
           if (isOpen) return;
+          if (queueUI && queueUI.isOpen()) queueUI.close(false);   // [Queue] same spot on screen
           isOpen = true;
           opener = from || document.activeElement;
           ui.panel.inert = false;
@@ -19973,6 +20450,428 @@ self.onmessage = async (e) => {
       })();
       window.LocalifyLyrics = Lyrics._test;
       /* [/Lyrics] */
+
+      /* ==========================================================================
+         [Queue] Up Next preview (Now Playing) + the full queue panel
+         Rows can be dragged by their grip (mouse or touch), moved with Alt+↑/↓,
+         played, removed or sent to the top. Every change goes through the queue
+         helpers above, so it is saved for the next visit.
+         ========================================================================== */
+      queueUI = (() => {
+        const ui = {
+          panel: $('queuePanel'), body: $('qpBody'), scroll: $('qpScroll'), sum: $('qpSum'), close: $('qpClose'),
+          btn: $('btnQueue'), fsBtn: $('fsQueue'), view: $('btnViewQueue'), more: $('queueMoreCount'),
+          list: $('upNextList'), cardSum: $('upNextSummary'), badge: $('queueModeBadge')
+        };
+        const mobile = window.matchMedia('(max-width: 768px)');
+        const PREVIEW = 5, PAGE = 200, GHOSTS = 25;
+        let isOpen = false, opener = null, limit = PAGE, showHistory = false, drag = null;
+
+        const GRIP = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"></circle><circle cx="7.5" cy="3" r="1.5"></circle><circle cx="2.5" cy="8" r="1.5"></circle><circle cx="7.5" cy="8" r="1.5"></circle><circle cx="2.5" cy="13" r="1.5"></circle><circle cx="7.5" cy="13" r="1.5"></circle></svg>';
+        const I_NEXT = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 11 12 6 7 11"></polyline><line x1="12" y1="6" x2="12" y2="18"></line><line x1="5" y1="3" x2="19" y2="3"></line></svg>';
+        const I_REMOVE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        const I_CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
+
+        const upcoming = () => (state.queueIndex >= 0 ? state.playQueue.slice(state.queueIndex + 1) : []);
+        function lengthText(ids) {
+          let s = 0;
+          for (const id of ids) { const t = state.trackMap.get(id); if (t && t.duration) s += t.duration; }
+          if (!s) return '';
+          const m = Math.round(s / 60);
+          return m >= 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${Math.max(1, m)} min`;
+        }
+        const sumText = (ids) => [songsText(ids.length), lengthText(ids)].filter(Boolean).join(' · ');
+
+        /** kind: 'up' (editable), 'current', 'played' (history: click replays), 'later' (next pass: view only) */
+        function rowHTML(id, qIndex, num, kind, isNext) {
+          const t = state.trackMap.get(id);
+          if (!t) return '';
+          const up = kind === 'up';
+          const cls = ['q-row', 'is-' + kind, isNext ? 'is-next' : '', kind === 'played' || kind === 'later' ? 'is-ghost' : ''].filter(Boolean).join(' ');
+          const label = `${t.title} by ${t.artist}`;
+          const acts = up ? `<span class="q-acts">
+              <button type="button" class="q-act" data-q="next" tabindex="-1" aria-label="Play Next" title="Play Next"${isNext ? ' hidden' : ''}>${I_NEXT}</button>
+              <button type="button" class="q-act" data-q="remove" tabindex="-1" aria-label="Remove From Queue" title="Remove From Queue (Del)">${I_REMOVE}</button>
+              <button type="button" class="q-act" data-q="more" tabindex="-1" aria-label="More Actions" title="More Actions">${LOOKS_SVG.more}</button>
+            </span>` : '';
+          return `<li class="${cls}" tabindex="-1"${qIndex >= 0 ? ` data-qindex="${qIndex}"` : ''} data-tid="${escapeHtml(id)}" aria-label="${escapeHtml(label)}">
+            <span class="q-grip"${up ? ' title="Drag to Reorder"' : ''} aria-hidden="true">${up ? GRIP : ''}</span>
+            <span class="q-num" aria-hidden="true">${kind === 'current' ? LOOKS_SVG.play(12) : num}</span>
+            <span class="q-art">${artHTML(t, 16)}</span>
+            <span class="q-text"><span class="q-line1"><span class="q-title">${escapeHtml(t.title)}</span>${isNext ? '<span class="q-tag">Next</span>' : ''}</span><span class="q-artist">${escapeHtml(t.artist)}</span></span>
+            <span class="q-dur">${t.duration ? formatTime(t.duration) : ''}</span>
+            ${acts}
+          </li>`;
+        }
+        const upRows = (from, to) => {
+          let h = '';
+          for (let i = from; i < to; i++) h += rowHTML(state.playQueue[i], i, i - state.queueIndex, 'up', i === state.queueIndex + 1);
+          return h;
+        };
+        /** The songs after the end of this pass, when Repeat All is on (shuffled: the next pass is already decided). */
+        function nextPass() {
+          if (state.repeatMode !== 'all' || !state.playQueue.length) return [];
+          const had = state.nextCycle;
+          const cycle = getNextCycle();
+          if (cycle && !had) saveResumePoint(true);   // keep the order we're about to show
+          return (cycle || state.playQueue).slice(0, GHOSTS);
+        }
+        // the first row of each list is the one Tab lands on
+        const rove = (root) => { const r = root.querySelector('.q-row.is-up') || root.querySelector('.q-row'); if (r) r.tabIndex = 0; };
+
+        /* ---------------- drawing ---------------- */
+        function renderCard() {
+          const ids = upcoming();
+          const has = !!state.currentTrackId && state.queueIndex >= 0;
+          ui.cardSum.textContent = has && ids.length ? sumText(ids) : '';
+          ui.more.textContent = ids.length > PREVIEW ? `${ids.length - PREVIEW} more` : '';
+          if (!has) {
+            ui.list.innerHTML = '<li class="queue-empty">Play a song and what comes next shows up here.</li>';
+          } else if (!ids.length) {
+            ui.list.innerHTML = `<li class="queue-empty">${state.repeatMode === 'all' ? 'That was the last one. Repeat All starts the list again.' : 'Nothing Up Next. Use Play Next or Add to Queue on any song.'}</li>`;
+          } else {
+            ui.list.innerHTML = upRows(state.queueIndex + 1, Math.min(state.playQueue.length, state.queueIndex + 1 + PREVIEW));
+            rove(ui.list);
+          }
+        }
+        function renderPanel() {
+          const qi = state.queueIndex;
+          const ids = upcoming();
+          ui.sum.textContent = state.currentTrackId ? (ids.length ? `${sumText(ids)} Up Next` : 'Nothing Up Next') : 'Nothing Playing';
+          if (!state.currentTrackId || qi < 0) {
+            ui.body.innerHTML = '<p class="queue-empty">Play a song and your queue shows up here.</p>';
+            return;
+          }
+          let h = '';
+          if (qi > 0) {
+            h += `<div class="qp-section"><button type="button" class="qp-history-toggle" data-q="history" aria-expanded="${showHistory}">${I_CHEV}<span>Played</span></button><span>${songsText(qi)}</span></div>`;
+            if (showHistory) {
+              let r = '';
+              for (let i = 0; i < qi; i++) r += rowHTML(state.playQueue[i], i, i + 1, 'played', false);
+              h += `<ol class="queue-list" aria-label="Played">${r}</ol>`;
+            }
+          }
+          h += `<div class="qp-section"><span>Now Playing</span>${state.repeatMode === 'one' ? '<span>Repeat One</span>' : ''}</div>`;
+          h += `<ol class="queue-list" aria-label="Now Playing">${rowHTML(state.playQueue[qi], qi, '', 'current', false)}</ol>`;
+          h += `<div class="qp-section"><span>Up Next</span><span>${ids.length ? sumText(ids) : ''}</span></div>`;
+          if (ids.length) {
+            h += `<p class="qp-hint">Drag the grip to reorder, or press Alt + ↑ / ↓.</p>`;
+            const end = Math.min(state.playQueue.length, qi + 1 + limit);
+            h += `<ol class="queue-list" id="qpUpList" aria-label="Up Next">${upRows(qi + 1, end)}</ol>`;
+            if (end < state.playQueue.length) h += `<button type="button" class="queue-chip qp-showmore" data-q="showmore">Show ${Math.min(PAGE, state.playQueue.length - end)} More</button>`;
+          } else {
+            h += '<p class="queue-empty">Nothing Up Next. Use Play Next or Add to Queue on any song.</p>';
+          }
+          const later = nextPass();
+          if (later.length) {
+            h += `<div class="qp-section"><span>After That · Repeat All</span><span>${state.shuffle ? 'New shuffle' : 'From the top'}</span></div>`;
+            h += `<ol class="queue-list" aria-label="After that">${later.map((id, i) => rowHTML(id, -1, i + 1, 'later', false)).join('')}</ol>`;
+          }
+          ui.body.innerHTML = h;
+          rove(ui.body);
+        }
+        function render() {
+          // keep keyboard focus on the same row across a redraw
+          const a = document.activeElement;
+          const keep = a && a.classList && a.classList.contains('q-row') && (ui.list.contains(a) || ui.body.contains(a))
+            ? { root: ui.list.contains(a) ? ui.list : ui.body, q: a.dataset.qindex, tid: a.dataset.tid } : null;
+          syncChrome();
+          renderCard();
+          if (isOpen) renderPanel();
+          if (keep) {
+            const r = keep.root.querySelector(`.q-row[data-qindex="${keep.q}"][data-tid="${CSS.escape(keep.tid)}"]`) ||
+                      keep.root.querySelector(`.q-row[data-tid="${CSS.escape(keep.tid)}"]`);
+            if (r) focusRow(r);
+          }
+        }
+        function syncChrome() {
+          const has = !!state.currentTrackId;
+          const n = upcoming().length;
+          ui.panel.querySelectorAll('[data-q="shuffle"]').forEach(b => sync(b));
+          sync(ui.badge);
+          function sync(b) {
+            b.setAttribute('aria-pressed', String(state.shuffle));
+            b.title = state.shuffle ? 'Shuffle Is On (S)' : 'Shuffle Is Off (S)';
+            const l = b.querySelector('.queue-chip-label');
+            if (l) l.textContent = state.shuffle ? 'Shuffled' : 'In Order';
+          }
+          document.querySelectorAll('[data-q="reshuffle"]').forEach(b => { b.disabled = !has; });
+          ui.panel.querySelectorAll('[data-q="clear"]').forEach(b => { b.disabled = !n; });
+          ui.btn.disabled = !has && !isOpen;
+          ui.btn.classList.toggle('active', isOpen);
+          ui.btn.setAttribute('aria-expanded', String(isOpen));
+          ui.fsBtn.disabled = !has;
+          ui.view.disabled = !has;
+          ui.view.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        /* ---------------- actions ---------------- */
+        function focusRow(r) {
+          if (!r) return;
+          const root = ui.body.contains(r) ? ui.body : ui.list;
+          root.querySelectorAll('.q-row[tabindex="0"]').forEach(x => { x.tabIndex = -1; });
+          r.tabIndex = 0;
+          r.focus({ preventScroll: true });
+          r.scrollIntoView({ block: 'nearest' });
+        }
+        function land(qIndex, root, wantFocus) {
+          const r = root.querySelector(`.q-row.is-up[data-qindex="${qIndex}"]`);
+          if (!r) return;
+          r.classList.remove('is-landed');
+          void r.offsetWidth;
+          r.classList.add('is-landed');
+          if (wantFocus) focusRow(r);
+        }
+        let lastRoot = null;   // which list the last row action came from (for the menu)
+        /** Called by the rows, the keyboard and the ⋯ menu (LooksMenu). */
+        function act(kind, qIndex, tid, fromMenu) {
+          if (state.playQueue[qIndex] !== tid) { render(); return; }   // queue changed under us
+          const root = (fromMenu ? lastRoot : null) || (isOpen ? ui.body : ui.list);
+          const a = document.activeElement;
+          const hadFocus = fromMenu || (a && root.contains(a));
+          const first = state.queueIndex + 1, last = state.playQueue.length - 1;
+          let to = null;
+          switch (kind) {
+            case 'play': loadAndPlayQueueIndex(qIndex); return;
+            case 'top': to = first; break;
+            case 'up': to = qIndex - 1; break;
+            case 'down': to = qIndex + 1; break;
+            case 'end': to = last; break;
+            case 'remove': {
+              removeQueueItem(qIndex);
+              if (hadFocus) {
+                const next = root.querySelector(`.q-row.is-up[data-qindex="${Math.min(qIndex, state.playQueue.length - 1)}"]`) ||
+                             root.querySelector(`.q-row.is-up[data-qindex="${qIndex - 1}"]`);
+                if (next) focusRow(next);
+                else if (root === ui.list) ui.view.focus({ preventScroll: true });
+                else ui.close.focus({ preventScroll: true });
+              }
+              return;
+            }
+            default: return;
+          }
+          to = Math.max(first, Math.min(last, to));
+          if (moveQueueItem(qIndex, to)) {
+            land(to, root, hadFocus);
+            if (kind === 'top' && fromMenu !== 'drop') showToast(`Playing Next: ${state.trackMap.get(tid).title}`);
+          }
+        }
+        function openMenu(row, from, point) {
+          lastRoot = ui.body.contains(row) ? ui.body : ui.list;
+          LooksMenu.openFor(row.dataset.tid, from || row, point || null, { qIndex: +row.dataset.qindex });
+        }
+        function deal() {
+          document.querySelectorAll('[data-q="reshuffle"]').forEach(b => {
+            b.classList.remove('is-spinning'); void b.offsetWidth; b.classList.add('is-spinning');
+            setTimeout(() => b.classList.remove('is-spinning'), 700);
+          });
+          if (prefersReducedMotion()) return;
+          [ui.list, $('qpUpList')].forEach(l => {
+            if (!l) return;
+            l.querySelectorAll('.q-row').forEach((r, i) => r.style.setProperty('--i', Math.min(i, 14)));
+            l.classList.remove('is-dealing'); void l.offsetWidth; l.classList.add('is-dealing');
+            setTimeout(() => l.classList.remove('is-dealing'), 1200);
+          });
+        }
+
+        /* ---------------- row events (shared by the card and the panel) ---------------- */
+        function onClick(e) {
+          const b = e.target.closest('button[data-q]');
+          if (b) {
+            const k = b.dataset.q;
+            if (k === 'history') { showHistory = !showHistory; render(); const t = ui.body.querySelector('[data-q="history"]'); if (t) t.focus(); return; }
+            if (k === 'showmore') { limit += PAGE; render(); return; }
+            const row = b.closest('.q-row');
+            if (!row) return;
+            lastRoot = ui.body.contains(row) ? ui.body : ui.list;
+            if (k === 'more') { openMenu(row, b); return; }
+            act(k === 'next' ? 'top' : k, +row.dataset.qindex, row.dataset.tid);
+            return;
+          }
+          if (e.target.closest('.q-grip')) return;
+          const row = e.target.closest('.q-row');
+          if (!row || row.dataset.qindex === undefined) return;
+          if (row.classList.contains('is-up') || row.classList.contains('is-played')) loadAndPlayQueueIndex(+row.dataset.qindex);
+        }
+        function onKey(e) {
+          const row = e.target.closest && e.target.closest('.q-row');
+          if (!row || e.target !== row) return;
+          const root = ui.body.contains(row) ? ui.body : ui.list;
+          const up = row.classList.contains('is-up');
+          const q = +row.dataset.qindex, tid = row.dataset.tid;
+          const rows = () => Array.from(root.querySelectorAll('.q-row'));
+          let handled = true;
+          if (e.altKey && up && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End')) {
+            act({ ArrowUp: 'up', ArrowDown: 'down', Home: 'top', End: 'end' }[e.key], q, tid);
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            if (up || row.classList.contains('is-played')) loadAndPlayQueueIndex(q);
+          } else if ((e.key === 'Delete' || e.key === 'Backspace') && up) {
+            act('remove', q, tid);
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const all = rows(), i = all.indexOf(row);
+            focusRow(all[Math.max(0, Math.min(all.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]);
+          } else if (e.key === 'Home' || e.key === 'End') {
+            const all = rows();
+            focusRow(e.key === 'Home' ? all[0] : all[all.length - 1]);
+          } else if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && up) {
+            const b = row.querySelector('[data-q="more"]');
+            openMenu(row, b && b.offsetParent ? b : row);
+          } else handled = false;
+          if (handled) { e.preventDefault(); e.stopPropagation(); }
+        }
+        function onContext(e) {
+          const row = e.target.closest('.q-row.is-up');
+          if (!row) return;
+          e.preventDefault();
+          openMenu(row, null, { x: e.clientX, y: e.clientY });
+        }
+
+        /* ---------------- drag to reorder (pointer events: mouse, pen and touch) ---------------- */
+        function onPointerDown(e) {
+          const grip = e.target.closest('.q-grip');
+          const row = grip && grip.closest('.q-row.is-up');
+          if (!row || (e.pointerType === 'mouse' && e.button !== 0) || drag) return;
+          const list = row.parentElement;
+          const rows = Array.from(list.querySelectorAll('.q-row.is-up'));
+          if (rows.length < 2) return;
+          e.preventDefault();
+          const inPanel = ui.body.contains(row);
+          const scroller = inPanel ? ui.scroll : dom.mainScroll;
+          drag = {
+            row, list, rows, grip, scroller, id: e.pointerId,
+            from: rows.indexOf(row), to: rows.indexOf(row),
+            rects: rows.map(r => r.getBoundingClientRect()),
+            startY: e.clientY, y: e.clientY, scroll0: scroller.scrollTop, raf: 0
+          };
+          try { grip.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+          list.classList.add('is-sorting');
+          row.classList.add('is-dragging');
+          document.body.classList.add('q-grabbing');
+          grip.addEventListener('pointermove', onPointerMove);
+          grip.addEventListener('pointerup', onPointerUp);
+          grip.addEventListener('pointercancel', onPointerCancel);
+          window.addEventListener('keydown', onDragKey, true);
+          drag.raf = requestAnimationFrame(dragFrame);
+        }
+        function layoutDrag() {
+          const d = drag;
+          const dy = d.y - d.startY + (d.scroller.scrollTop - d.scroll0);
+          d.row.style.transform = `translateY(${dy}px)`;
+          const r0 = d.rects[d.from];
+          const mid = r0.top + r0.height / 2 + dy;
+          let to = 0;
+          d.rects.forEach((r, i) => { if (i !== d.from && r.top + r.height / 2 < mid) to++; });
+          d.to = to;
+          const shift = r0.height + 2;
+          d.rows.forEach((r, i) => {
+            if (i === d.from) return;
+            const s = d.from < to && i > d.from && i <= to ? -shift : to < d.from && i >= to && i < d.from ? shift : 0;
+            r.style.transform = s ? `translateY(${s}px)` : '';
+          });
+        }
+        function dragFrame() {
+          if (!drag) return;
+          // scroll the list when the finger or pointer is near its top or bottom edge
+          const b = drag.scroller.getBoundingClientRect();
+          const edge = 56;
+          let v = 0;
+          if (drag.y < b.top + edge) v = -Math.ceil((b.top + edge - drag.y) / 4);
+          else if (drag.y > b.bottom - edge) v = Math.ceil((drag.y - (b.bottom - edge)) / 4);
+          if (v) drag.scroller.scrollTop += Math.max(-24, Math.min(24, v));
+          layoutDrag();
+          drag.raf = requestAnimationFrame(dragFrame);
+        }
+        function onPointerMove(e) { if (drag && e.pointerId === drag.id) { drag.y = e.clientY; layoutDrag(); } }
+        function endDrag(commit) {
+          const d = drag;
+          if (!d) return;
+          drag = null;
+          cancelAnimationFrame(d.raf);
+          d.grip.removeEventListener('pointermove', onPointerMove);
+          d.grip.removeEventListener('pointerup', onPointerUp);
+          d.grip.removeEventListener('pointercancel', onPointerCancel);
+          window.removeEventListener('keydown', onDragKey, true);
+          try { d.grip.releasePointerCapture(d.id); } catch (err) { /* ignore */ }
+          document.body.classList.remove('q-grabbing');
+          d.list.classList.remove('is-sorting');
+          d.row.classList.remove('is-dragging');
+          d.rows.forEach(r => { r.style.transform = ''; });
+          if (!commit || !d.row.isConnected || d.to === d.from) return;
+          const from = +d.row.dataset.qindex, to = +d.rows[d.to].dataset.qindex;
+          if (state.playQueue[from] !== d.row.dataset.tid) { render(); return; }
+          const root = ui.body.contains(d.row) ? ui.body : ui.list;
+          if (moveQueueItem(from, to)) land(to, root, true);
+        }
+        function onPointerUp(e) { if (drag && e.pointerId === drag.id) { drag.y = e.clientY; layoutDrag(); endDrag(true); } }
+        function onPointerCancel(e) { if (drag && e.pointerId === drag.id) endDrag(false); }
+        function onDragKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endDrag(false); } }
+
+        [ui.list, ui.body].forEach(el => {
+          el.addEventListener('click', onClick);
+          el.addEventListener('keydown', onKey);
+          el.addEventListener('contextmenu', onContext);
+          el.addEventListener('pointerdown', onPointerDown);
+        });
+
+        /* ---------------- toolbar chips (card and panel) ---------------- */
+        function onTool(e) {
+          const b = e.target.closest('button[data-q], #queueModeBadge');
+          if (!b || b.disabled) return;
+          if (b.dataset.q === 'shuffle' || b === ui.badge) toggleShuffle();
+          else if (b.dataset.q === 'reshuffle') { if (reshuffleQueue()) deal(); }
+          else if (b.dataset.q === 'clear') clearUpNext();
+        }
+        ui.badge.addEventListener('click', onTool);
+        ui.badge.parentElement.addEventListener('click', (e) => { if (e.target.closest('[data-q="reshuffle"]')) onTool(e); });
+        ui.panel.querySelector('.qp-tools').addEventListener('click', onTool);
+
+        /* ---------------- open / close ---------------- */
+        function open(from) {
+          if (isOpen) return;
+          if (Lyrics.isOpen()) Lyrics.close(false);   // they share the same spot on screen
+          isOpen = true;
+          opener = from || document.activeElement;
+          limit = PAGE;
+          ui.panel.inert = false;
+          ui.panel.classList.add('open');
+          render();
+          // start with the next song in view
+          const cur = ui.body.querySelector('.q-row.is-current');
+          ui.scroll.scrollTop = cur ? Math.max(0, cur.offsetTop - 60) : 0;
+          ui.close.focus({ preventScroll: true });
+        }
+        function close(restoreFocus = true) {
+          if (!isOpen) return;
+          if (drag) endDrag(false);
+          isOpen = false;
+          ui.panel.classList.remove('open');
+          const hadFocus = ui.panel.contains(document.activeElement);
+          ui.panel.inert = true;
+          syncChrome();
+          if (restoreFocus && hadFocus) {
+            const back = opener && opener.isConnected && !opener.disabled && opener.offsetParent !== null ? opener : dom.btnPlayPause;
+            back.focus({ preventScroll: true });
+          }
+        }
+        const toggle = (from) => (isOpen ? close() : open(from));
+        ui.btn.addEventListener('click', (e) => toggle(e.currentTarget));
+        ui.view.addEventListener('click', (e) => toggle(e.currentTarget));
+        ui.fsBtn.addEventListener('click', (e) => open(e.currentTarget));
+        ui.close.addEventListener('click', () => close());
+        ui.panel.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !LooksMenu.isOpen()) { e.preventDefault(); e.stopPropagation(); close(); return; }
+          if (e.key !== 'Tab' || !mobile.matches) return;   // phones: the full-screen sheet keeps focus inside
+          const f = Array.from(ui.panel.querySelectorAll('button, [tabindex="0"]')).filter(n => n.offsetParent !== null && !n.disabled);
+          if (!f.length) return;
+          const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        });
+
+        render();
+        return { render, syncChrome, act, open, close, toggle, isOpen: () => isOpen };
+      })();
+      /* [/Queue] */
 
       /* ========================================================================
          Init

@@ -2,6 +2,11 @@
 
 ## 1.0.1 — polish
 
+- **Now Playing is first in the side bar**, and its screen is new: big cover art, then title, then artist, with a soft glow that moves with the bass.
+- **Shuffle picks the whole order up front.** Up Next shows exactly what will play, and the same order comes back after a reload.
+- **Edit Up Next**: drag the grip to reorder (mouse or touch) or press Alt + ↑ / ↓. Each song has Play Now, Play Next, Move to End and Remove, with Undo.
+- **View Full Queue** shows what you played, what's playing, everything coming up with a song count and length, and with Repeat All the next pass too.
+- **Reshuffle** mixes up the songs still to come without stopping the one that's playing.
 - **Alarm settings live in the Lock-In Timer now**: open **Alarm Settings** at the bottom of the timer to pick the sound and set the volumes, instead of going to Settings.
 - **Friendlier messages**: the little messages at the bottom are now cards with a tick, an info mark or a warning sign, a thin line showing how long they'll stay, and they stack neatly when several arrive at once.
 - **Saved copies tell you when there's an update.** If you open Localify from a file on your computer, it checks once a day and offers the new version. Turn it off in **Settings → App**.
