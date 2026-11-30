@@ -3780,7 +3780,8 @@
     /* [hidden] must win over the display rules of .btn-primary / .lp-menu / .pwa-update. */
     .lp-menu[hidden],
     .pwa-update[hidden],
-    #pwaInstallBtn[hidden] { display: none !important; }
+    #pwaInstallBtn[hidden],
+    #setUpdateCheck[hidden] { display: none !important; }
 
     .pwa-update {
       position: fixed;
@@ -3805,6 +3806,22 @@
     .pwa-update .btn-primary { padding: 7px 14px; font-size: 13px; }
     .pwa-update-close { width: 28px; height: 28px; border-radius: var(--radius-full); color: var(--text-secondary); font-size: 18px; }
     .pwa-update-close:hover { background: rgba(var(--fg-rgb), 0.1); color: var(--text-primary); }
+
+    /* [Update check] Same bar, with a line of detail and two links: wraps on narrow screens. */
+    .app-update { flex-wrap: wrap; width: max-content; max-width: min(640px, calc(100vw - 24px)); border-radius: var(--radius-lg); padding: 10px 10px 10px 16px; row-gap: 10px; }
+    .app-update-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
+    .app-update-text > span { font-weight: 500; font-size: 12px; color: var(--text-secondary); }
+    .app-update-text > span[hidden] { display: none; }
+    .app-update-actions { display: flex; gap: 8px; order: 1; flex-wrap: wrap; }
+    .app-update .pwa-update-close { order: 2; flex-shrink: 0; }
+    .app-update .btn-primary, .app-update .btn-secondary { padding: 7px 14px; font-size: 13px; text-decoration: none; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .app-update { width: calc(100vw - 24px); }
+      .app-update-text { flex-basis: calc(100% - 44px); }
+      .app-update .pwa-update-close { order: 0; align-self: flex-start; }
+      .app-update-actions { order: 1; flex-basis: 100%; }
+      .app-update-actions > a { flex: 1 1 0; }
+    }
 
     @media (max-width: 600px) {
       .lp-chip { padding: 0 4px; width: 38px; justify-content: center; }
@@ -7159,6 +7176,11 @@
           <span class="settings-label">Install Localify<span class="settings-hint" id="pwaInstallHint">Open Localify from its web address to install it as an app.</span></span>
           <button type="button" class="btn-primary" id="pwaInstallBtn" hidden>Install App</button>
         </div>
+        <!-- [Update check] -->
+        <div class="settings-row">
+          <span class="settings-label" id="setUpdateCheckLabel">Check for Updates<span class="settings-hint" id="setUpdateCheckHint">Downloaded copies check once a day whether a newer Localify is out. Nothing about you or your music is sent.</span></span>
+          <button type="button" class="switch" id="setUpdateCheck" role="switch" aria-checked="true" aria-labelledby="setUpdateCheckLabel"></button>
+        </div>
       </section>
       <!-- [/PWA] -->
 
@@ -7427,12 +7449,27 @@
   </div>
   <!-- [/PWA] -->
 
+  <!-- [Update check] Saved copies opened from disk: "A new version is out" bar -->
+  <div class="pwa-update app-update" id="appUpdate" role="status" hidden>
+    <span class="app-update-text"><b>A new version of Localify is out</b><span id="appUpdateHeadline" hidden></span></span>
+    <button type="button" class="pwa-update-close" id="appUpdateClose" aria-label="Hide until the next version">&times;</button>
+    <span class="app-update-actions">
+      <a class="btn-primary" id="appUpdateDownload" href="https://spikemendan.github.io/localify/localify_offline_mp3_player.html" download="localify_offline_mp3_player.html" target="_blank" rel="noopener">Download Update</a>
+      <a class="btn-secondary" id="appUpdateWeb" href="https://spikemendan.github.io/localify/" target="_blank" rel="noopener">Open Web Version</a>
+    </span>
+  </div>
+  <!-- [/Update check] -->
+
   <script>
     /**
      * Localify — 100% Offline Spotify-Inspired MP3 Player
      * Pure Vanilla JS, Web Audio API, Lightweight ID3 Parser, True Shuffle Queue, Media Session API.
      * Features: Folder History with File System Access API, Debounced Search, Persistent View.
      */
+    // [Update check] Which build this file is. 'dev' in the repository; the Pages deploy
+    // (.github/workflows/pages.yml) stamps the commit and its date into the published copy.
+    const LOCALIFY_BUILD = 'dev';
+    const LOCALIFY_BUILD_DATE = '';
     (function () {
       'use strict';
 
@@ -20246,6 +20283,103 @@ self.onmessage = async (e) => {
             }).catch(function () { /* offline-only features unavailable; the app still works */ });
           });
         }
+
+        /* ---- [Update check] Saved copies (file://, no service worker) ----
+           Once a day, a plain GET of version.json from the Pages site: no query string,
+           no cookies, no identifiers. Only the published (stamped) file checks, never 'dev'. */
+        (function () {
+          var SITE = 'https://spikemendan.github.io/localify/';
+          var FILE = 'localify_offline_mp3_player.html';
+          var K_ON = 'localify_update_check_v1';           // 'off' when turned off
+          var K_LAST = 'localify_update_check_last_v1';    // time of the last check (ms)
+          var K_SEEN = 'localify_update_latest_v1';        // last version.json we got
+          var K_HIDE = 'localify_update_dismissed_v1';     // version the user closed
+          var DAY = 24 * 60 * 60 * 1000;
+          var bar = $('appUpdate'), sw = $('setUpdateCheck'), hintEl = $('setUpdateCheckHint');
+          var build = typeof LOCALIFY_BUILD === 'string' ? LOCALIFY_BUILD : 'dev';
+          var buildDate = typeof LOCALIFY_BUILD_DATE === 'string' ? Date.parse(LOCALIFY_BUILD_DATE) : NaN;
+          var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+          var set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+          var isOn = function () { return get(K_ON) !== 'off'; };
+
+          // Installed / web copies update through the service worker instead.
+          if (isHttp) {
+            sw.hidden = true;
+            hintEl.textContent = 'Updates arrive automatically here: when a new version is out, a bar offers to reload.';
+            return;
+          }
+          sw.setAttribute('aria-checked', String(isOn()));
+          sw.addEventListener('click', function () {
+            var on = !isOn();
+            set(K_ON, on ? null : 'off');
+            sw.setAttribute('aria-checked', String(on));
+            if (on) check(); else bar.hidden = true;
+          });
+
+          function isNewer(info) {
+            if (!info || info.version === build || info.version === get(K_HIDE)) return false;
+            var d = Date.parse(info.date);
+            return !isNaN(d) && (isNaN(buildDate) || d > buildDate);
+          }
+          function show(info) {
+            if (!isOn() || !isNewer(info)) return;
+            var line = $('appUpdateHeadline');
+            line.textContent = info.headline || '';
+            line.hidden = !info.headline;
+            bar.dataset.version = info.version;
+            bar.hidden = false;
+          }
+          function parse(data) {
+            if (!data || typeof data.version !== 'string' || !/^[0-9a-f]{7,40}$/.test(data.version)) return null;
+            if (typeof data.date !== 'string' || isNaN(Date.parse(data.date))) return null;
+            var headline = typeof data.headline === 'string' ? data.headline.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+            return { version: data.version, date: data.date, headline: headline };
+          }
+          function check() {
+            if (!isOn() || build === 'dev') return;
+            var seen = null;
+            try { seen = parse(JSON.parse(get(K_SEEN))); } catch (e) {}
+            if (seen) show(seen);   // a version found earlier stays on offer between checks
+            var last = Number(get(K_LAST)) || 0;
+            if (!navigator.onLine || !window.fetch || (Date.now() - last < DAY && last <= Date.now())) return;
+            set(K_LAST, String(Date.now()));
+            fetch(SITE + 'version.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (data) {
+                var info = parse(data);
+                if (!info) return;
+                set(K_SEEN, JSON.stringify(info));
+                show(info);
+              })
+              .catch(function () { /* offline or blocked: try again tomorrow */ });
+          }
+
+          $('appUpdateClose').addEventListener('click', function () {
+            if (bar.dataset.version) set(K_HIDE, bar.dataset.version);
+            bar.hidden = true;
+          });
+          // Save the new file straight away when the site allows it; otherwise open it in a tab.
+          $('appUpdateDownload').addEventListener('click', function (e) {
+            if (!window.fetch || !window.URL || !URL.createObjectURL) return;   // plain link fallback
+            e.preventDefault();
+            var url = SITE + FILE;
+            fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+              .then(function (blob) {
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = FILE;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+              })
+              .catch(function () { window.open(url, '_blank', 'noopener'); });
+          });
+
+          var start = function () { setTimeout(check, 3000); };
+          if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+        })();
 
         return { canInstall: function () { return !!deferredPrompt; }, install: install };
       })();
