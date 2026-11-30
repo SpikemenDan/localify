@@ -11,6 +11,7 @@
 - **Fine-tune the speed with arrows**: in the speed and sound menu, the single arrows change the speed by 0.05x and the double arrows by 0.1x.
 - **A cleaner speed and sound menu**: speed and sound now sit in their own sections, and reverb is a slider (0 to 100%) instead of an on/off switch. The Nightcore, Daycore and Slowed + reverb buttons are gone: set the speed and reverb yourself. Each setting has a short line saying what it does.
 - **Buttons feel like real keys**: every button now shares one look, with a solid edge and a small press when you click. Labels stay on one line, even on phones, and a clear ring shows which button the keyboard is on.
+- **Clearer choice buttons in Settings**: Mode, Equalizer, Sleep Timer and tag order now sit in a soft recessed strip instead of a black one, and the option you picked lifts up in your accent color. Long lists like the equalizer presets fill their rows evenly.
 - Buttons, menus, settings and headings use title case ("Load Folder", "Shuffle Play", "Speed and Sound", "Liked Songs").
 - Notices now have a short title, an icon and a line of detail.
 - **All Tracks shows each song's folder** (its name and icon) next to the artist.
