@@ -269,6 +269,34 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --transition-fast: 150ms cubic-bezier(0.3, 0, 0.4, 1);
       --transition-med: 250ms cubic-bezier(0.3, 0, 0.4, 1);
+
+      /* [Buttons] One set of sizes, edges and motion for every button.
+         Buttons sit on a small lip (--btn-edge) and sink into it when pressed,
+         like a key, instead of growing on hover. */
+      --btn-h: 38px;
+      --btn-h-sm: 30px;
+      --btn-pad-x: 16px;
+      --btn-font: 13.5px;
+      --btn-radius: var(--radius-full);
+      --btn-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --btn-edge: inset 0 -2px 0 rgba(0, 0, 0, 0.24);
+      --btn-drop: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --btn-sunk: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+      --btn-line: rgba(var(--fg-rgb), 0.14);
+      --btn-line-hover: rgba(var(--fg-rgb), 0.28);
+      --btn-fill: rgba(var(--fg-rgb), 0.05);
+      --btn-wash: rgba(var(--fg-rgb), 0.08);
+      --btn-wash-press: rgba(var(--fg-rgb), 0.14);
+      --btn-press: translateY(1px);
+      --btn-off: 0.42;
+      --btn-motion: background-color 120ms ease, border-color 120ms ease, color 120ms ease,
+                    box-shadow 120ms ease, transform 70ms ease-out;
+      /* Segmented groups: a well one step below the card, and an accent-tinted key for the choice */
+      --seg-well: #0e0e0f;
+      --seg-well-line: rgba(var(--fg-rgb), 0.09);
+      --seg-well-shade: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+      --seg-on: color-mix(in srgb, var(--accent) 22%, #262626);
+      --seg-on-line: rgba(var(--accent-rgb), 0.55);
     }
 
     /* ==========================================================================
@@ -289,6 +317,16 @@
       --text-muted: #80808a;
       --fg-rgb: 0, 0, 0;
       --surface-rgb: 255, 255, 255;
+      --btn-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      --btn-edge: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+      --btn-drop: 0 1px 2px rgba(0, 0, 0, 0.12);
+      --btn-sunk: inset 0 2px 3px rgba(0, 0, 0, 0.16);
+      --btn-fill: #ffffff;
+      --seg-well: #ebebef;
+      --seg-well-line: rgba(var(--fg-rgb), 0.07);
+      --seg-well-shade: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+      --seg-on: color-mix(in srgb, var(--accent) 12%, #ffffff);
+      --seg-on-line: rgba(var(--accent-rgb), 0.5);
       color-scheme: light;
     }
 
@@ -392,6 +430,8 @@
       border: none;
       cursor: pointer;
       outline: none;
+      white-space: nowrap;          /* a button label is always one line */
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -575,65 +615,87 @@
       margin-bottom: 18px;
     }
 
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
-      border-radius: var(--radius-full);
-      background: var(--accent);
-      color: var(--on-accent);
-      font-weight: 700;
-      font-size: 14px;
-      transition: transform var(--transition-fast), background var(--transition-fast);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: scale(1.02);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: var(--radius-full);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      font-weight: 600;
-      font-size: 13px;
-      transition: background var(--transition-fast), border-color var(--transition-fast);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-highlight);
-      border-color: rgba(var(--fg-rgb), 0.2);
-    }
-
+    /* ==========================================================================
+       [Buttons] Three kinds, one shape
+       Primary: the one thing to do here (solid accent, raised on a lip).
+       Secondary: other actions (a quiet filled key with a hairline edge).
+       Ghost: small text actions and toolbars (no fill until you point at it).
+       Round icon buttons and menu items share the same hover/press/focus/disabled
+       states; see "[Buttons] Shared states" at the end of this stylesheet.
+       ========================================================================== */
+    .btn-primary,
+    .btn-secondary,
     .btn-ghost {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      min-height: var(--btn-h);
+      padding: 0 var(--btn-pad-x);
+      border-radius: var(--btn-radius);
+      font-size: var(--btn-font);
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+      transition: var(--btn-motion);
+    }
+
+    .btn-primary svg,
+    .btn-secondary svg,
+    .btn-ghost svg { flex-shrink: 0; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 750;
+      box-shadow: var(--btn-sheen), var(--btn-edge), var(--btn-drop);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: var(--btn-press);
+      box-shadow: var(--btn-sunk);
+    }
+
+    .btn-secondary {
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      color: var(--text-primary);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+    }
+
+    .btn-secondary:active {
+      transform: var(--btn-press);
+      background: var(--bg-press);
+      box-shadow: var(--btn-sunk);
+    }
+
+    .btn-ghost {
+      min-height: var(--btn-h-sm);
+      padding: 0 12px;
       gap: 6px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
+      font-size: 12.5px;
       color: var(--text-secondary);
-      font-weight: 600;
-      font-size: 12px;
-      transition: color var(--transition-fast), background var(--transition-fast);
     }
 
     .btn-ghost:hover {
       color: var(--text-primary);
-      background: rgba(var(--fg-rgb), 0.06);
+      background: var(--btn-wash);
+    }
+
+    .btn-ghost:active {
+      transform: var(--btn-press);
+      background: var(--btn-wash-press);
     }
 
     /* ==========================================================================
@@ -1223,40 +1285,53 @@
       color: var(--on-accent);
       display: grid;
       place-items: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-      transition: transform var(--transition-fast), background var(--transition-fast);
+      flex-shrink: 0;
+      box-shadow: var(--btn-sheen), inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.32);
+      transition: var(--btn-motion);
     }
 
     .btn-play-hero:hover {
       background: var(--accent-hover);
-      transform: scale(1.05);
     }
 
     .btn-play-hero:active {
-      transform: scale(0.97);
+      transform: translateY(2px);
+      box-shadow: var(--btn-sunk), 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
+    /* The hero's other actions are secondary buttons with a little more room */
     .btn-action-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-full);
-      border: 1px solid rgba(var(--fg-rgb), 0.22);
+      flex-shrink: 0;
+      min-height: var(--btn-h);
+      padding: 0 18px;
+      border-radius: var(--btn-radius);
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
       color: var(--text-primary);
       font-weight: 700;
-      font-size: 13px;
-      transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+      font-size: var(--btn-font);
+      white-space: nowrap;
+      transition: var(--btn-motion);
     }
 
     .btn-action-pill:hover {
-      border-color: var(--text-primary);
-      background: rgba(var(--fg-rgb), 0.06);
-      transform: scale(1.02);
+      background: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+    }
+
+    .btn-action-pill:active {
+      transform: var(--btn-press);
+      background: var(--bg-press);
+      box-shadow: var(--btn-sunk);
     }
 
     .btn-action-pill.active {
-      border-color: var(--accent);
+      border-color: rgba(var(--accent-rgb), 0.6);
       color: var(--accent);
       background: var(--accent-dim);
     }
@@ -1446,7 +1521,7 @@
     .sel-btn:hover, .sel-btn:focus-visible { background: var(--bg-highlight); color: var(--text-primary); }
     .sel-btn.sel-x { width: 30px; padding: 6px 0; text-align: center; }
     @media (prefers-reduced-motion: reduce) { .sel-bar { transition: none; } }
-    body.has-selection .toast-container { bottom: calc(var(--player-height) + 76px); }
+    body.has-selection .toast-container { bottom: calc(var(--toast-lift, var(--player-height)) + 76px); }
 
     .track-num-cell {
       display: flex;
@@ -1582,13 +1657,13 @@
       display: grid;
       place-items: center;
       color: var(--text-secondary);
-      transition: color var(--transition-fast), transform var(--transition-fast);
+      transition: var(--btn-motion);
       margin: 0 auto;
     }
 
     .btn-like:hover {
       color: var(--text-primary);
-      transform: scale(1.1);
+      background: var(--btn-wash);
     }
 
     .btn-like.liked {
@@ -2079,12 +2154,12 @@
       place-items: center;
       color: var(--text-secondary);
       position: relative;
-      transition: color var(--transition-fast), transform var(--transition-fast);
+      transition: var(--btn-motion);
     }
 
     .ctrl-btn:hover {
       color: var(--text-primary);
-      transform: scale(1.06);
+      background: var(--btn-wash);
     }
 
     .ctrl-btn.active {
@@ -2130,16 +2205,17 @@
       color: var(--bg-base);
       display: grid;
       place-items: center;
-      transition: transform var(--transition-fast), background var(--transition-fast);
+      box-shadow: inset 0 -2px 0 rgba(var(--surface-rgb), 0.22), var(--btn-drop);
+      transition: var(--btn-motion);
     }
 
     .ctrl-play:hover {
-      transform: scale(1.07);
-      background: var(--text-primary);
+      background: rgba(var(--fg-rgb), 0.86);
     }
 
     .ctrl-play:active {
-      transform: scale(0.96);
+      transform: var(--btn-press);
+      box-shadow: inset 0 2px 3px rgba(var(--surface-rgb), 0.3);
     }
 
     .progress-row {
@@ -2495,53 +2571,130 @@
     /* ==========================================================================
        Toast Notification
        ========================================================================== */
+    /* [Toasts] One card for every message: a raised themed surface, a small
+       tone chip (ok = accent tick, info = neutral, warn = amber) and a thin
+       line along the bottom that runs down with the time left. */
+    :root {
+      --toast-bg: #242426;
+      --toast-edge: rgba(255, 255, 255, 0.09);
+      --toast-shine: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --toast-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.35);
+      --toast-warn: #f5a524;
+      --toast-warn-rgb: 245, 165, 36;
+    }
+    :root[data-mode="light"] {
+      --toast-bg: #ffffff;
+      --toast-edge: rgba(17, 17, 20, 0.1);
+      --toast-shine: inset 0 -1px 0 rgba(17, 17, 20, 0.04);
+      --toast-shadow: 0 14px 30px -12px rgba(17, 17, 20, 0.28), 0 2px 6px rgba(17, 17, 20, 0.08);
+      --toast-warn: #b45309;
+      --toast-warn-rgb: 180, 83, 9;
+    }
+
     .toast-container {
       position: fixed;
-      bottom: calc(var(--player-height) + 16px);
+      bottom: calc(var(--toast-lift, var(--player-height)) + 14px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 90;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 8px;
+      width: max-content;
+      max-width: calc(100vw - 32px);
       pointer-events: none;
     }
 
     .toast {
-      background: rgba(38, 38, 38, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
-      padding: 10px 20px;
-      border-radius: var(--radius-full);
-      font-size: 13px;
+      --toast-tone: var(--accent);
+      --toast-tone-rgb: var(--accent-rgb);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+      max-width: min(440px, calc(100vw - 32px));
+      padding: 9px 16px 9px 9px;
+      background: var(--toast-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--toast-edge);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--toast-shine), var(--toast-shadow);
+      font-size: 13.5px;
       font-weight: 600;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(var(--fg-rgb), 0.15);
-      animation: toastIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      line-height: 1.35;
+      letter-spacing: 0.005em;
+      text-align: left;
+      animation: toastIn 340ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
     }
+    .toast.is-info { --toast-tone: var(--text-secondary); --toast-tone-rgb: var(--fg-rgb); }
+    .toast.is-warn { --toast-tone: var(--toast-warn); --toast-tone-rgb: var(--toast-warn-rgb); }
+
+    /* Tone chip (plain toasts get .toast-icon, notices keep .tn-icon) */
+    .toast .toast-icon,
+    .toast .tn-icon {
+      flex: none; width: 26px; height: 26px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: rgba(var(--toast-tone-rgb), 0.16);
+      color: var(--toast-tone);
+      animation: toastChip 420ms 90ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    }
+    .toast.is-info .toast-icon, .toast.is-info .tn-icon { background: rgba(var(--fg-rgb), 0.08); }
+    .toast .toast-icon svg, .toast .tn-icon svg { width: 15px; height: 15px; }
+    /* The tick draws itself in */
+    .toast.is-ok .toast-icon path, .toast.is-ok .tn-icon path {
+      stroke-dasharray: 24; stroke-dashoffset: 24;
+      animation: toastTick 360ms 200ms ease-out forwards;
+    }
+    .toast .toast-msg { min-width: 0; overflow-wrap: anywhere; }
+
+    /* Time-left line */
+    .toast::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: rgba(var(--toast-tone-rgb), 0.55);
+      transform-origin: left center;
+      animation: toastTime var(--toast-ms, 2600ms) linear forwards;
+    }
+    .toast.is-paused::after { animation-play-state: paused; }
+    .toast.is-leaving { animation: toastOut 200ms ease-in forwards; }
 
     .toast.toast-notice {
-      display: flex; align-items: flex-start; gap: 12px;
-      width: max-content; max-width: min(420px, calc(100vw - 32px));
-      padding: 12px 16px 12px 12px; border-radius: 14px;
-      font-weight: 500; line-height: 1.4; text-align: left;
+      align-items: flex-start; gap: 12px;
+      padding: 12px 18px 13px 12px;
+      font-weight: 500; line-height: 1.4;
     }
-    .toast-notice .tn-icon {
-      flex: none; width: 28px; height: 28px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: rgba(var(--accent-rgb), 0.18); color: var(--accent);
-    }
+    .toast-notice .tn-icon { width: 28px; height: 28px; }
     .toast-notice .tn-icon svg { width: 16px; height: 16px; }
-    .toast-notice.is-warn .tn-icon { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
-    .toast-notice .tn-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 3px; }
+    .toast-notice .tn-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 4px; }
     .toast-notice .tn-title { font-size: 13.5px; font-weight: 700; }
-    .toast-notice .tn-body { font-size: 12.5px; color: rgba(255, 255, 255, 0.72); }
+    .toast-notice .tn-body { font-size: 12.5px; color: var(--text-secondary); }
 
     @keyframes toastIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: none; }
     }
+    @keyframes toastOut {
+      from { opacity: 1; transform: none; }
+      to { opacity: 0; transform: translateY(4px) scale(0.98); }
+    }
+    @keyframes toastChip {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+    @keyframes toastTick { to { stroke-dashoffset: 0; } }
+    @keyframes toastTime { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast { animation: toastFade 160ms ease-out both; }
+      .toast.is-leaving { animation: toastFade 160ms ease-in reverse forwards; }
+      .toast .toast-icon, .toast .tn-icon { animation: none; }
+      .toast.is-ok .toast-icon path, .toast.is-ok .tn-icon path { animation: none; stroke-dashoffset: 0; }
+      .toast::after { display: none; }
+    }
+    @keyframes toastFade { from { opacity: 0; } to { opacity: 1; } }
+    /* [/Toasts] */
 
     /* Mobile Drawer Backdrop */
     .sidebar-backdrop {
@@ -2763,27 +2916,26 @@
     /* Segmented control (radiogroup) */
     .segmented {
       display: flex;
-      gap: 2px;
+      gap: 3px;
       padding: 3px;
       border-radius: var(--radius-full);
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
+      background: var(--seg-well);
+      border: 1px solid var(--seg-well-line);
+      box-shadow: var(--seg-well-shade);
     }
 
-    /* Many choices (EQ presets, sleep timer): an even 3-column grid, so nothing runs
-       past the edge and every button is the same size */
+    /* Many choices (EQ presets, sleep timer): options flow onto rows of up to three
+       (at least 30% wide each), grow from their label's width so longer labels get
+       more room, and stretch so every row is full: 5 choices make 3 + 2, never a
+       lone option or an empty cell. Corners stay concentric with the pill options. */
     .segmented.wrap {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 3px;
-      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+      border-radius: 21px;
     }
 
     .segmented.wrap button {
-      border-radius: calc(var(--radius-md) - 3px);
-      padding: 7px 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex: 1 0 auto;
+      min-width: 30%;
     }
 
     .segmented button {
@@ -2793,17 +2945,23 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 10px;
+      padding: 7px 14px;
+      border: 1px solid transparent;
       border-radius: var(--radius-full);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-secondary);
       white-space: nowrap;
-      transition: color var(--transition-fast), background var(--transition-fast);
+      transition: var(--btn-motion);
     }
 
-    .segmented button:hover {
+    .segmented button:hover:not([aria-checked="true"]) {
       color: var(--text-primary);
+      background: var(--btn-wash);
+    }
+
+    .segmented button:active:not([aria-checked="true"]) {
+      background: var(--btn-wash-press);
     }
 
     /* "Custom" only shows up once the sliders no longer match a preset */
@@ -2815,10 +2973,13 @@
       cursor: default;
     }
 
+    /* The choice sits up as a key, tinted with the accent */
     .segmented button[aria-checked="true"] {
-      background: var(--bg-highlight);
+      background: var(--seg-on);
+      border-color: var(--seg-on-line);
       color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      font-weight: 650;
+      box-shadow: var(--btn-sheen), var(--btn-edge), var(--btn-drop);
     }
 
     /* Accent swatches (each carries its own data-accent, so it previews in the current mode) */
@@ -3273,12 +3434,18 @@
       top: 64px;
       right: 16px;
       z-index: 88;
-      width: 280px;
+      width: 300px;
       max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      --fp-hint: rgba(var(--fg-rgb), 0.6);
+      --fp-divider: rgba(var(--fg-rgb), 0.07);
       background: rgba(var(--surface-rgb), 0.97);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -3395,16 +3562,178 @@
       margin-left: auto;
     }
 
-    .focus-link {
-      align-self: flex-start;
-      font-size: 12px;
-      color: var(--text-muted);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    .focus-pop > * {
+      flex-shrink: 0;   /* scroll the popover instead of squashing its parts */
     }
 
-    .focus-link:hover {
+    [data-mode="light"] .focus-pop {
+      --fp-hint: rgba(var(--fg-rgb), 0.62);
+      --fp-divider: rgba(var(--fg-rgb), 0.08);
+    }
+
+    /* Alarm Settings: a quiet expander at the foot of the popover */
+    .focus-alarm {
+      flex-shrink: 0;
+      border-top: 1px solid var(--fp-divider);
+      margin: 0 -14px -14px;
+    }
+
+    .focus-alarm-sum {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 14px;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      transition: background var(--transition-fast);
+    }
+
+    .focus-alarm-sum::-webkit-details-marker {
+      display: none;
+    }
+
+    .focus-alarm-sum:hover {
+      background: rgba(var(--fg-rgb), 0.04);
+    }
+
+    .focus-alarm-sum:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .focus-alarm[open] > .focus-alarm-sum {
+      border-radius: 0;
+    }
+
+    .focus-alarm-title {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--text-primary);
+    }
+
+    .focus-alarm-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+      font-size: 12px;
+      color: var(--fp-hint);
+    }
+
+    .focus-alarm-chev {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform var(--transition-fast);
+    }
+
+    .focus-alarm[open] .focus-alarm-chev {
+      transform: rotate(180deg);
+    }
+
+    .focus-alarm-body {
+      padding: 0 14px 6px;
+    }
+
+    .focus-alarm .settings-row {
+      padding: 8px 0;
+      gap: 10px;
+    }
+
+    .focus-alarm .settings-row:first-child {
+      padding-top: 2px;
+    }
+
+    .focus-alarm .settings-row.stacked {
+      gap: 8px;
+      padding-bottom: 10px;
+    }
+
+    .focus-alarm .settings-row:not(.stacked) {
+      align-items: center;
+    }
+
+    .focus-alarm .settings-row:not(.stacked) > .settings-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .focus-alarm .settings-label {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .focus-alarm .settings-hint {
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--fp-hint);
+      text-wrap: pretty;
+    }
+
+    .focus-alarm .settings-hint:empty {
+      display: none;
+    }
+
+    /* Volume: label, slider and value on one line */
+    .focus-alarm .settings-row.focus-vol-row > .settings-label {
+      flex: 0 0 auto;
+      width: 132px;
+      white-space: nowrap;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .focus-alarm .focus-vol-row .speed-range-slider {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+    }
+
+    .focus-alarm .settings-row.stacked + .focus-vol-row {
+      border-top: 1px solid var(--fp-divider);
+      padding-top: 10px;
+    }
+
+    .focus-alarm .focus-vol-row + .settings-row:not(.focus-vol-row) {
+      border-top: 1px solid var(--fp-divider);
+      margin-top: 2px;
+    }
+
+    .focus-alarm .settings-value {
+      flex-shrink: 0;
+      min-width: 40px;
+      padding: 1px 6px;
+      font-size: 12px;
+      border-radius: var(--radius-full);
+      background: rgba(var(--fg-rgb), 0.07);
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .focus-alarm .focus-custom-actions .btn-secondary,
+    .focus-alarm .focus-custom-actions .btn-ghost {
+      min-height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .focus-alarm .focus-sound-list {
+      gap: 4px;
+    }
+
+    .focus-alarm .focus-sound [role="radio"] {
+      padding: 6px 9px;
+    }
+
+    .focus-alarm .focus-preview {
+      width: 30px;
     }
 
     .focus-big {
@@ -3522,7 +3851,7 @@
       gap: 8px;
     }
 
-    /* Settings: alarm sound list */
+    /* Alarm sound list (timer popover) */
     .focus-sound-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -3966,16 +4295,32 @@
 
     .toast.has-action { pointer-events: auto; }
 
-    .toast .lp-toast-action {
-      margin-left: 12px;
+    /* Action on a toast: a small tinted key at the end of the card */
+    .toast .lp-toast-action,
+    .toast .af-toast-btn {
+      flex: none;
+      margin: -3px -8px -3px auto;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      background: rgba(var(--accent-rgb), 0.14);
       color: var(--accent);
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background var(--transition-fast), transform var(--transition-fast);
     }
+    .toast .lp-toast-action:hover, .toast .af-toast-btn:hover,
+    .toast .lp-toast-action:focus-visible, .toast .af-toast-btn:focus-visible {
+      background: rgba(var(--accent-rgb), 0.24); text-decoration: none;
+    }
+    .toast .lp-toast-action:active, .toast .af-toast-btn:active { transform: scale(0.96); }
+    .toast.has-action .toast-msg, .toast.af-toast .toast-msg { margin-right: 4px; }
 
     /* [hidden] must win over the display rules of .btn-primary / .lp-menu / .pwa-update. */
     .lp-menu[hidden],
     .pwa-update[hidden],
-    #pwaInstallBtn[hidden] { display: none !important; }
+    #pwaInstallBtn[hidden],
+    #setUpdateCheck[hidden] { display: none !important; }
 
     .pwa-update {
       position: fixed;
@@ -4000,6 +4345,22 @@
     .pwa-update .btn-primary { padding: 7px 14px; font-size: 13px; }
     .pwa-update-close { width: 28px; height: 28px; border-radius: var(--radius-full); color: var(--text-secondary); font-size: 18px; }
     .pwa-update-close:hover { background: rgba(var(--fg-rgb), 0.1); color: var(--text-primary); }
+
+    /* [Update check] Same bar, with a line of detail and two links: wraps on narrow screens. */
+    .app-update { flex-wrap: wrap; width: max-content; max-width: min(640px, calc(100vw - 24px)); border-radius: var(--radius-lg); padding: 10px 10px 10px 16px; row-gap: 10px; }
+    .app-update-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
+    .app-update-text > span { font-weight: 500; font-size: 12px; color: var(--text-secondary); }
+    .app-update-text > span[hidden] { display: none; }
+    .app-update-actions { display: flex; gap: 8px; order: 1; flex-wrap: wrap; }
+    .app-update .pwa-update-close { order: 2; flex-shrink: 0; }
+    .app-update .btn-primary, .app-update .btn-secondary { padding: 7px 14px; font-size: 13px; text-decoration: none; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .app-update { width: calc(100vw - 24px); }
+      .app-update-text { flex-basis: calc(100% - 44px); }
+      .app-update .pwa-update-close { order: 0; align-self: flex-start; }
+      .app-update-actions { order: 1; flex-basis: 100%; }
+      .app-update-actions > a { flex: 1 1 0; }
+    }
 
     @media (max-width: 600px) {
       .lp-chip { padding: 0 4px; width: 38px; justify-content: center; }
@@ -4213,7 +4574,7 @@
     }
 
     .btn-secondary[aria-disabled="true"] {
-      opacity: 0.5;
+      opacity: var(--btn-off);
       cursor: not-allowed;
     }
 
@@ -4799,11 +5160,6 @@
 
     .settings-label {
       line-height: 1.35;
-    }
-
-    [data-mode="light"] .segmented button[aria-checked="true"] {
-      background: var(--bg-surface);
-      box-shadow: 0 1px 3px rgba(var(--fg-rgb), 0.18);
     }
 
     .segmented button {
@@ -5890,12 +6246,9 @@
     .track-row:hover .af-dot, .track-row.kbd-focus .af-dot { opacity: 1; pointer-events: auto; }
     .af-dot-q:hover { transform: scale(1.35); }
     @media (hover: none) { .af-dot { display: none; } }
-    .toast.af-toast { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
-    .af-toast-btn { color: var(--accent); font-weight: 700; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
-    .af-toast-btn:hover { text-decoration: underline; }
-    /* [AcoustID] Sound results are longer: let them use the screen width instead of wrapping into a narrow oval */
-    .toast.af-toast { width: max-content; max-width: min(520px, calc(100vw - 32px)); }
-    @media (max-width: 600px) { .toast.af-toast { border-radius: var(--radius-lg); } }
+    .toast.af-toast { pointer-events: auto; }
+    /* [AcoustID] Sound results are longer: let them use more of the screen width */
+    .toast.af-toast { max-width: min(520px, calc(100vw - 32px)); }
     /* [/AcoustID] */
     .tg-dialog.af-qa { width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; }
     .af-qa .toast-container { bottom: 24px; }
@@ -5923,7 +6276,10 @@
     .af-qa-status { min-height: 1.4em; font-size: 12.5px; color: var(--accent); margin: 10px 0 0; }
     .af-qa .tg-foot { justify-content: flex-end; }
     @media (max-width: 640px) {
-      .af-chip { max-width: 120px; padding: 0 10px; }
+      /* No room beside the search and the round buttons: the chip gets its own line
+         under them (only while it has something to say) instead of being cut short. */
+      .topbar:has(.af-chip:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
+      .af-chip { order: 10; flex: 0 0 auto; max-width: 100%; padding: 0 12px; }
       .af-qa-body { padding: 8px 16px 4px; }
       .af-qa-song { flex-wrap: wrap; }
       .af-qa-play { width: 100%; }
@@ -6220,6 +6576,120 @@
     @keyframes navEq { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
     @media (prefers-reduced-motion: reduce) { .nav-now.is-playing svg line { animation: none; } }
     /* [/Queue] */
+
+    /* ==========================================================================
+       [Buttons] Shared states
+       Last in the stylesheet so every kind of button answers the same way:
+       point at it and it lights up, press it and it sinks, tab to it and it
+       gets a ring, turn it off and it fades and stops reacting.
+       ========================================================================== */
+
+    /* Raised round keys in the top bar: same fill and edge as secondary buttons */
+    .settings-btn,
+    .mobile-menu-btn,
+    .focus-btn,
+    .lp-chip,
+    .af-chip {
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
+      white-space: nowrap;
+      transition: var(--btn-motion);
+    }
+    .mobile-menu-btn { flex-shrink: 0; }
+    .settings-btn:hover, .settings-btn[aria-expanded="true"],
+    .mobile-menu-btn:hover,
+    .focus-btn:hover, .focus-btn[aria-expanded="true"],
+    .lp-chip:hover, .lp-chip[aria-expanded="true"],
+    .af-chip:hover {
+      background: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+    }
+    .af-chip[data-mode="question"] { background: var(--accent-dim); border-color: rgba(var(--accent-rgb), 0.45); }
+
+    /* Small outlined actions inside dialogs and lists: secondary buttons, smaller */
+    .tg-act,
+    .tg-chip,
+    .af-opt {
+      min-height: var(--btn-h-sm);
+      background: var(--btn-fill);
+      border: 1px solid var(--btn-line);
+      font-weight: 600;
+      transition: var(--btn-motion);
+    }
+    .tg-act:hover, .tg-chip:hover { background: var(--bg-highlight); border-color: var(--btn-line-hover); }
+    .tg-chip[aria-pressed="true"] { background: var(--accent-dim); border-color: rgba(var(--accent-rgb), 0.6); }
+    .tg-act.tg-accept[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+    /* Answer choices hold song details, which can be long: they may wrap, they are not labels */
+    .af-opt { white-space: normal; }
+
+    /* Ghost icon buttons: no fill until you point at them */
+    .ctrl-btn, .btn-like, .row-action, .search-clear, .settings-close,
+    .ed-icon-btn, .ly-icon-btn, .fs-icon-btn, .fs-ctrl, .pl-add-btn,
+    .focus-pop-close, .pwa-update-close, .tg-close, .looks-hero-back {
+      transition: var(--btn-motion);
+    }
+
+    /* Press: everything sinks a pixel. Buttons positioned with transform only darken. */
+    .ctrl-btn:active, .btn-like:active, .row-action:active, .search-clear:active,
+    .settings-close:active, .ed-icon-btn:active, .ly-icon-btn:active, .fs-icon-btn:active,
+    .fs-ctrl:active, .pl-add-btn:active, .focus-pop-close:active, .pwa-update-close:active,
+    .tg-close:active, .looks-hero-back:active, .sel-btn:active, .btn-ghost:active,
+    .tg-linkbtn:active, .af-toast-btn:active, .ly-action:active {
+      transform: var(--btn-press);
+      background: var(--btn-wash-press);
+    }
+    .ed-icon-btn.ed-play:active { background: var(--accent); }
+    .settings-btn:active, .mobile-menu-btn:active, .focus-btn:active, .lp-chip:active,
+    .af-chip:active, .tg-act:active, .tg-chip:active, .af-opt:active {
+      transform: var(--btn-press);
+      background: var(--bg-press);
+      box-shadow: var(--btn-sunk);
+    }
+    .looks-menu-item:active, .lp-menu-item:active, .sd-option:active, .nav-item:active,
+    .pl-item:active {
+      background: var(--btn-wash-press);
+    }
+    .recent-folder-remove:active { background: rgba(var(--fg-rgb), 0.24); }
+    .looks-card-play:active { box-shadow: var(--btn-sunk); background: var(--accent-deep); }
+
+    /* Keyboard focus: one accent ring, outside the button; inside for full-width rows */
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .looks-menu-item:focus-visible,
+    .lp-menu-item:focus-visible,
+    .nav-item:focus-visible,
+    .pl-item:focus-visible,
+    .sd-option:focus-visible,
+    .track-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Off: faded, flat, and no hover or press feedback. :where() keeps this at zero
+       specificity, so a button that hides itself (opacity: 0 until hover) stays hidden.
+       Pointer events stay on so the tooltip can still say why it's off. */
+    :where(button:disabled, button[aria-disabled="true"]) {
+      opacity: var(--btn-off);
+      cursor: not-allowed;
+    }
+    :where(button:disabled, button[aria-disabled="true"]):active {
+      transform: none !important;
+    }
+    .btn-primary:disabled, .btn-primary[aria-disabled="true"] { background: var(--accent); box-shadow: none; }
+    .btn-secondary:disabled, .btn-secondary[aria-disabled="true"],
+    .btn-action-pill:disabled, .btn-action-pill[aria-disabled="true"] {
+      background: var(--btn-fill); border-color: var(--btn-line); box-shadow: none;
+    }
+    .btn-ghost:disabled, .btn-ghost[aria-disabled="true"] { background: none; color: var(--text-secondary); }
+
+    @media (prefers-reduced-motion: reduce) {
+      button:active, [role="button"]:active { transform: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -7392,62 +7862,6 @@
           </div>
         </div>
       </section>
-      <!-- [Focus] Lock-in timer -->
-      <section class="settings-section" aria-labelledby="setFocusTitle">
-        <h3 class="settings-section-title" id="setFocusTitle">Lock-In Timer</h3>
-
-        <div class="settings-row">
-          <span class="settings-label">Focus Timer<span class="settings-hint" id="setFocusStatus">Music dips and an alarm rings when time's up.</span></span>
-          <button type="button" class="btn-secondary" id="setFocusOpen">Open</button>
-        </div>
-
-        <div class="settings-row stacked">
-          <span class="settings-label" id="setFocusSoundLabel">Alarm Sound</span>
-          <div class="focus-sound-list" id="setFocusSound" role="radiogroup" aria-labelledby="setFocusSoundLabel">
-            <div class="focus-sound"><button type="button" role="radio" data-value="chime">Soft Chime</button><button type="button" class="focus-preview" data-preview="chime" aria-label="Preview Soft Chime">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="bell">Bell</button><button type="button" class="focus-preview" data-preview="bell" aria-label="Preview Bell">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="marimba">Marimba</button><button type="button" class="focus-preview" data-preview="marimba" aria-label="Preview Marimba">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="beep">Digital Beep</button><button type="button" class="focus-preview" data-preview="beep" aria-label="Preview Digital Beep">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="rise">Gentle Rise</button><button type="button" class="focus-preview" data-preview="rise" aria-label="Preview Gentle Rise">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="gong">Gong</button><button type="button" class="focus-preview" data-preview="gong" aria-label="Preview Gong">▶</button></div>
-            <div class="focus-sound focus-sound-custom"><button type="button" role="radio" data-value="custom" id="setFocusCustomRadio">My Own Sound<small id="setFocusCustomName">No File Chosen</small></button><button type="button" class="focus-preview" data-preview="custom" aria-label="Preview My Own Sound">▶</button></div>
-          </div>
-          <div class="focus-custom-actions">
-            <button type="button" class="btn-secondary" id="setFocusPickFile">Choose Sound File…</button>
-            <button type="button" class="btn-ghost" id="setFocusClearFile" hidden>Remove</button>
-            <input type="file" id="setFocusFile" accept="audio/*" hidden>
-          </div>
-        </div>
-
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-            <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
-          </div>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
-        </div>
-
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setFocusDuck">Music Volume While Ringing<span class="settings-hint">Fades back up when you stop the alarm.</span></label>
-            <span class="settings-value" id="setFocusDuckValue">15%</span>
-          </div>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label" id="setFocusNotifyLabel">Desktop Notification<span class="settings-hint" id="setFocusNotifyHint">Alerts you even in the background.</span></span>
-          <button type="button" class="switch" id="setFocusNotify" role="switch" aria-checked="false" aria-labelledby="setFocusNotifyLabel"></button>
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label" id="setFocusVibrateLabel">Vibrate<span class="settings-hint">On phones that support it.</span></span>
-          <button type="button" class="switch" id="setFocusVibrate" role="switch" aria-checked="true" aria-labelledby="setFocusVibrateLabel"></button>
-        </div>
-      </section>
-      <!-- [/Focus] -->
-
-
 
       <!-- General -->
       <section class="settings-section" aria-labelledby="setGeneralTitle">
@@ -7513,6 +7927,11 @@
         <div class="settings-row">
           <span class="settings-label">Install Localify<span class="settings-hint" id="pwaInstallHint">Open Localify from its web address to install it as an app.</span></span>
           <button type="button" class="btn-primary" id="pwaInstallBtn" hidden>Install App</button>
+        </div>
+        <!-- [Update check] -->
+        <div class="settings-row">
+          <span class="settings-label" id="setUpdateCheckLabel">Check for Updates<span class="settings-hint" id="setUpdateCheckHint">Downloaded copies check once a day whether a newer Localify is out. Nothing about you or your music is sent.</span></span>
+          <button type="button" class="switch" id="setUpdateCheck" role="switch" aria-checked="true" aria-labelledby="setUpdateCheckLabel"></button>
         </div>
       </section>
       <!-- [/PWA] -->
@@ -7617,7 +8036,6 @@
         <span>min</span>
         <button type="button" class="btn-primary" id="focusStart">Start</button>
       </div>
-      <button type="button" class="focus-link" id="focusAlarmLink">Alarm: <span id="focusAlarmName">Soft Chime</span> · Change</button>
     </div>
 
     <div class="focus-running" id="focusRunning" hidden>
@@ -7630,6 +8048,55 @@
         <button type="button" class="btn-secondary focus-stop" id="focusStop">Stop</button>
       </div>
     </div>
+
+    <details class="focus-alarm" id="focusAlarm">
+      <summary class="focus-alarm-sum">
+        <span class="focus-alarm-title">Alarm Settings</span>
+        <span class="focus-alarm-name" id="focusAlarmName">Soft Chime</span>
+        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <div class="focus-alarm-body">
+        <div class="settings-row stacked">
+          <span class="settings-label" id="setFocusSoundLabel">Alarm Sound</span>
+          <div class="focus-sound-list" id="setFocusSound" role="radiogroup" aria-labelledby="setFocusSoundLabel">
+            <div class="focus-sound"><button type="button" role="radio" data-value="chime">Soft Chime</button><button type="button" class="focus-preview" data-preview="chime" aria-label="Preview Soft Chime">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="bell">Bell</button><button type="button" class="focus-preview" data-preview="bell" aria-label="Preview Bell">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="marimba">Marimba</button><button type="button" class="focus-preview" data-preview="marimba" aria-label="Preview Marimba">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="beep">Digital Beep</button><button type="button" class="focus-preview" data-preview="beep" aria-label="Preview Digital Beep">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="rise">Gentle Rise</button><button type="button" class="focus-preview" data-preview="rise" aria-label="Preview Gentle Rise">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="gong">Gong</button><button type="button" class="focus-preview" data-preview="gong" aria-label="Preview Gong">▶</button></div>
+            <div class="focus-sound focus-sound-custom"><button type="button" role="radio" data-value="custom" id="setFocusCustomRadio">My Own Sound<small id="setFocusCustomName">No File Chosen</small></button><button type="button" class="focus-preview" data-preview="custom" aria-label="Preview My Own Sound">▶</button></div>
+          </div>
+          <div class="focus-custom-actions">
+            <button type="button" class="btn-secondary" id="setFocusPickFile">Choose Sound File…</button>
+            <button type="button" class="btn-ghost" id="setFocusClearFile" hidden>Remove</button>
+            <input type="file" id="setFocusFile" accept="audio/*" hidden>
+          </div>
+        </div>
+
+        <div class="settings-row focus-vol-row">
+          <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
+          <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
+        </div>
+
+        <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
+          <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
+          <span class="settings-value" id="setFocusDuckValue">15%</span>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label" id="setFocusNotifyLabel">Desktop Notification<span class="settings-hint" id="setFocusNotifyHint"></span></span>
+          <button type="button" class="switch" id="setFocusNotify" role="switch" aria-checked="false" aria-labelledby="setFocusNotifyLabel"></button>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label" id="setFocusVibrateLabel">Vibrate</span>
+          <button type="button" class="switch" id="setFocusVibrate" role="switch" aria-checked="true" aria-labelledby="setFocusVibrateLabel"></button>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div class="focus-alert" id="focusAlert" role="alertdialog" aria-modal="true" aria-labelledby="focusAlertTitle" aria-describedby="focusAlertText" hidden>
@@ -7782,12 +8249,27 @@
   </div>
   <!-- [/PWA] -->
 
+  <!-- [Update check] Saved copies opened from disk: "A new version is out" bar -->
+  <div class="pwa-update app-update" id="appUpdate" role="status" hidden>
+    <span class="app-update-text"><b>A new version of Localify is out</b><span id="appUpdateHeadline" hidden></span></span>
+    <button type="button" class="pwa-update-close" id="appUpdateClose" aria-label="Hide until the next version">&times;</button>
+    <span class="app-update-actions">
+      <a class="btn-primary" id="appUpdateDownload" href="https://spikemendan.github.io/localify/localify_offline_mp3_player.html" download="localify_offline_mp3_player.html" target="_blank" rel="noopener">Download Update</a>
+      <a class="btn-secondary" id="appUpdateWeb" href="https://spikemendan.github.io/localify/" target="_blank" rel="noopener">Open Web Version</a>
+    </span>
+  </div>
+  <!-- [/Update check] -->
+
   <script>
     /**
      * Localify — 100% Offline Spotify-Inspired MP3 Player
      * Pure Vanilla JS, Web Audio API, Lightweight ID3 Parser, True Shuffle Queue, Media Session API.
      * Features: Folder History with File System Access API, Debounced Search, Persistent View.
      */
+    // [Update check] Which build this file is. 'dev' in the repository; the Pages deploy
+    // (.github/workflows/pages.yml) stamps the commit and its date into the published copy.
+    const LOCALIFY_BUILD = 'dev';
+    const LOCALIFY_BUILD_DATE = '';
     (function () {
       'use strict';
 
@@ -8163,39 +8645,100 @@
       let currentCoverUrl = null;   // full-size cover object URL for the current track only
       let currentArtworkDataUrl = null; // Media Session artwork for the current track
 
-      function showToast(message) {
+      /* [Toasts] Every toast (plain, notice, action) goes through mountToast:
+         it adds the tone chip, runs the time-left line, pauses while the pointer
+         or keyboard is on an actionable toast, keeps at most TOAST_MAX on screen
+         and fades each one out before removing it. */
+      const TOAST_ICONS = {
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+        ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'
+      };
+      const TOAST_MAX = 4;
+      // Plain toasts pick their tone from the wording: problems get the amber mark,
+      // "nothing to do" / hints get the neutral one, everything else a tick.
+      const TOAST_WARN_RE = /\b(couldn[’']?t|can[’']?t|could not|cannot|failed|wasn[’']?t allowed|not supported|blocked|not given|too big|storage is full|blocking|won[’']?t be saved)\b/i;
+      const TOAST_INFO_RE = /^(no |nothing|enter |press |select |listening|opening)|\bsaid no\b/i;
+      function toastKindOf(message) {
+        const s = String(message);
+        if (TOAST_WARN_RE.test(s)) return 'warn';
+        if (TOAST_INFO_RE.test(s)) return 'info';
+        return 'ok';
+      }
+
+      function dismissToast(toast) {
+        if (!toast || toast.classList.contains('is-leaving')) return;
+        clearTimeout(toast._toastTimer);
+        toast.classList.add('is-leaving');
+        const gone = () => toast.remove();
+        toast.addEventListener('animationend', (e) => { if (e.target === toast && !e.pseudoElement) gone(); });
+        setTimeout(gone, 320);   // in case animations are off
+      }
+
+      function mountToast(toast, { kind = 'ok', ms = 2600 } = {}) {
+        if (!TOAST_ICONS[kind]) kind = 'info';
+        toast.classList.add('toast', `is-${kind}`);
+        if (!toast.querySelector('.toast-icon, .tn-icon')) {
+          const icon = document.createElement('span');
+          icon.className = 'toast-icon';
+          icon.innerHTML = TOAST_ICONS[kind];
+          toast.prepend(icon);
+        }
+        toast.style.setProperty('--toast-ms', `${ms}ms`);
+        // Sit clear of the player bar's real height (on phones it grows past --player-height)
+        const bar = document.querySelector('.player-bar');
+        const barTop = bar && bar.offsetParent ? bar.getBoundingClientRect().top : 0;
+        if (barTop > 0) document.documentElement.style.setProperty('--toast-lift', `${Math.max(0, Math.round(innerHeight - barTop))}px`);
+        const box = dom.toastContainer;
+        box.appendChild(toast);
+        const showing = box.querySelectorAll('.toast:not(.is-leaving)');
+        for (let i = 0; i < showing.length - TOAST_MAX; i++) dismissToast(showing[i]);
+
+        let left = ms, startedAt = performance.now();
+        const run = () => { startedAt = performance.now(); toast._toastTimer = setTimeout(() => dismissToast(toast), left); };
+        const hold = () => {
+          if (toast.classList.contains('is-paused') || toast.classList.contains('is-leaving')) return;
+          clearTimeout(toast._toastTimer);
+          left = Math.max(600, left - (performance.now() - startedAt));
+          toast.classList.add('is-paused');
+        };
+        const resume = () => {
+          if (!toast.classList.contains('is-paused') || toast.matches(':hover, :focus-within')) return;
+          toast.classList.remove('is-paused');
+          run();
+        };
+        if (toast.querySelector('button')) {
+          toast.addEventListener('pointerenter', hold);
+          toast.addEventListener('pointerleave', resume);
+          toast.addEventListener('focusin', hold);
+          toast.addEventListener('focusout', () => setTimeout(resume, 0));
+        }
+        run();
+        return toast;
+      }
+      window.LocalifyToast = { mount: mountToast, dismiss: dismissToast, kindOf: toastKindOf };
+
+      /** A short message. kind is picked from the wording unless given: ok | info | warn */
+      function showToast(message, { kind, ms = 2600 } = {}) {
         const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.textContent = message;
-        dom.toastContainer.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transition = 'opacity 250ms ease';
-          setTimeout(() => toast.remove(), 260);
-        }, 2300);
+        const msg = document.createElement('span');
+        msg.className = 'toast-msg';
+        msg.textContent = message;
+        toast.appendChild(msg);
+        return mountToast(toast, { kind: kind || toastKindOf(message), ms });
       }
 
       /** A bigger toast with a short sentence-case heading and a sentence under it. kind: info | ok | warn */
       function showNotice(title, body, { kind = 'info', ms = 5200 } = {}) {
-        const icons = {
-          info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
-          ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-          warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'
-        };
         const toast = document.createElement('div');
-        toast.className = `toast toast-notice is-${kind}`;
+        toast.className = 'toast toast-notice';
         toast.setAttribute('role', kind === 'warn' ? 'alert' : 'status');
-        toast.innerHTML = `<span class="tn-icon">${icons[kind] || icons.info}</span><span class="tn-text"><strong class="tn-title"></strong><span class="tn-body"></span></span>`;
+        toast.innerHTML = `<span class="tn-icon">${TOAST_ICONS[kind] || TOAST_ICONS.info}</span><span class="tn-text"><strong class="tn-title"></strong><span class="tn-body"></span></span>`;
         toast.querySelector('.tn-title').textContent = title;
         toast.querySelector('.tn-body').textContent = body;
-        dom.toastContainer.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transition = 'opacity 250ms ease';
-          setTimeout(() => toast.remove(), 260);
-        }, ms);
-        return toast;
+        return mountToast(toast, { kind, ms });
       }
+      /* [/Toasts] */
 
       /** [Queue] A toast with an Undo button; Undo works once, while the toast is up. */
       function undoToast(message, undo) {
@@ -13381,10 +13924,6 @@
         d.presets.querySelectorAll('button').forEach(b =>
           b.classList.toggle('active', Number(b.dataset.min) === cfg.minutes));
         d.alarmName.textContent = cfg.sound === 'custom' && alarmCustom ? alarmCustom.name : FOCUS_SOUNDS[cfg.sound];
-        d.setStatus.textContent = !run
-          ? "Music dips and an alarm rings when time's up."
-          : ringing ? "Time's up: alarm ringing." : `${paused ? 'Paused' : 'Running'}: ${clock} left.`;
-        d.setOpen.textContent = run ? 'Show' : 'Start…';
       }
 
       function isFocusPopOpen() {
@@ -13394,7 +13933,9 @@
       function positionFocusPop() {
         const r = focusDom.btn.getBoundingClientRect();
         const pop = focusDom.pop;
-        pop.style.top = `${Math.round(r.bottom + 8)}px`;
+        const top = Math.round(r.bottom + 8);
+        pop.style.top = `${top}px`;
+        pop.style.maxHeight = `${Math.max(160, window.innerHeight - top - 12)}px`;   // scrolls on short screens
         pop.style.right = window.innerWidth <= 768 ? '' : `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
       }
 
@@ -13405,6 +13946,8 @@
         focusReturnFocus = document.activeElement;
         focusDom.custom.value = focusSettings().minutes;
         updateFocusUI();
+        focusDom.alarm.open = false;   // quick start stays compact
+        focusDom.pop.scrollTop = 0;
         focusDom.pop.hidden = false;
         positionFocusPop();
         focusDom.btn.setAttribute('aria-expanded', 'true');
@@ -13414,6 +13957,7 @@
 
       function closeFocusPop(restoreFocus) {
         if (!isFocusPopOpen()) return;
+        stopAlarmPreview();
         focusDom.pop.hidden = true;
         focusDom.btn.setAttribute('aria-expanded', 'false');
         if (restoreFocus !== false && focusDom.pop.contains(document.activeElement)) {
@@ -13455,7 +13999,7 @@
         setRadioGroup(d.sound, cfg.sound);
         d.customName.textContent = alarmCustom ? alarmCustom.name : 'No File Chosen';
         d.clearFile.hidden = !alarmCustom;
-        d.pickFile.textContent = alarmCustom ? 'Replace file…' : 'Choose Sound File…';
+        d.pickFile.textContent = alarmCustom ? 'Replace File…' : 'Choose Sound File…';
         d.alarmVol.value = Math.round(cfg.alarmVolume * 100);
         d.alarmVolValue.textContent = `${Math.round(cfg.alarmVolume * 100)}%`;
         d.duck.value = cfg.duck;
@@ -13465,7 +14009,7 @@
         const blocked = 'Notification' in window && Notification.permission === 'denied';
         d.notifyHint.textContent = !('Notification' in window) ? 'Not supported in this browser.'
           : blocked ? 'Blocked for this page in your browser settings.'
-          : 'Alerts you even in the background.';
+          : '';
       }
 
       function resetPitchFocusSettings() {
@@ -13492,12 +14036,11 @@
           pop: g('focusPop'), popClose: g('focusPopClose'),
           setup: g('focusSetup'), running: g('focusRunning'),
           presets: g('focusPresets'), custom: g('focusCustomMin'), start: g('focusStart'),
-          alarmLink: g('focusAlarmLink'), alarmName: g('focusAlarmName'),
+          alarm: g('focusAlarm'), alarmName: g('focusAlarmName'),
           big: g('focusBig'), state: g('focusState'), progress: g('focusProgress'),
           pause: g('focusPause'), add: g('focusAdd'), stop: g('focusStop'),
           alert: g('focusAlert'), alertText: g('focusAlertText'),
           snooze: g('focusSnooze'), alertStop: g('focusAlertStop'),
-          setOpen: g('setFocusOpen'), setStatus: g('setFocusStatus'),
           sound: g('setFocusSound'), customName: g('setFocusCustomName'),
           pickFile: g('setFocusPickFile'), clearFile: g('setFocusClearFile'), file: g('setFocusFile'),
           alarmVol: g('setFocusAlarmVol'), alarmVolValue: g('setFocusAlarmVolValue'),
@@ -13525,12 +14068,6 @@
           focusStart(v);
         });
         d.custom.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.start.click(); } });
-        d.alarmLink.addEventListener('click', () => {
-          closeFocusPop(false);
-          openSettings();
-          const title = g('setFocusTitle');
-          if (title) title.scrollIntoView({ block: 'start' });
-        });
         d.pause.addEventListener('click', focusTogglePause);
         d.add.addEventListener('click', focusAddFive);
         d.stop.addEventListener('click', () => { focusStop(); closeFocusPop(); });
@@ -13554,8 +14091,10 @@
           }
         });
 
-        /* Settings section */
-        d.setOpen.addEventListener('click', () => { closeSettings(); openFocusPop(); });
+        /* Alarm Settings (in the popover) */
+        d.alarm.addEventListener('toggle', () => {
+          if (d.alarm.open) d.alarm.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
         wireRadioGroup(d.sound, (v) => {
           if (v === 'custom' && !alarmCustom) { d.file.click(); return; }
           focusSettings().sound = v;
@@ -18254,6 +18793,7 @@ self.onmessage = async (e) => {
           toast.className = 'toast af-toast';
           toast.setAttribute('role', 'status');
           const span = document.createElement('span');
+          span.className = 'toast-msg';
           span.textContent = msg;
           toast.appendChild(span);
           if (label) {
@@ -18261,15 +18801,10 @@ self.onmessage = async (e) => {
             b.type = 'button';
             b.className = 'af-toast-btn';
             b.textContent = label;
-            b.addEventListener('click', () => { toast.remove(); fn(); });
+            b.addEventListener('click', () => { dismissToast(toast); fn(); });
             toast.appendChild(b);
           }
-          dom.toastContainer.appendChild(toast);
-          setTimeout(() => {
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 250ms ease';
-            setTimeout(() => toast.remove(), 260);
-          }, label ? 8000 : 3000);
+          mountToast(toast, { kind: toastKindOf(msg), ms: label ? 8000 : 3000 });
         }
 
         /* ---------------- Tagger hooks ---------------- */
@@ -20388,21 +20923,23 @@ self.onmessage = async (e) => {
         var t = document.createElement('div');
         t.className = 'toast' + (action ? ' has-action' : '');
         t.setAttribute('role', 'status');
-        t.appendChild(document.createTextNode(message));
+        var msg = document.createElement('span');
+        msg.className = 'toast-msg';
+        msg.textContent = message;
+        t.appendChild(msg);
+        var kit = window.LocalifyToast;
         if (action) {
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'lp-toast-action';
           b.textContent = action.label;
-          b.addEventListener('click', function () { t.remove(); action.run(); });
+          b.addEventListener('click', function () { if (kit) kit.dismiss(t); else t.remove(); action.run(); });
           t.appendChild(b);
         }
+        var ms = action ? 7000 : 2800;
+        if (kit) { kit.mount(t, { kind: kit.kindOf(message), ms: ms }); return; }
         box.appendChild(t);
-        setTimeout(function () {
-          t.style.opacity = '0';
-          t.style.transition = 'opacity 250ms ease';
-          setTimeout(function () { t.remove(); }, 260);
-        }, action ? 7000 : 2800);
+        setTimeout(function () { t.remove(); }, ms);
       }
 
       function reloadWith(message) {
@@ -21145,6 +21682,103 @@ self.onmessage = async (e) => {
             }).catch(function () { /* offline-only features unavailable; the app still works */ });
           });
         }
+
+        /* ---- [Update check] Saved copies (file://, no service worker) ----
+           Once a day, a plain GET of version.json from the Pages site: no query string,
+           no cookies, no identifiers. Only the published (stamped) file checks, never 'dev'. */
+        (function () {
+          var SITE = 'https://spikemendan.github.io/localify/';
+          var FILE = 'localify_offline_mp3_player.html';
+          var K_ON = 'localify_update_check_v1';           // 'off' when turned off
+          var K_LAST = 'localify_update_check_last_v1';    // time of the last check (ms)
+          var K_SEEN = 'localify_update_latest_v1';        // last version.json we got
+          var K_HIDE = 'localify_update_dismissed_v1';     // version the user closed
+          var DAY = 24 * 60 * 60 * 1000;
+          var bar = $('appUpdate'), sw = $('setUpdateCheck'), hintEl = $('setUpdateCheckHint');
+          var build = typeof LOCALIFY_BUILD === 'string' ? LOCALIFY_BUILD : 'dev';
+          var buildDate = typeof LOCALIFY_BUILD_DATE === 'string' ? Date.parse(LOCALIFY_BUILD_DATE) : NaN;
+          var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+          var set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+          var isOn = function () { return get(K_ON) !== 'off'; };
+
+          // Installed / web copies update through the service worker instead.
+          if (isHttp) {
+            sw.hidden = true;
+            hintEl.textContent = 'Updates arrive automatically here: when a new version is out, a bar offers to reload.';
+            return;
+          }
+          sw.setAttribute('aria-checked', String(isOn()));
+          sw.addEventListener('click', function () {
+            var on = !isOn();
+            set(K_ON, on ? null : 'off');
+            sw.setAttribute('aria-checked', String(on));
+            if (on) check(); else bar.hidden = true;
+          });
+
+          function isNewer(info) {
+            if (!info || info.version === build || info.version === get(K_HIDE)) return false;
+            var d = Date.parse(info.date);
+            return !isNaN(d) && (isNaN(buildDate) || d > buildDate);
+          }
+          function show(info) {
+            if (!isOn() || !isNewer(info)) return;
+            var line = $('appUpdateHeadline');
+            line.textContent = info.headline || '';
+            line.hidden = !info.headline;
+            bar.dataset.version = info.version;
+            bar.hidden = false;
+          }
+          function parse(data) {
+            if (!data || typeof data.version !== 'string' || !/^[0-9a-f]{7,40}$/.test(data.version)) return null;
+            if (typeof data.date !== 'string' || isNaN(Date.parse(data.date))) return null;
+            var headline = typeof data.headline === 'string' ? data.headline.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+            return { version: data.version, date: data.date, headline: headline };
+          }
+          function check() {
+            if (!isOn() || build === 'dev') return;
+            var seen = null;
+            try { seen = parse(JSON.parse(get(K_SEEN))); } catch (e) {}
+            if (seen) show(seen);   // a version found earlier stays on offer between checks
+            var last = Number(get(K_LAST)) || 0;
+            if (!navigator.onLine || !window.fetch || (Date.now() - last < DAY && last <= Date.now())) return;
+            set(K_LAST, String(Date.now()));
+            fetch(SITE + 'version.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (data) {
+                var info = parse(data);
+                if (!info) return;
+                set(K_SEEN, JSON.stringify(info));
+                show(info);
+              })
+              .catch(function () { /* offline or blocked: try again tomorrow */ });
+          }
+
+          $('appUpdateClose').addEventListener('click', function () {
+            if (bar.dataset.version) set(K_HIDE, bar.dataset.version);
+            bar.hidden = true;
+          });
+          // Save the new file straight away when the site allows it; otherwise open it in a tab.
+          $('appUpdateDownload').addEventListener('click', function (e) {
+            if (!window.fetch || !window.URL || !URL.createObjectURL) return;   // plain link fallback
+            e.preventDefault();
+            var url = SITE + FILE;
+            fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+              .then(function (blob) {
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = FILE;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+              })
+              .catch(function () { window.open(url, '_blank', 'noopener'); });
+          });
+
+          var start = function () { setTimeout(check, 3000); };
+          if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+        })();
 
         return { canInstall: function () { return !!deferredPrompt; }, install: install };
       })();
