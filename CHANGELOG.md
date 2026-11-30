@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- **Alarm settings live in the Lock-In Timer now**: open **Alarm Settings** at the bottom of the timer to pick the sound and set the volumes, instead of going to Settings.
 - **Settings are easier to scan**: each section sits in its own panel, the short line under each setting is softer, and switches line up with their names.
 - **Your songs come back after a reload or an update.** The browser asks again before Localify may open your folders; now one click anywhere asks for all of them at once, and every folder's songs return to All Tracks.
 - Folders you **drag onto the page** are now remembered after a reload too, like ones opened with **Load Folder**. 

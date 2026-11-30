@@ -3078,12 +3078,18 @@
       top: 64px;
       right: 16px;
       z-index: 88;
-      width: 280px;
+      width: 300px;
       max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      --fp-hint: rgba(var(--fg-rgb), 0.6);
+      --fp-divider: rgba(var(--fg-rgb), 0.07);
       background: rgba(var(--surface-rgb), 0.97);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -3200,16 +3206,143 @@
       margin-left: auto;
     }
 
-    .focus-link {
-      align-self: flex-start;
-      font-size: 12px;
-      color: var(--text-muted);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    .focus-pop > * {
+      flex-shrink: 0;   /* scroll the popover instead of squashing its parts */
     }
 
-    .focus-link:hover {
+    [data-mode="light"] .focus-pop {
+      --fp-hint: rgba(var(--fg-rgb), 0.62);
+      --fp-divider: rgba(var(--fg-rgb), 0.08);
+    }
+
+    /* Alarm Settings: a quiet expander at the foot of the popover */
+    .focus-alarm {
+      flex-shrink: 0;
+      border-top: 1px solid var(--fp-divider);
+      margin: 0 -14px -14px;
+    }
+
+    .focus-alarm-sum {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      transition: background var(--transition-fast);
+    }
+
+    .focus-alarm-sum::-webkit-details-marker {
+      display: none;
+    }
+
+    .focus-alarm-sum:hover {
+      background: rgba(var(--fg-rgb), 0.04);
+    }
+
+    .focus-alarm-sum:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .focus-alarm[open] > .focus-alarm-sum {
+      border-radius: 0;
+    }
+
+    .focus-alarm-title {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--text-primary);
+    }
+
+    .focus-alarm-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+      font-size: 12px;
+      color: var(--fp-hint);
+    }
+
+    .focus-alarm-chev {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform var(--transition-fast);
+    }
+
+    .focus-alarm[open] .focus-alarm-chev {
+      transform: rotate(180deg);
+    }
+
+    .focus-alarm-body {
+      padding: 0 14px 6px;
+    }
+
+    .focus-alarm .settings-row {
+      padding: 12px 0;
+      gap: 12px;
+    }
+
+    .focus-alarm .settings-row:first-child {
+      padding-top: 4px;
+    }
+
+    .focus-alarm .settings-row + .settings-row {
+      border-top: 1px solid var(--fp-divider);
+    }
+
+    .focus-alarm .settings-row.stacked {
+      gap: 10px;
+    }
+
+    .focus-alarm .settings-row:not(.stacked) {
+      align-items: flex-start;
+    }
+
+    .focus-alarm .settings-row:not(.stacked) > .settings-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .focus-alarm .settings-label {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .focus-alarm .settings-hint {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--fp-hint);
+      text-wrap: pretty;
+    }
+
+    .focus-alarm .settings-row-head {
+      align-items: center;
+    }
+
+    .focus-alarm .settings-value {
+      flex-shrink: 0;
+      min-width: 42px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: rgba(var(--fg-rgb), 0.07);
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .focus-alarm .focus-custom-actions .btn-secondary,
+    .focus-alarm .focus-custom-actions .btn-ghost {
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
     }
 
     .focus-big {
@@ -3327,7 +3460,7 @@
       gap: 8px;
     }
 
-    /* Settings: alarm sound list */
+    /* Alarm sound list (timer popover) */
     .focus-sound-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -7037,62 +7170,6 @@
           </div>
         </div>
       </section>
-      <!-- [Focus] Lock-in timer -->
-      <section class="settings-section" aria-labelledby="setFocusTitle">
-        <h3 class="settings-section-title" id="setFocusTitle">Lock-In Timer</h3>
-
-        <div class="settings-row">
-          <span class="settings-label">Focus Timer<span class="settings-hint" id="setFocusStatus">Music dips and an alarm rings when time's up.</span></span>
-          <button type="button" class="btn-secondary" id="setFocusOpen">Open</button>
-        </div>
-
-        <div class="settings-row stacked">
-          <span class="settings-label" id="setFocusSoundLabel">Alarm Sound</span>
-          <div class="focus-sound-list" id="setFocusSound" role="radiogroup" aria-labelledby="setFocusSoundLabel">
-            <div class="focus-sound"><button type="button" role="radio" data-value="chime">Soft Chime</button><button type="button" class="focus-preview" data-preview="chime" aria-label="Preview Soft Chime">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="bell">Bell</button><button type="button" class="focus-preview" data-preview="bell" aria-label="Preview Bell">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="marimba">Marimba</button><button type="button" class="focus-preview" data-preview="marimba" aria-label="Preview Marimba">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="beep">Digital Beep</button><button type="button" class="focus-preview" data-preview="beep" aria-label="Preview Digital Beep">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="rise">Gentle Rise</button><button type="button" class="focus-preview" data-preview="rise" aria-label="Preview Gentle Rise">▶</button></div>
-            <div class="focus-sound"><button type="button" role="radio" data-value="gong">Gong</button><button type="button" class="focus-preview" data-preview="gong" aria-label="Preview Gong">▶</button></div>
-            <div class="focus-sound focus-sound-custom"><button type="button" role="radio" data-value="custom" id="setFocusCustomRadio">My Own Sound<small id="setFocusCustomName">No File Chosen</small></button><button type="button" class="focus-preview" data-preview="custom" aria-label="Preview My Own Sound">▶</button></div>
-          </div>
-          <div class="focus-custom-actions">
-            <button type="button" class="btn-secondary" id="setFocusPickFile">Choose Sound File…</button>
-            <button type="button" class="btn-ghost" id="setFocusClearFile" hidden>Remove</button>
-            <input type="file" id="setFocusFile" accept="audio/*" hidden>
-          </div>
-        </div>
-
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-            <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
-          </div>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
-        </div>
-
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setFocusDuck">Music Volume While Ringing<span class="settings-hint">Fades back up when you stop the alarm.</span></label>
-            <span class="settings-value" id="setFocusDuckValue">15%</span>
-          </div>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label" id="setFocusNotifyLabel">Desktop Notification<span class="settings-hint" id="setFocusNotifyHint">Alerts you even in the background.</span></span>
-          <button type="button" class="switch" id="setFocusNotify" role="switch" aria-checked="false" aria-labelledby="setFocusNotifyLabel"></button>
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label" id="setFocusVibrateLabel">Vibrate<span class="settings-hint">On phones that support it.</span></span>
-          <button type="button" class="switch" id="setFocusVibrate" role="switch" aria-checked="true" aria-labelledby="setFocusVibrateLabel"></button>
-        </div>
-      </section>
-      <!-- [/Focus] -->
-
-
 
       <!-- General -->
       <section class="settings-section" aria-labelledby="setGeneralTitle">
@@ -7262,7 +7339,6 @@
         <span>min</span>
         <button type="button" class="btn-primary" id="focusStart">Start</button>
       </div>
-      <button type="button" class="focus-link" id="focusAlarmLink">Alarm: <span id="focusAlarmName">Soft Chime</span> · Change</button>
     </div>
 
     <div class="focus-running" id="focusRunning" hidden>
@@ -7275,6 +7351,59 @@
         <button type="button" class="btn-secondary focus-stop" id="focusStop">Stop</button>
       </div>
     </div>
+
+    <details class="focus-alarm" id="focusAlarm">
+      <summary class="focus-alarm-sum">
+        <span class="focus-alarm-title">Alarm Settings</span>
+        <span class="focus-alarm-name" id="focusAlarmName">Soft Chime</span>
+        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <div class="focus-alarm-body">
+        <div class="settings-row stacked">
+          <span class="settings-label" id="setFocusSoundLabel">Alarm Sound</span>
+          <div class="focus-sound-list" id="setFocusSound" role="radiogroup" aria-labelledby="setFocusSoundLabel">
+            <div class="focus-sound"><button type="button" role="radio" data-value="chime">Soft Chime</button><button type="button" class="focus-preview" data-preview="chime" aria-label="Preview Soft Chime">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="bell">Bell</button><button type="button" class="focus-preview" data-preview="bell" aria-label="Preview Bell">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="marimba">Marimba</button><button type="button" class="focus-preview" data-preview="marimba" aria-label="Preview Marimba">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="beep">Digital Beep</button><button type="button" class="focus-preview" data-preview="beep" aria-label="Preview Digital Beep">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="rise">Gentle Rise</button><button type="button" class="focus-preview" data-preview="rise" aria-label="Preview Gentle Rise">▶</button></div>
+            <div class="focus-sound"><button type="button" role="radio" data-value="gong">Gong</button><button type="button" class="focus-preview" data-preview="gong" aria-label="Preview Gong">▶</button></div>
+            <div class="focus-sound focus-sound-custom"><button type="button" role="radio" data-value="custom" id="setFocusCustomRadio">My Own Sound<small id="setFocusCustomName">No File Chosen</small></button><button type="button" class="focus-preview" data-preview="custom" aria-label="Preview My Own Sound">▶</button></div>
+          </div>
+          <div class="focus-custom-actions">
+            <button type="button" class="btn-secondary" id="setFocusPickFile">Choose Sound File…</button>
+            <button type="button" class="btn-ghost" id="setFocusClearFile" hidden>Remove</button>
+            <input type="file" id="setFocusFile" accept="audio/*" hidden>
+          </div>
+        </div>
+
+        <div class="settings-row stacked">
+          <div class="settings-row-head">
+            <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
+            <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
+          </div>
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
+        </div>
+
+        <div class="settings-row stacked">
+          <div class="settings-row-head">
+            <label class="settings-label" for="setFocusDuck">Music Volume While Ringing<span class="settings-hint">Fades back up when you stop the alarm.</span></label>
+            <span class="settings-value" id="setFocusDuckValue">15%</span>
+          </div>
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label" id="setFocusNotifyLabel">Desktop Notification<span class="settings-hint" id="setFocusNotifyHint">Alerts you even in the background.</span></span>
+          <button type="button" class="switch" id="setFocusNotify" role="switch" aria-checked="false" aria-labelledby="setFocusNotifyLabel"></button>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label" id="setFocusVibrateLabel">Vibrate<span class="settings-hint">On phones that support it.</span></span>
+          <button type="button" class="switch" id="setFocusVibrate" role="switch" aria-checked="true" aria-labelledby="setFocusVibrateLabel"></button>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div class="focus-alert" id="focusAlert" role="alertdialog" aria-modal="true" aria-labelledby="focusAlertTitle" aria-describedby="focusAlertText" hidden>
@@ -12936,10 +13065,6 @@
         d.presets.querySelectorAll('button').forEach(b =>
           b.classList.toggle('active', Number(b.dataset.min) === cfg.minutes));
         d.alarmName.textContent = cfg.sound === 'custom' && alarmCustom ? alarmCustom.name : FOCUS_SOUNDS[cfg.sound];
-        d.setStatus.textContent = !run
-          ? "Music dips and an alarm rings when time's up."
-          : ringing ? "Time's up: alarm ringing." : `${paused ? 'Paused' : 'Running'}: ${clock} left.`;
-        d.setOpen.textContent = run ? 'Show' : 'Start…';
       }
 
       function isFocusPopOpen() {
@@ -12949,7 +13074,9 @@
       function positionFocusPop() {
         const r = focusDom.btn.getBoundingClientRect();
         const pop = focusDom.pop;
-        pop.style.top = `${Math.round(r.bottom + 8)}px`;
+        const top = Math.round(r.bottom + 8);
+        pop.style.top = `${top}px`;
+        pop.style.maxHeight = `${Math.max(160, window.innerHeight - top - 12)}px`;   // scrolls on short screens
         pop.style.right = window.innerWidth <= 768 ? '' : `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
       }
 
@@ -12960,6 +13087,8 @@
         focusReturnFocus = document.activeElement;
         focusDom.custom.value = focusSettings().minutes;
         updateFocusUI();
+        focusDom.alarm.open = false;   // quick start stays compact
+        focusDom.pop.scrollTop = 0;
         focusDom.pop.hidden = false;
         positionFocusPop();
         focusDom.btn.setAttribute('aria-expanded', 'true');
@@ -12969,6 +13098,7 @@
 
       function closeFocusPop(restoreFocus) {
         if (!isFocusPopOpen()) return;
+        stopAlarmPreview();
         focusDom.pop.hidden = true;
         focusDom.btn.setAttribute('aria-expanded', 'false');
         if (restoreFocus !== false && focusDom.pop.contains(document.activeElement)) {
@@ -13010,7 +13140,7 @@
         setRadioGroup(d.sound, cfg.sound);
         d.customName.textContent = alarmCustom ? alarmCustom.name : 'No File Chosen';
         d.clearFile.hidden = !alarmCustom;
-        d.pickFile.textContent = alarmCustom ? 'Replace file…' : 'Choose Sound File…';
+        d.pickFile.textContent = alarmCustom ? 'Replace File…' : 'Choose Sound File…';
         d.alarmVol.value = Math.round(cfg.alarmVolume * 100);
         d.alarmVolValue.textContent = `${Math.round(cfg.alarmVolume * 100)}%`;
         d.duck.value = cfg.duck;
@@ -13047,12 +13177,11 @@
           pop: g('focusPop'), popClose: g('focusPopClose'),
           setup: g('focusSetup'), running: g('focusRunning'),
           presets: g('focusPresets'), custom: g('focusCustomMin'), start: g('focusStart'),
-          alarmLink: g('focusAlarmLink'), alarmName: g('focusAlarmName'),
+          alarm: g('focusAlarm'), alarmName: g('focusAlarmName'),
           big: g('focusBig'), state: g('focusState'), progress: g('focusProgress'),
           pause: g('focusPause'), add: g('focusAdd'), stop: g('focusStop'),
           alert: g('focusAlert'), alertText: g('focusAlertText'),
           snooze: g('focusSnooze'), alertStop: g('focusAlertStop'),
-          setOpen: g('setFocusOpen'), setStatus: g('setFocusStatus'),
           sound: g('setFocusSound'), customName: g('setFocusCustomName'),
           pickFile: g('setFocusPickFile'), clearFile: g('setFocusClearFile'), file: g('setFocusFile'),
           alarmVol: g('setFocusAlarmVol'), alarmVolValue: g('setFocusAlarmVolValue'),
@@ -13080,12 +13209,6 @@
           focusStart(v);
         });
         d.custom.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.start.click(); } });
-        d.alarmLink.addEventListener('click', () => {
-          closeFocusPop(false);
-          openSettings();
-          const title = g('setFocusTitle');
-          if (title) title.scrollIntoView({ block: 'start' });
-        });
         d.pause.addEventListener('click', focusTogglePause);
         d.add.addEventListener('click', focusAddFive);
         d.stop.addEventListener('click', () => { focusStop(); closeFocusPop(); });
@@ -13109,8 +13232,10 @@
           }
         });
 
-        /* Settings section */
-        d.setOpen.addEventListener('click', () => { closeSettings(); openFocusPop(); });
+        /* Alarm Settings (in the popover) */
+        d.alarm.addEventListener('toggle', () => {
+          if (d.alarm.open) d.alarm.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
         wireRadioGroup(d.sound, (v) => {
           if (v === 'custom' && !alarmCustom) { d.file.click(); return; }
           focusSettings().sound = v;
