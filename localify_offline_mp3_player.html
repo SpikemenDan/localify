@@ -8901,7 +8901,7 @@
       }
 
       /* ========================================================================
-         Filename fallback metadata ("Title - Artist.mp3")
+         Filename fallback metadata ("Artist - Title.mp3", or as set in Settings)
          ======================================================================== */
       function parseFileMeta(file, customFolderName) {
         const rawName = file.name || 'Unknown Track';
@@ -8918,11 +8918,15 @@
 
         let title = base || rawName;
         let artist = '';
-        // Library convention: "Title - Artist"
+        // "A - B": the order follows Settings → "Names Like 'A - B' Are Usually" (the tagger's
+        // setting). The default is "Artist - Title", the same as the tagger, so files it renamed read back the right way round.
         const dashMatch = base.match(/^(.+?)\s+[-–—]\s+(.+)$/);
         if (dashMatch) {
-          title = dashMatch[1].trim();
-          artist = dashMatch[2].trim();
+          const p = loadJSON(STORAGE_KEYS.TAGGER, null);
+          const titleFirst = !!p && p.dashOrder === 'title-artist';
+          const a = dashMatch[1].trim(), b = dashMatch[2].trim();
+          title = titleFirst ? a : b;
+          artist = titleFirst ? b : a;
         }
 
         return { title, artist, folder };
