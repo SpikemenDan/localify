@@ -7,11 +7,13 @@
 - **Edit Up Next**: drag the grip to reorder (mouse or touch) or press Alt + ↑ / ↓. Each song has Play Now, Play Next, Move to End and Remove, with Undo.
 - **View Full Queue** shows what you played, what's playing, everything coming up with a song count and length, and with Repeat All the next pass too.
 - **Reshuffle** mixes up the songs still to come without stopping the one that's playing.
+- **Settings are easier to scan**: each section sits in its own panel, the short line under each setting is softer, and switches line up with their names.
 - **Your songs come back after a reload or an update.** The browser asks again before Localify may open your folders; now one click anywhere asks for all of them at once, and every folder's songs return to All Tracks.
 - Folders you **drag onto the page** are now remembered after a reload too, like ones opened with **Load Folder**. 
 - **Firefox and Safari keep your songs after a reload.** They can't reopen folders, so Localify saves its own copy of your songs in the browser and loads them from there. Single songs added with **Add Files** are kept the same way in every browser.
 - **Extended cuts, remixes and YouTube uploads keep their own names.** When Localify looks a song up online, it now checks that the match is about as long as your file and is the same kind of version (extended, remix, live, slowed and so on). A different version can still confirm the artist, but its title, album, year and cover are no longer copied onto your song, so two versions of a song no longer show the same name. Songs filled in before this are looked up again once.
 - **Pick up where you left off**: after a reload, the song you were playing is ready at the same spot, with your Up Next order (including songs you queued) and the list it came from.
+- **Fine-tune the speed with arrows**: in the speed and sound menu, the single arrows change the speed by 0.05x and the double arrows by 0.1x.
 - **A cleaner speed and sound menu**: speed and sound now sit in their own sections, and reverb is a slider (0 to 100%) instead of an on/off switch. The Nightcore, Daycore and Slowed + reverb buttons are gone: set the speed and reverb yourself. Each setting has a short line saying what it does.
 - Buttons, menus, settings and headings use title case ("Load Folder", "Shuffle Play", "Speed and Sound", "Liked Songs").
 - Notices now have a short title, an icon and a line of detail.
