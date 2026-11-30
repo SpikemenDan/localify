@@ -121,6 +121,10 @@ If Localify is published at a web address, you can install it so it opens like a
 | **Android** (Chrome) | **Settings → App → Install App**, or Chrome's **⋮ → Add to Home screen**. |
 | **iPhone / iPad** (Safari) | **Share** → **Add to Home Screen**. You'll pick songs again after restarting, because iOS doesn't let web apps remember folders. |
 
+### Saved a copy of the file?
+
+If you downloaded `localify_offline_mp3_player.html` from the web address and open it from your computer, it checks once a day whether a new version is out and shows a bar with **Download Update** when there is one. Open the new file in the same browser and your likes, settings and profiles are still there. Only the version number is fetched; nothing about you or your music is sent. Turn it off with **Settings → App → Check for Updates**. The installed app and the web address update on their own.
+
 Publishing it yourself? See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
@@ -183,6 +187,7 @@ When you pick more than one song, a bar at the bottom lets you play them, queue 
 - 🌐 **Online lookups** send only a song's title and artist text to MusicBrainz and iTunes. No file names, folders or audio are sent. You can turn this off.
 - 🎤 **Lyrics lookups** send only a song's title, artist, album text and length to LRCLIB (lrclib.net), and only when you open the lyrics panel. `.lrc` files and lyrics in your tags are never sent. Turn it off with **Settings → Lyrics → Find Lyrics Online**.
 - 🔊 **Identify by Sound** (only with your own AcoustID key) sends a short fingerprint of the first two minutes and the song's length to AcoustID. The fingerprint is worked out on your computer; the audio itself is never sent.
+- 🔄 **Update check** (saved copies only) downloads a small version file from the Localify site once a day. Nothing is sent with it. Turn it off with **Settings → App → Check for Updates**.
 - 🤖 **The AI** runs on your own computer and only sees names and tags, never the audio.
 
 ---
