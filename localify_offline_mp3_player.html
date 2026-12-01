@@ -6768,6 +6768,123 @@
     /* [/Alive] */
 
     /* ==========================================================================
+       [Looks] Albums & Artists: faces instead of placeholders
+       ========================================================================== */
+    /* A cover that loads in later paints over its placeholder (.fallback-art is position: relative) */
+    .looks-card-art > img { position: relative; }
+    /* Albums without a cover: a sleeve with the album's name and artist printed on it */
+    .fallback-art.is-sleeve {
+      container-type: inline-size;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 0;
+      padding: 9%;   /* % of the sleeve's own width; cqi here would measure an ancestor */
+      text-align: left;
+      color: #fff;
+      overflow: hidden;
+    }
+    .fallback-art.is-sleeve::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), transparent 40%, rgba(0, 0, 0, 0.30));
+      pointer-events: none;
+    }
+    /* no z-index: a cover that loads in later still paints over the printed name */
+    .looks-sleeve-title, .looks-sleeve-by { position: relative; max-width: 100%; }
+    .looks-sleeve-title {
+      white-space: normal;
+      font-size: 12.5cqi;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+    }
+    .looks-sleeve-by {
+      font-size: 6.2cqi;
+      font-weight: 600;
+      opacity: 0.78;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Touch screens always show the play button bottom-right, so the name moves to the top */
+    @media (hover: none) {
+      .looks-card .fallback-art.is-sleeve { justify-content: flex-start; }
+      .looks-card-art:has(> .looks-card-badge) > .fallback-art.is-sleeve { padding-top: 22%; }
+    }
+    /* Singles: a mosaic of the artists inside it */
+    .looks-mosaic {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .looks-mosaic.n1 > :first-child { grid-area: 1 / 1 / 3 / 3; }
+    .looks-mosaic.n2 > * { grid-row: 1 / 3; }
+    .looks-mosaic.n3 > :first-child { grid-row: 1 / 3; }
+    .looks-mosaic-tile {
+      position: relative;
+      container-type: size;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+    .looks-mosaic-tile > b {
+      font-size: 34cqmin;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .looks-mosaic-tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    /* More Artists: a face and the song, not a grey letter and "1 song" */
+    .looks-more-title { display: flex; align-items: baseline; gap: 8px; }
+    .looks-more-n { font-size: 13px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .looks-more-avatar {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 180ms var(--ease-out);
+    }
+    .looks-more-avatar.is-unknown { color: var(--text-secondary); background: rgba(var(--fg-rgb), 0.1); text-shadow: none; }
+    .looks-more-avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .looks-more-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .looks-more-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .looks-more-item:active { background: rgba(var(--fg-rgb), 0.12); }
+    .looks-more-item:active .looks-more-avatar { transform: scale(0.9); transition-duration: 80ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .looks-more-avatar { transition: none; }
+      .looks-more-item:active .looks-more-avatar { transform: none; }
+    }
+    /* [/Looks Albums & Artists] */
+
+    /* ==========================================================================
        [Buttons] Shared states
        Last in the stylesheet so every kind of button answers the same way:
        point at it and it lights up, press it and it sinks, tab to it and it
@@ -11607,7 +11724,7 @@
           let visSec = 0;
           for (const t of visible) visSec += t.duration || 0;
           const loading = enrichTotal > 0 ? `<span class="hero-dot">&bull;</span><span>Reading tags ${enrichDone}/${enrichTotal}</span>` : '';
-          dom.heroSubtitle.innerHTML = Browse.subtitlePrefix(visible) + `<span>${visible.length} ${visible.length === 1 ? 'song' : 'songs'}</span><span class="hero-dot">&bull;</span><span>${formatTotalDuration(visSec)}</span>${loading}`;
+          dom.heroSubtitle.innerHTML = Browse.subtitlePrefix(visible) + `<span>${Browse.songsLabel(visible) || `${visible.length} ${visible.length === 1 ? 'song' : 'songs'}`}</span><span class="hero-dot">&bull;</span><span>${formatTotalDuration(visSec)}</span>${loading}`;
         }
       }
 
@@ -19442,8 +19559,22 @@ self.onmessage = async (e) => {
         const albumName = (t) => albumKey(t) === SINGLES ? 'Singles' : (t.album || 'Unknown Album');
         const artistName = (t) => index().artistNames.get(artistKey(t)) || 'Unknown Artist';
         const sortGroup = (m, list, key) => m === 'albums' && key !== SINGLES ? albumSort(list)
-          : list.sort(m === 'albums' ? (a, b) => collator.compare(artistName(a), artistName(b)) || collator.compare(a.title, b.title)
-          : (a, b) => collator.compare(albumName(a), albumName(b)) || albumOrder(a, b));
+          : m === 'albums' ? list.sort((a, b) => collator.compare(artistName(a), artistName(b)) || collator.compare(a.title, b.title))
+          : artistSort(list);
+        /** An artist's songs: album by album (by the album they are grouped under, so a remix sits right after
+            its original instead of under its own single's name), then their singles */
+        function artistSort(list) {
+          const idx = index(), buckets = new Map();
+          for (const t of list) {
+            const k = albumKey(t);
+            if (!buckets.has(k)) buckets.set(k, []);
+            buckets.get(k).push(t);
+          }
+          const nameOf = (ts) => (ts.find(t => !idx.isVer.get(t.id)) || ts[0]).album || '';
+          return [...buckets]
+            .sort(([a, at], [b, bt]) => (a === SINGLES) - (b === SINGLES) || collator.compare(nameOf(at), nameOf(bt)))
+            .flatMap(([k, ts]) => k === SINGLES ? ts.sort((a, b) => collator.compare(a.title, b.title)) : albumSort(ts));
+        }
         /** Album order, with each remix or edit right after the song it is a version of */
         function albumSort(list) {
           const idx = index(), rank = new Map();
@@ -19519,6 +19650,62 @@ self.onmessage = async (e) => {
         const groupArtist = (g) => g.key === SINGLES ? plural(g.artists.size, 'artist', 'artists') : g.artists.size === 1 ? [...g.artists][0] : 'Various Artists';
         const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+        /* [Looks] Faces for groups without a cover: each name gets its own colour (two artists whose first
+           songs happen to share a gradient no longer look alike), albums get a sleeve with their name on it,
+           and Singles gets a mosaic of the songs inside it. */
+        const gradFor = (name) => COVER_GRADIENTS[hashString(fold(name) || '?') % COVER_GRADIENTS.length];
+        const bg = ([g0, g1]) => `background:linear-gradient(135deg, ${g0}, ${g1});`;
+        /** "+1 remix", "+2 edits", or "+1 version" when they are a mix of kinds */
+        function versionWord(g) {
+          const idx = index();
+          const titles = g.tracks.filter(t => idx.isVer.get(t.id)).map(t => t.title);
+          const word = titles.length && titles.every(s => /re-?mix/i.test(s)) ? 'remix'
+            : titles.length && titles.every(s => /\bedit\b/i.test(s)) ? 'edit' : 'version';
+          return plural(g.versions, word, word === 'remix' ? 'remixes' : word + 's');
+        }
+        /** The one album an artist's songs are on, by name ("Future Nostalgia", not "Club Future Nostalgia");
+            nothing when they are only featured on it (Sia on a David Guetta album) */
+        function soleAlbumName(g) {
+          if (g.albums.size !== 1) return '';
+          const k = [...g.albums][0], idx = index();
+          const own = g.tracks.filter(t => albumKey(t) === k);
+          if (!own.some(t => artistKey(t) === g.key)) return '';
+          return ((own.find(t => !idx.isVer.get(t.id)) || own[0]).album || '').replace(/\s+[-–—]\s+(?:Single|EP)$/i, '');
+        }
+        /** Up to four songs from different artists for the Singles mosaic, ones with covers first */
+        function singlesPicks(g) {
+          const picks = [], seen = new Set();
+          // in the order the Singles list shows them, so the byline names its first artists
+          const list = g.tracks.slice().sort((a, b) => !!b.cover - !!a.cover || collator.compare(artistName(a), artistName(b)));
+          for (const t of list) {
+            const a = fold(artistName(t));
+            if (seen.has(a)) continue;
+            seen.add(a);
+            picks.push(t);
+            if (picks.length === 4) break;
+          }
+          return picks;
+        }
+        /** "Bicep, Björk and 12 more" */
+        function singlesByline(g) {
+          const names = singlesPicks(g).slice(0, 2).map(artistName);
+          const rest = g.artists.size - names.length;
+          return rest > 0 ? `${names.join(', ')} and ${rest} more` : names.join(' and ');
+        }
+        function mosaicHTML(g) {
+          const picks = singlesPicks(g);
+          return `<div class="looks-mosaic n${picks.length}" aria-hidden="true">${picks.map((t) => {
+            const url = coverReady.get(t.id);
+            const ct = t.cover && !coverReady.has(t.id) ? ` data-ct="${t.id}"` : '';
+            return `<span class="looks-mosaic-tile" style="${bg(gradFor(artistName(t)))}"${ct}>${url ? `<img src="${url}" alt="" decoding="async">` : `<b>${escapeHtml(initialsOf(artistName(t)))}</b>`}</span>`;
+          }).join('')}</div>`;
+        }
+        function sleeveHTML(g) {
+          const by = groupArtist(g);
+          return `<div class="fallback-art is-sleeve" style="${bg(gradFor(g.name + '\u0001' + by))}" aria-hidden="true">
+              <span class="looks-sleeve-title">${escapeHtml(g.name)}</span><span class="looks-sleeve-by">${escapeHtml(by)}</span></div>`;
+        }
+
         function loadCover(track) {
           let p = coverPromises.get(track.id);
           if (!p) {
@@ -19570,24 +19757,25 @@ self.onmessage = async (e) => {
         }
 
         function artInner(g, iconSize, m) {
+          if (g.key === SINGLES) return mosaicHTML(g);
           const ct = g.coverTrack;
           const ready = ct && coverReady.get(ct.id);
           if (ready) return `<img src="${ready}" alt="" decoding="async">`;
-          const ini = m === 'artists' && g.name !== 'Unknown Artist' ? initialsOf(g.name) : '';
+          if (m === 'albums') return sleeveHTML(g);
+          const ini = g.name !== 'Unknown Artist' ? initialsOf(g.name) : '';
           if (!ini) return buildFallbackArtHTML(g.gradient, iconSize);
-          const [g0, g1] = g.gradient || ['#3a3a3c', '#1c1c1e'];
-          return `<div class="fallback-art is-initials" style="background:linear-gradient(135deg, ${g0}, ${g1}); font-size:${Math.round(iconSize * 0.95)}px;" aria-hidden="true">${escapeHtml(ini)}</div>`;
+          return `<div class="fallback-art is-initials" style="${bg(gradFor(g.name))} font-size:${Math.round(iconSize * 0.95)}px;" aria-hidden="true">${escapeHtml(ini)}</div>`;
         }
 
         function cardHTML(g, i, m) {
           const singles = g.key === SINGLES;
-          const sub = singles ? [plural(g.tracks.length, 'song', 'songs'), groupArtist(g)].join(' • ')
+          const sub = singles ? escapeHtml(singlesByline(g))
             : m === 'albums'
             ? [groupArtist(g), g.year || ''].filter(Boolean).map(escapeHtml).join(' • ')
-            : [g.albums.size ? plural(g.albums.size, 'album', 'albums') : '', plural(g.tracks.length, 'song', 'songs')].filter(Boolean).join(' • ');
-          const ct = g.coverTrack && !coverReady.has(g.coverTrack.id) ? ` data-ct="${g.coverTrack.id}"` : '';
-          const ver = m === 'albums' && !singles && g.versions > 0 ? `+${plural(g.versions, 'version', 'versions')}` : '';
-          const label = `${g.name}${m === 'albums' ? ', ' + groupArtist(g) : ''}, ${plural(g.tracks.length, 'song', 'songs')}${ver ? ', ' + ver : ''}`;
+            : [plural(g.tracks.length, 'song', 'songs'), g.albums.size > 1 ? plural(g.albums.size, 'album', 'albums') : soleAlbumName(g)].filter(Boolean).map(escapeHtml).join(' • ');
+          const ct = !singles && g.coverTrack && !coverReady.has(g.coverTrack.id) ? ` data-ct="${g.coverTrack.id}"` : '';
+          const ver = m === 'albums' && !singles && g.versions > 0 ? `+${versionWord(g)}` : '';
+          const label = `${g.name}${singles ? ', ' + singlesByline(g) : m === 'albums' ? ', ' + groupArtist(g) : ''}, ${plural(g.tracks.length, 'song', 'songs')}${ver ? ', ' + ver : ''}`;
           return `<div class="looks-card${m === 'artists' ? ' is-artist' : ''}${singles ? ' is-singles' : ''}" role="listitem">
               <button type="button" class="looks-card-main" data-i="${i}" aria-label="${escapeHtml(label)}">
                 <span class="looks-card-art"${ct}>${artInner(g, 40, m)}${ver ? `<span class="looks-card-badge" aria-hidden="true">${ver}</span>` : ''}</span>
@@ -19623,19 +19811,36 @@ self.onmessage = async (e) => {
             // one-song artists: a compact list instead of a big card each
             const tail = gs.map((g, i) => g.tail ? moreHTML(g, i) : '').join('');
             more.hidden = !tail;
-            more.innerHTML = tail ? `<h2 class="looks-more-title">${grid.childElementCount ? 'More Artists' : 'Artists'}</h2><div class="looks-more-list" role="list" aria-label="More artists">${tail}</div>` : '';
+            const tailCount = gs.filter(g => g.tail).length;
+            more.innerHTML = tail ? `<h2 class="looks-more-title">${grid.childElementCount ? 'More Artists' : 'Artists'}<span class="looks-more-n">${tailCount}</span></h2><div class="looks-more-list" role="list" aria-label="More artists">${tail}</div>` : '';
+            more.querySelectorAll('[data-ct]').forEach(el => { if (io) io.observe(el); else fillCover(el); });
           }
           return true;
         }
 
+        /** One-song artists: their face, their name and the song itself (a column of "1 song" said nothing) */
         function moreHTML(g, i) {
-          const n = plural(g.tracks.length, 'song', 'songs');
-          const initial = (g.name.match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
-          return `<div role="listitem"><button type="button" class="looks-more-item" data-i="${i}" aria-label="${escapeHtml(g.name)}, ${n}">
-              <span class="looks-more-avatar" aria-hidden="true">${escapeHtml(initial)}</span>
-              <span class="looks-more-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
-              <span class="looks-more-count">${n}</span>
+          const t = g.tracks.length === 1 ? g.tracks[0] : null;
+          const sub = t ? t.title : plural(g.tracks.length, 'song', 'songs');
+          const unknown = g.key === 'ar:';
+          const ini = (!unknown && initialsOf(g.name)) || '?';
+          const url = t && t.cover ? coverReady.get(t.id) : null;
+          const ct = t && t.cover && !coverReady.has(t.id) ? ` data-ct="${t.id}"` : '';
+          return `<div role="listitem"><button type="button" class="looks-more-item" data-i="${i}" aria-label="${escapeHtml(g.name)}, ${escapeHtml(sub)}">
+              <span class="looks-more-avatar${unknown ? ' is-unknown' : ''}" style="${unknown ? '' : bg(gradFor(g.name))}"${ct} aria-hidden="true">${url ? `<img src="${url}" alt="" decoding="async">` : escapeHtml(ini)}</span>
+              <span class="looks-more-text">
+                <span class="looks-more-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
+                <span class="looks-more-sub" title="${escapeHtml(sub)}">${escapeHtml(sub)}</span>
+              </span>
             </button></div>`;
+        }
+        /** "3 songs + 1 remix" in an album's hero, when every song of it is shown */
+        function songsLabel(visible) {
+          const m = mode(), sel = selected();
+          if (m !== 'albums' || !sel || sel === SINGLES) return '';
+          const g = groupFor(m, sel);
+          if (!g || !g.versions || visible.length !== g.tracks.length) return '';
+          return `${plural(g.songs.size, 'song', 'songs')} + ${versionWord(g)}`;
         }
 
         function subtitlePrefix(visible) {
@@ -19649,10 +19854,11 @@ self.onmessage = async (e) => {
           const g = groupFor(m, selected());
           if (!g) return '';
           if (m === 'albums') {
-            const bits = [groupArtist(g), g.key === SINGLES ? '' : g.year || ''].filter(Boolean);
+            const bits = g.key === SINGLES ? [singlesByline(g)] : [groupArtist(g), g.year || ''].filter(Boolean);
             return bits.map(b => `<span class="looks-strong">${escapeHtml(String(b))}</span>${dot}`).join('');
           }
-          return g.albums.size ? `<span>${plural(g.albums.size, 'album', 'albums')}</span>${dot}` : '';
+          const on = g.albums.size > 1 ? plural(g.albums.size, 'album', 'albums') : soleAlbumName(g);
+          return on ? `<span>${escapeHtml(on)}</span>${dot}` : '';
         }
 
         function renderHero() {
@@ -19676,14 +19882,15 @@ self.onmessage = async (e) => {
           back.hidden = false;
           $('looksHeroBackLabel').textContent = m === 'albums' ? 'Albums' : 'Artists';
           back.setAttribute('aria-label', `Back to ${m === 'albums' ? 'albums' : 'artists'}`);
-          dom.heroType.textContent = sel === SINGLES ? 'Singles and Loose Songs' : m === 'albums' ? 'Album' : 'Artist';
+          dom.heroType.textContent = sel === SINGLES ? 'Not on an Album' : m === 'albums' ? 'Album' : 'Artist';
           dom.heroTitle.textContent = g ? g.name : (m === 'albums' ? 'Album' : 'Artist');
           dom.heroCover.classList.toggle('looks-round', m === 'artists');
           if (!g) { dom.heroCover.innerHTML = m === 'albums' ? LOOKS_SVG.disc(64) : LOOKS_SVG.person(64); return true; }
           dom.heroCover.innerHTML = artInner(g, 56, m);
           const ct = g.coverTrack;
+          if (sel === SINGLES) dom.heroCover.querySelectorAll('[data-ct]').forEach(fillCover);   // the mosaic fills in tile by tile
           if (ct) {
-            if (!coverReady.has(ct.id)) loadCover(ct).then((url) => {
+            if (sel !== SINGLES && !coverReady.has(ct.id)) loadCover(ct).then((url) => {
               if (my === heroToken && url) dom.heroCover.innerHTML = `<img src="${url}" alt="" decoding="async" class="looks-fade-in">`;
             });
             Tint.sampleBlob(ct.cover).then((rgb) => {
@@ -19774,7 +19981,7 @@ self.onmessage = async (e) => {
 
         return {
           mode, isBrowseView, selected, isGrid, filterSelected, onViewChanged, trackChanged,
-          subtitlePrefix, renderHero, renderGrid, open, back, albumKey, artistKey
+          subtitlePrefix, songsLabel, renderHero, renderGrid, open, back, albumKey, artistKey
         };
       })();
 
@@ -19822,8 +20029,8 @@ self.onmessage = async (e) => {
           label = 'Clear Search';
           looksEmptyAction = () => { clearSearch(); dom.searchInput.focus(); };
         } else if (kind === 'albums' || kind === 'artists') {
-          dom.emptyTitle.textContent = kind === 'albums' ? 'This Album Is Empty' : 'No Songs by This Artist';
-          dom.emptyDesc.textContent = 'Reload the folder to bring its songs back.';
+          dom.emptyTitle.textContent = kind === 'albums' ? 'Nothing Left on This Album' : 'Nothing Left by This Artist';
+          dom.emptyDesc.textContent = 'Its songs were removed or retagged. Reload the folder if you want them back.';
           dom.emptyActions.style.display = 'none';
           label = kind === 'albums' ? 'Back to Albums' : 'Back to Artists';
           looksEmptyAction = () => Browse.back();
