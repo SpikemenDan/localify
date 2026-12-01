@@ -6578,6 +6578,129 @@
     /* [/Queue] */
 
     /* ==========================================================================
+       [Alive] Small things that make the player feel made, not generated:
+       placeholder covers that fill their frame, artist initials, cards and rows
+       that move when you touch them, a new song that slides its name in,
+       queue arrivals you can see, and toasts that don't stack twins.
+       ========================================================================== */
+
+    /* Placeholder covers: the song's own gradient fills the whole frame, lit
+       from the top-left, with the note centred (it used to shrink to the icon
+       inside a grey box). */
+    .fallback-art {
+      position: relative;
+      grid-area: 1 / 1;
+      align-self: stretch;
+      justify-self: stretch;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+    .fallback-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(120% 90% at 15% 8%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%),
+        radial-gradient(90% 80% at 100% 100%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 60%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      border-radius: inherit;
+    }
+    .fallback-art > svg {
+      position: relative;
+      max-width: 46%;
+      max-height: 46%;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+    }
+    /* Artists with no cover get their initials instead of the same note on every card */
+    .fallback-art.is-initials {
+      color: rgba(255, 255, 255, 0.94);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+      user-select: none;
+    }
+
+    /* Cards lift toward the pointer and sink when pressed */
+    .looks-card-art {
+      transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+    }
+    @media (hover: hover) {
+      .looks-card-main:hover .looks-card-art {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+      :root[data-mode="light"] .looks-card-main:hover .looks-card-art {
+        box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.3), 0 3px 8px rgba(0, 0, 0, 0.1);
+      }
+    }
+    .looks-card-main:active .looks-card-art {
+      transform: translateY(0) scale(0.97);
+      transition-duration: 90ms;
+    }
+
+    /* Rows answer a press: the row darkens and its cover dips */
+    .track-thumb { transition: transform 180ms var(--ease-out); }
+    .track-row:active { background: rgba(var(--fg-rgb), 0.12); }
+    .track-row.active:active { background: rgba(var(--accent-rgb), 0.2); }
+    .track-row:active .track-thumb { transform: scale(0.92); transition-duration: 80ms; }
+
+    /* A new song slides its name in (Now Playing view and the player bar) */
+    .np-meta.is-swapping > :not(.np-eyebrow),
+    .player-meta.is-swapping > * {
+      animation: aliveSwap 460ms var(--ease-out) both;
+    }
+    .np-meta.is-swapping > :nth-child(3),
+    .player-meta.is-swapping > :nth-child(2) { animation-delay: 50ms; }
+    .np-meta.is-swapping > :nth-child(4) { animation-delay: 100ms; }
+    @keyframes aliveSwap {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* Songs that just joined Up Next slide in and flash once */
+    .q-row.is-arriving { animation: aliveArrive 480ms var(--ease-out) both, qLand 900ms 140ms ease-out; }
+    @keyframes aliveArrive {
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* A repeated toast nudges and restarts its clock instead of stacking a copy */
+    .toast.is-nudged:not(.is-leaving) { animation: aliveNudge 380ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .toast.is-nudged::after { animation-name: aliveToastTime; }
+    @keyframes aliveNudge {
+      0% { transform: none; }
+      35% { transform: scale(1.04); }
+      100% { transform: none; }
+    }
+    @keyframes aliveToastTime { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    /* On phones the stack is one tidy column, edge to edge, instead of ragged widths */
+    @media (max-width: 520px) {
+      .toast-container { width: calc(100vw - 24px); max-width: none; align-items: stretch; }
+      .toast { width: auto; max-width: none; }
+    }
+
+    /* One line weight for outline icons: the 1.8 / 2.1 / 2.2 strays drawn at 2.
+       Deliberately heavier marks (small closes at 2.4+, checks at 3) keep theirs. */
+    svg[stroke="currentColor"][stroke-width="1.8"],
+    svg[stroke="currentColor"][stroke-width="2.1"],
+    svg[stroke="currentColor"][stroke-width="2.2"] { stroke-width: 2; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .looks-card-art, .track-thumb { transition: none; }
+      .looks-card-main:hover .looks-card-art, .looks-card-main:active .looks-card-art,
+      .track-row:active .track-thumb { transform: none; }
+      .np-meta.is-swapping > *, .player-meta.is-swapping > *,
+      .q-row.is-arriving, .toast.is-nudged:not(.is-leaving) { animation: none; }
+    }
+    /* [/Alive] */
+
+    /* ==========================================================================
        [Buttons] Shared states
        Last in the stylesheet so every kind of button answers the same way:
        point at it and it lights up, press it and it sinks, tab to it and it
@@ -7275,9 +7398,9 @@
                 <circle cx="18" cy="16" r="3"></circle>
               </svg>
             </div>
-            <h2 class="empty-title" id="emptyTitle">Your Offline Music Player Is Ready</h2>
+            <h2 class="empty-title" id="emptyTitle">Bring Your Music Home</h2>
             <p class="empty-desc" id="emptyDesc">
-              Pick a folder or drop audio files. It all stays on your device.
+              Point it at a folder of MP3s, FLACs or anything else you own. Nothing leaves this device.
             </p>
             <div class="empty-actions" id="emptyActions">
               <button class="btn-primary" id="btnReconnect" hidden>
@@ -8713,6 +8836,18 @@
           toast.addEventListener('focusin', hold);
           toast.addEventListener('focusout', () => setTimeout(resume, 0));
         }
+        // Lets a repeat of the same message refresh this toast instead of stacking a twin
+        toast._toastRefresh = () => {
+          if (toast.classList.contains('is-leaving')) return false;
+          clearTimeout(toast._toastTimer);
+          left = ms;
+          toast.classList.remove('is-paused', 'is-nudged');
+          // Restart the time-left line and the nudge
+          void toast.offsetWidth;
+          toast.classList.add('is-nudged');
+          if (!toast.matches(':hover, :focus-within')) run();
+          return true;
+        };
         run();
         return toast;
       }
@@ -8720,6 +8855,11 @@
 
       /** A short message. kind is picked from the wording unless given: ok | info | warn */
       function showToast(message, { kind, ms = 2600 } = {}) {
+        // Same words already showing? Nudge that one rather than stacking a copy.
+        for (const t of dom.toastContainer.querySelectorAll('.toast:not(.is-leaving)')) {
+          const m = t.querySelector(':scope > .toast-msg');
+          if (m && m.textContent === String(message) && t._toastRefresh && t._toastRefresh()) return t;
+        }
         const toast = document.createElement('div');
         const msg = document.createElement('span');
         msg.className = 'toast-msg';
@@ -8761,7 +8901,7 @@
       }
 
       /* ========================================================================
-         Filename fallback metadata ("Title - Artist.mp3")
+         Filename fallback metadata ("Artist - Title.mp3", or as set in Settings)
          ======================================================================== */
       function parseFileMeta(file, customFolderName) {
         const rawName = file.name || 'Unknown Track';
@@ -8778,11 +8918,15 @@
 
         let title = base || rawName;
         let artist = '';
-        // Library convention: "Title - Artist"
+        // "A - B": the order follows Settings → "Names Like 'A - B' Are Usually" (the tagger's
+        // setting). The default is "Artist - Title", the same as the tagger, so files it renamed read back the right way round.
         const dashMatch = base.match(/^(.+?)\s+[-–—]\s+(.+)$/);
         if (dashMatch) {
-          title = dashMatch[1].trim();
-          artist = dashMatch[2].trim();
+          const p = loadJSON(STORAGE_KEYS.TAGGER, null);
+          const titleFirst = !!p && p.dashOrder === 'title-artist';
+          const a = dashMatch[1].trim(), b = dashMatch[2].trim();
+          title = titleFirst ? a : b;
+          artist = titleFirst ? b : a;
         }
 
         return { title, artist, folder };
@@ -11588,26 +11732,26 @@
 
           if (!hasLibrary) {
             const reconnect = state.pendingReconnect.length > 0;
-            dom.emptyTitle.textContent = reconnect ? 'Welcome Back' : 'Your Offline Music Player Is Ready';
+            dom.emptyTitle.textContent = reconnect ? 'Welcome Back' : 'Bring Your Music Home';
             dom.emptyDesc.textContent = reconnect
               ? (state.pendingReconnect.length === 1
                 ? 'Your folder is still saved. Click anywhere, then Allow, to bring its songs back.'
                 : `Your ${state.pendingReconnect.length} folders are still saved. Click anywhere, then Allow, to bring all their songs back.`)
-              : 'Pick a folder or drop audio files. It all stays on your device.';
+              : 'Point it at a folder of MP3s, FLACs or anything else you own. Nothing leaves this device.';
             dom.emptyActions.style.display = 'flex';
           } else if (state.searchQuery.trim() !== '') {
             dom.emptyTitle.textContent = 'No Matching Tracks';
-            dom.emptyDesc.textContent = `Nothing found for "${state.searchQuery.trim()}".`;
+            dom.emptyDesc.textContent = `Nothing called "${state.searchQuery.trim()}" here. Try part of a title, an artist or an album.`;
             dom.emptyActions.style.display = 'none';
           } else if (state.activeView === 'liked') {
             dom.emptyTitle.textContent = 'No Liked Songs Yet';
-            dom.emptyDesc.textContent = 'Tap the heart on a song to save it.';
+            dom.emptyDesc.textContent = 'Tap the heart next to any song and it waits for you here.';
             dom.emptyActions.style.display = 'none';
           } else if (Playlists.isView(state.activeView)) {   // [Playlists]
             dom.emptyTitle.textContent = 'This Playlist Is Empty';
             dom.emptyDesc.textContent = Playlists.fromView(state.activeView).keys.length
               ? 'Load the folder with its songs to play it.'
-              : 'Open the ⋯ menu on any song and choose Add to playlist.';
+              : 'Open the ⋯ menu on any song and choose Add to Playlist.';
             dom.emptyActions.style.display = 'none';
           } else if (state.activeView === 'unsorted') {   // [AI Tagger]
             dom.emptyTitle.textContent = 'Nothing Unsorted';
@@ -11924,6 +12068,19 @@
           dom.npAlbum.textContent = 'Local Library';
           looksSetArt(dom.npArtwork, buildFallbackArtHTML(['#282828', '#121212'], 64));   // [Looks] keep crossfade key in sync
           return;
+        }
+        // A new song slides its words in; a re-render of the same song stays still
+        if (updateNowPlayingUI.lastId !== track.id) {
+          const firstShow = updateNowPlayingUI.lastId === undefined;
+          updateNowPlayingUI.lastId = track.id;
+          if (!firstShow && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            for (const el of [dom.npTitle.parentElement, document.querySelector('.player-bar .player-meta')]) {
+              if (!el) continue;
+              el.classList.remove('is-swapping');
+              void el.offsetWidth;
+              el.classList.add('is-swapping');
+            }
+          }
         }
         dom.npTitle.textContent = track.title;
         dom.npArtist.textContent = track.artist;
@@ -18922,6 +19079,15 @@ self.onmessage = async (e) => {
          ======================================================================== */
       const reducedMotionQuery = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
       function prefersReducedMotion() { return !!(reducedMotionQuery && reducedMotionQuery.matches); }
+      // [Alive] On phones the long search hint gets cut to "Search tra…": say just "Search" there
+      (() => {
+        const inp = document.getElementById('searchInput');
+        if (!inp || !window.matchMedia) return;
+        const full = inp.placeholder, mq = matchMedia('(max-width: 600px)');
+        const set = () => { inp.placeholder = mq.matches ? 'Search' : full; };
+        set();
+        if (mq.addEventListener) mq.addEventListener('change', set);
+      })();
       /* ---- [Looks] icons + empty-state illustrations (all currentColor / tokens) ---- */
       const LOOKS_SVG = (() => {
         const s = (size, body, fill) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="${fill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -19018,14 +19184,26 @@ self.onmessage = async (e) => {
           else root.style.removeProperty('--tint-rgb');     // falls back to the accent
         }
 
+        /** A song with no cover still gets its own colour: the first stop of its placeholder gradient, tamed the same way. */
+        function fromGradient(gradient) {
+          const hex = gradient && /^#([0-9a-f]{6})$/i.exec(String(gradient[0]).trim());
+          if (!hex) return '';
+          const n = parseInt(hex[1], 16);
+          let [h, s, l] = rgbToHsl((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255);
+          s = Math.min(s, 0.7);
+          l = Math.min(0.55, Math.max(0.36, l));
+          return hslToRgb(h, s, l).map(v => Math.round(v * 255)).join(', ');
+        }
+
         function fromTrack(track) {
           const my = ++token;
-          if (!track || !track.cover) { apply(''); return; }
+          if (!track) { apply(''); return; }
+          if (!track.cover) { apply(fromGradient(track.gradient)); return; }
           if (cache.has(track.id)) { apply(cache.get(track.id)); return; }
           sampleBlob(track.cover).then((rgb) => {
             cache.set(track.id, rgb);
             if (my === token) apply(rgb);
-          }).catch(() => { if (my === token) apply(''); });
+          }).catch(() => { if (my === token) apply(fromGradient(track.gradient)); });
         }
 
         return { fromTrack, sampleBlob };
@@ -19139,10 +19317,21 @@ self.onmessage = async (e) => {
           });
         }
 
-        function artInner(g, iconSize) {
+        /** "Floating Points" -> "FP", "Björk" -> "B": a face for artists without a cover */
+        function initialsOf(name) {
+          const words = String(name || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return '';
+          return (words.length === 1 ? words[0].slice(0, 1) : words[0][0] + words[words.length - 1][0]).toUpperCase();
+        }
+
+        function artInner(g, iconSize, m) {
           const ct = g.coverTrack;
           const ready = ct && coverReady.get(ct.id);
-          return ready ? `<img src="${ready}" alt="" decoding="async">` : buildFallbackArtHTML(g.gradient, iconSize);
+          if (ready) return `<img src="${ready}" alt="" decoding="async">`;
+          const ini = m === 'artists' && g.name !== 'Unknown Artist' ? initialsOf(g.name) : '';
+          if (!ini) return buildFallbackArtHTML(g.gradient, iconSize);
+          const [g0, g1] = g.gradient || ['#3a3a3c', '#1c1c1e'];
+          return `<div class="fallback-art is-initials" style="background:linear-gradient(135deg, ${g0}, ${g1}); font-size:${Math.round(iconSize * 0.95)}px;" aria-hidden="true">${escapeHtml(ini)}</div>`;
         }
 
         function cardHTML(g, i, m) {
@@ -19153,7 +19342,7 @@ self.onmessage = async (e) => {
           const label = `${g.name}${m === 'albums' ? ', ' + groupArtist(g) : ''}, ${plural(g.tracks.length, 'song', 'songs')}`;
           return `<div class="looks-card${m === 'artists' ? ' is-artist' : ''}" role="listitem">
               <button type="button" class="looks-card-main" data-i="${i}" aria-label="${escapeHtml(label)}">
-                <span class="looks-card-art"${ct}>${artInner(g, 40)}</span>
+                <span class="looks-card-art"${ct}>${artInner(g, 40, m)}</span>
                 <span class="looks-card-title" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
                 <span class="looks-card-sub">${sub}</span>
               </button>
@@ -19226,7 +19415,7 @@ self.onmessage = async (e) => {
           dom.heroTitle.textContent = g ? g.name : (m === 'albums' ? 'Album' : 'Artist');
           dom.heroCover.classList.toggle('looks-round', m === 'artists');
           if (!g) { dom.heroCover.innerHTML = m === 'albums' ? LOOKS_SVG.disc(64) : LOOKS_SVG.person(64); return true; }
-          dom.heroCover.innerHTML = artInner(g, 56);
+          dom.heroCover.innerHTML = artInner(g, 56, m);
           const ct = g.coverTrack;
           if (ct) {
             if (!coverReady.has(ct.id)) loadCover(ct).then((url) => {
@@ -20599,10 +20788,30 @@ self.onmessage = async (e) => {
           syncChrome();
           renderCard();
           if (isOpen) renderPanel();
+          markArrivals();
           if (keep) {
             const r = keep.root.querySelector(`.q-row[data-qindex="${keep.q}"][data-tid="${CSS.escape(keep.tid)}"]`) ||
                       keep.root.querySelector(`.q-row[data-tid="${CSS.escape(keep.tid)}"]`);
             if (r) focusRow(r);
+          }
+        }
+        /* Songs that just joined Up Next (Play Next / Add to Queue) slide in, so you
+           see where they went. Only a handful at a time, and only while the same song
+           plays: a new track, a reshuffle or a whole album added keeps the list still. */
+        let seenUp = null, seenFor = null;
+        function markArrivals() {
+          const ids = upcoming();
+          const now = new Set(ids);
+          const prev = seenUp, sameSong = seenFor === state.currentTrackId;
+          seenUp = now; seenFor = state.currentTrackId;
+          if (!prev || !sameSong) return;
+          const fresh = ids.filter(id => !prev.has(id));
+          if (!fresh.length || fresh.length > 3) return;
+          for (const root of [ui.list, ui.body]) {
+            for (const id of fresh) {
+              const r = root.querySelector(`.q-row.is-up[data-tid="${CSS.escape(id)}"]`);
+              if (r) r.classList.add('is-arriving');
+            }
           }
         }
         function syncChrome() {
