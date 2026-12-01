@@ -5504,7 +5504,7 @@
        ========================================================================== */
     .looks-skeleton[hidden], .looks-grid-wrap[hidden], .looks-hero-back[hidden],
     .fs-player[hidden], .looks-menu[hidden], .looks-menu-backdrop[hidden],
-    #looksEmptyCtaWrap[hidden] { display: none !important; }
+    #looksEmptyCtaWrap[hidden], .looks-more[hidden] { display: none !important; }
 
     /* --- Album-art tint (falls back to the accent through --tint-rgb) --- */
     .hero-banner:not(.liked-theme) {
@@ -5648,6 +5648,73 @@
     .looks-card-play:hover { background: var(--accent-deep); }
     @media (hover: none) {
       .looks-card-play { opacity: 1; transform: none; width: 44px; height: 44px; }
+    }
+    /* "+1 version": remixes and edits shown with the song they are a version of */
+    .looks-card-art > .looks-card-badge {
+      position: absolute;
+      z-index: 1;
+      top: 8px;
+      left: 8px;
+      width: auto;
+      height: auto;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+    }
+    /* One-song artists: a compact list under the cards */
+    .looks-more { padding: 20px 12px 0; }
+    .looks-more-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .looks-more-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2px 8px;
+    }
+    .looks-more-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      color: inherit;
+      background: transparent;
+      transition: background var(--transition-fast);
+    }
+    .looks-more-item:hover, .looks-more-item:focus-visible { background: rgba(var(--fg-rgb), 0.07); }
+    .looks-more-avatar {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+    }
+    .looks-more-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .looks-more-count { flex: none; font-size: 12px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) {
+      .looks-more { padding: 16px 4px 0; }
+      .looks-more-list { grid-template-columns: 1fr; }
     }
 
     /* Browse hero */
@@ -7440,6 +7507,7 @@
           <div class="looks-skeleton" id="looksSkeleton" hidden aria-hidden="true"></div>
           <div class="looks-grid-wrap" id="looksGridWrap" hidden>
             <div class="looks-grid" id="looksGrid" role="list"></div>
+            <div class="looks-more" id="looksMore" hidden></div>
           </div>
           <!-- [/Looks] -->
 
@@ -19221,57 +19289,234 @@ self.onmessage = async (e) => {
         let heroToken = 0;
         let changeTimer = 0;
 
-        const lower = (v) => String(v || '').trim().toLowerCase();
         const mode = () => (state.activeView === 'albums' || state.activeView === 'artists') ? state.activeView : null;
         const isBrowseView = (v) => v === 'albums' || v === 'artists';
-        const albumName = (t) => t.album || t.folder || 'Unknown Album';
-        const artistName = (t) => t.artist || 'Unknown Artist';
-        const albumKey = (t) => lower(albumName(t)) + '\u0001' + lower(t.albumArtist);
-        const artistKey = (t) => lower(artistName(t));
-        const keyFor = (m) => (m === 'albums' ? albumKey : artistKey);
         const selected = () => { const m = mode(); return m ? selection[m] : null; };
         const isGrid = () => !!mode() && !selected();
-        const sortGroup = (m, list) => list.sort(m === 'albums' ? albumOrder
+
+        /* ---- Grouping: worked out once for the whole library, kept until a song is added, removed or retagged ----
+           Display only: every song keeps its own tags.
+           - Albums: a real album needs 2+ different songs. Songs with no album tag ("Unknown", "Local Files",
+             the folder name), a lone single, or one song from an album go together under "Singles".
+           - A remix, edit, extended mix, VIP… released on its own single joins the album of the song it is a
+             version of, as "+1 version" instead of another album with the same song.
+           - Artists: "A feat. B" counts for A (and for B when B has songs of their own); "A & B", "A, B" and
+             "A x B" are split when one of them has songs of their own. Names match without case or accents. */
+        const SINGLES = '\u0002singles';
+        const fold = (v) => String(v || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+        // Names that mean "no album" / "no artist" (the folder name a song with no tags gets, or a placeholder)
+        const NO_NAME = new Set(['', 'unknown', 'unknown album', 'unknown artist', 'untitled', 'none', 'n/a', 'local files',
+          'music', 'my music', 'downloads', 'download', 'songs', 'audio', 'desktop', 'new folder', 'various', 'various artists']);
+        const RE_FEAT = /\s*[\(\[]?\s*\b(?:feat\.?|ft\.?|featuring)\s+/i;
+        const RE_SPLIT = /\s*(?:,|;|\/|&|\s+x\s+)\s*/i;
+        // Version words, in brackets or after " - ": "Song (Extended Mix)", "Song - Radio Edit", "Song (X VIP)"
+        const RE_VER = /\b(re-?mix(?:ed|es)?|mix|edit|extended|vip|rework|re-?work|bootleg|flip|dub|version|remaster(?:ed)?|radio|club|instrumental|acoustic|live|slowed|sped\s*up|nightcore|reverb)\b/i;
+        const RE_EDITION = /\s*[\(\[][^\)\]]*\b(?:re-?mix(?:es)?|deluxe|expanded|remaster(?:ed)?|bonus|edition|anniversary|version)\b[^\)\]]*[\)\]]/gi;
+
+        /** "After Hours (Deluxe) - Single" → "after hours": the album name to compare */
+        function albumNorm(name) {
+          let s = fold(name), prev;
+          do {
+            prev = s;
+            s = s.replace(RE_EDITION, '').replace(/\s+[-–—]\s+(?:single|ep|remixes)$/, '').replace(/\s+(?:ep|lp)$/, '').trim();
+          } while (s !== prev);
+          return s;
+        }
+        /** "Blinding Lights (Chromatics Remix) [feat. X]" → { base: "blinding lights", version: true } */
+        function titleBase(title) {
+          let s = String(title || ''), version = false;
+          s = s.replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, (all, inner) => {
+            if (RE_FEAT.test(' ' + inner + ' ') || /^\s*(?:feat|ft|with)\b/i.test(inner)) return '';
+            if (RE_VER.test(inner)) { version = true; return ''; }
+            return all;
+          });
+          const dash = s.split(/\s+[-–—]\s+/);
+          if (dash.length > 1 && RE_VER.test(dash.slice(1).join(' '))) { version = true; s = dash[0]; }
+          return { base: fold(s), version };
+        }
+        /** "Calvin Harris & Dua Lipa feat. X" → { main: "Calvin Harris & Dua Lipa", feat: ["X"] } */
+        function credits(t) {
+          let a = String(t.artist || '').trim();
+          if (NO_NAME.has(fold(a))) a = '';
+          const m = a.match(RE_FEAT);
+          const main = (m ? a.slice(0, m.index) : a).trim();
+          const feat = m ? a.slice(m.index + m[0].length).replace(/[\)\]]\s*$/, '').split(RE_SPLIT).map(s => s.trim()).filter(Boolean) : [];
+          // Localify writes featured artists into the title: "Titanium (feat. Sia)"
+          const ft = String(t.title || '').match(/[\(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\)\]]+)[\)\]]/i);
+          if (ft) feat.push(...ft[1].split(RE_SPLIT).map(s => s.trim()).filter(Boolean));
+          return { main, feat };
+        }
+
+        let libIndex = null;
+        let libVersion = 0;
+        function index() {
+          const tracks = state.tracks;
+          if (libIndex && libIndex.tracks === tracks && libIndex.len === tracks.length && libIndex.v === libVersion) return libIndex;
+          const cred = new Map();      // id -> credits
+          const solo = new Set();      // folded names that are a whole main credit somewhere
+          for (const t of tracks) {
+            const c = credits(t);
+            cred.set(t.id, c);
+            if (c.main && !RE_SPLIT.test(c.main)) solo.add(fold(c.main));
+          }
+          // Artists
+          const artistsOf = new Map(), spell = new Map();   // id -> [keys]; key -> Map(spelling -> count)
+          const say = (key, name) => {
+            let s = spell.get(key);
+            if (!s) spell.set(key, s = new Map());
+            s.set(name, (s.get(name) || 0) + 1);
+          };
+          const primaryOf = new Map();
+          for (const t of tracks) {
+            const c = cred.get(t.id);
+            let parts = c.main ? c.main.split(RE_SPLIT).map(s => s.trim()).filter(Boolean) : [];
+            if (parts.length > 1 && !parts.some(p => solo.has(fold(p)))) parts = [c.main];   // "Simon & Garfunkel"
+            const keys = [];
+            const primary = parts[0] || '';
+            keys.push('ar:' + fold(primary));
+            say(keys[0], primary || 'Unknown Artist');
+            for (const p of [...parts.slice(1), ...c.feat]) {
+              const f = fold(p), k = 'ar:' + f;
+              if (solo.has(f) && !keys.includes(k)) { keys.push(k); say(k, p); }
+            }
+            artistsOf.set(t.id, keys);
+            primaryOf.set(t.id, fold(primary));
+          }
+          const artistNames = new Map();
+          for (const [k, s] of spell) {
+            // the most used spelling; on a tie the one with accents or capitals ("Beyoncé" over "Beyonce")
+            const look = (n) => (/[\u0080-￿]/.test(n) ? 2 : 0) + (/[A-Z]/.test(n) ? 1 : 0);
+            const best = [...s].sort((a, b) => b[1] - a[1] || look(b[0]) - look(a[0]))[0][0];
+            artistNames.set(k, best);
+          }
+          // Albums: raw album per song, the songs in it, then versions join their original's album
+          const raw = new Map(), songOf = new Map(), isVer = new Map(), albumSongs = new Map(), albumFolder = new Map(), albumArtists = new Map();
+          for (const t of tracks) {
+            const n = albumNorm(t.album);
+            const fromFolder = !!t.folder && fold(t.album) === fold(t.folder);
+            const real = !NO_NAME.has(n) && !NO_NAME.has(fold(t.album));
+            const key = real ? 'al:' + n + '\u0001' + fold(t.albumArtist) : SINGLES;
+            const tb = titleBase(t.title);
+            const song = primaryOf.get(t.id) + '\u0001' + tb.base;
+            raw.set(t.id, key); songOf.set(t.id, song); isVer.set(t.id, tb.version);
+            if (key === SINGLES) continue;
+            if (!albumSongs.has(key)) { albumSongs.set(key, new Set()); albumFolder.set(key, true); albumArtists.set(key, new Set()); }
+            albumSongs.get(key).add(song);
+            if (!fromFolder) albumFolder.set(key, false);
+            albumArtists.get(key).add(primaryOf.get(t.id));
+          }
+          const home = new Map();   // song -> album of its original (non-version) recording
+          for (const t of tracks) {
+            if (isVer.get(t.id)) continue;
+            const s = songOf.get(t.id), k = raw.get(t.id);
+            if (!home.has(s) || (home.get(s) === SINGLES && k !== SINGLES)) home.set(s, k);
+          }
+          const albumOf = new Map();
+          for (const t of tracks) {
+            let k = raw.get(t.id);
+            const s = songOf.get(t.id), h = home.get(s);
+            // a remix/edit on a release of its own (only versions of this one song) joins the original's album
+            if (isVer.get(t.id) && h !== undefined && h !== k && (k === SINGLES || albumSongs.get(k).size === 1)) k = h;
+            albumOf.set(t.id, k);
+          }
+          // An album needs 2+ different songs; a folder name only counts when one artist made all of it
+          const distinct = new Map();
+          for (const t of tracks) {
+            const k = albumOf.get(t.id);
+            if (k === SINGLES) continue;
+            if (!distinct.has(k)) distinct.set(k, new Set());
+            distinct.get(k).add(songOf.get(t.id));
+          }
+          for (const t of tracks) {
+            const k = albumOf.get(t.id);
+            if (k === SINGLES) continue;
+            if (distinct.get(k).size < 2 || (albumFolder.get(k) && albumArtists.get(k).size > 1)) albumOf.set(t.id, SINGLES);
+          }
+          libIndex = { tracks, len: tracks.length, v: libVersion, albumOf, artistsOf, artistNames, songOf, isVer };
+          return libIndex;
+        }
+
+        const albumKey = (t) => index().albumOf.get(t.id) || SINGLES;
+        const artistKey = (t) => (index().artistsOf.get(t.id) || ['ar:'])[0];
+        const inGroup = (m, t, key) => m === 'albums' ? albumKey(t) === key : (index().artistsOf.get(t.id) || []).includes(key);
+        const albumName = (t) => albumKey(t) === SINGLES ? 'Singles' : (t.album || 'Unknown Album');
+        const artistName = (t) => index().artistNames.get(artistKey(t)) || 'Unknown Artist';
+        const sortGroup = (m, list, key) => m === 'albums' && key !== SINGLES ? albumSort(list)
+          : list.sort(m === 'albums' ? (a, b) => collator.compare(artistName(a), artistName(b)) || collator.compare(a.title, b.title)
           : (a, b) => collator.compare(albumName(a), albumName(b)) || albumOrder(a, b));
+        /** Album order, with each remix or edit right after the song it is a version of */
+        function albumSort(list) {
+          const idx = index(), rank = new Map();
+          list.filter(t => !idx.isVer.get(t.id)).sort(albumOrder).forEach((t, i) => {
+            const s = idx.songOf.get(t.id);
+            if (!rank.has(s)) rank.set(s, i);
+          });
+          const r = (t) => rank.has(idx.songOf.get(t.id)) ? rank.get(idx.songOf.get(t.id)) : 1e9;
+          return list.sort((a, b) => r(a) - r(b) || idx.isVer.get(a.id) - idx.isVer.get(b.id) || albumOrder(a, b));
+        }
 
         function filterSelected(list) {
-          const m = mode(), key = selection[m], fn = keyFor(m);
-          return sortGroup(m, list.filter(t => fn(t) === key));
+          const m = mode(), key = selection[m];
+          return sortGroup(m, list.filter(t => inGroup(m, t, key)), key);
         }
 
         function buildGroups(m, tracks) {
-          const fn = keyFor(m), map = new Map();
-          for (const t of tracks) {
-            const key = fn(t);
+          const idx = index(), map = new Map();
+          const add = (key, t, name) => {
             let g = map.get(key);
             if (!g) {
-              g = { key, name: m === 'albums' ? albumName(t) : artistName(t), tracks: [], artists: new Set(), albums: new Set(), year: 0, coverTrack: null, gradient: t.gradient };
+              g = { key, name, tracks: [], artists: new Set(), albums: new Set(), songs: new Set(), year: 0, coverTrack: null, gradient: t.gradient, versions: 0 };
               map.set(key, g);
             }
             g.tracks.push(t);
             g.artists.add(t.albumArtist || artistName(t));
-            g.albums.add(albumKey(t));
+            const ak = albumKey(t);
+            if (ak !== SINGLES) g.albums.add(ak);
+            g.songs.add(idx.songOf.get(t.id));
             if (+t.year > g.year) g.year = +t.year;
             if (!g.coverTrack && t.cover) g.coverTrack = t;
+          };
+          for (const t of tracks) {
+            if (m === 'albums') {
+              const k = albumKey(t);
+              add(k, t, k === SINGLES ? 'Singles' : t.album || 'Unknown Album');
+            } else {
+              for (const k of idx.artistsOf.get(t.id) || ['ar:']) add(k, t, idx.artistNames.get(k) || 'Unknown Artist');
+            }
           }
-          return [...map.values()].sort((a, b) => collator.compare(a.name, b.name));
+          const out = [...map.values()];
+          for (const g of out) {
+            g.versions = g.tracks.length - g.songs.size;
+            // an album shows the plain album name, not "(Deluxe Edition)" or " - Single", when its songs disagree
+            if (m === 'albums' && g.key !== SINGLES) {
+              const own = g.tracks.filter(t => !idx.isVer.get(t.id));   // versions may come from a single of their own
+              const names = new Map();
+              for (const t of own.length ? own : g.tracks) names.set(t.album, (names.get(t.album) || 0) + 1);
+              if (names.size > 1 || own.length < g.tracks.length) {
+                g.name = [...names].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0].replace(/\s+[-–—]\s+(?:Single|EP)$/i, '');
+              }
+            }
+            // the long tail of one-song artists (and "Unknown Artist") goes in a compact list under the cards
+            g.tail = m === 'artists' && (g.tracks.length < 2 || g.key === 'ar:');
+          }
+          if (m === 'albums') return out.sort((a, b) => (a.key === SINGLES) - (b.key === SINGLES) || collator.compare(a.name, b.name));
+          return out.sort((a, b) => a.tail - b.tail || (a.key === 'ar:') - (b.key === 'ar:') || b.tracks.length - a.tracks.length || collator.compare(a.name, b.name));
         }
 
         function groups() {
           const m = mode(), list = getVisibleTracks();
-          if (groupsMemo.v !== looksVisibleVersion || groupsMemo.list !== list || groupsMemo.mode !== m) {
-            groupsMemo = { v: looksVisibleVersion, list, mode: m, groups: buildGroups(m, list) };
+          if (groupsMemo.v !== looksVisibleVersion || groupsMemo.lib !== index() || groupsMemo.list !== list || groupsMemo.mode !== m) {
+            groupsMemo = { v: looksVisibleVersion, lib: index(), list, mode: m, groups: buildGroups(m, list) };
           }
           return groupsMemo.groups;
         }
 
         function groupFor(m, key) {
-          const fn = keyFor(m);
-          const g = buildGroups(m, state.tracks.filter(t => fn(t) === key));
-          return g[0] || null;
+          const g = buildGroups(m, state.tracks.filter(t => inGroup(m, t, key)));
+          return g.find(x => x.key === key) || null;
         }
 
-        const groupArtist = (g) => g.artists.size === 1 ? [...g.artists][0] : 'Various Artists';
+        const groupArtist = (g) => g.key === SINGLES ? plural(g.artists.size, 'artist', 'artists') : g.artists.size === 1 ? [...g.artists][0] : 'Various Artists';
         const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
         function loadCover(track) {
@@ -19335,14 +19580,17 @@ self.onmessage = async (e) => {
         }
 
         function cardHTML(g, i, m) {
-          const sub = m === 'albums'
+          const singles = g.key === SINGLES;
+          const sub = singles ? [plural(g.tracks.length, 'song', 'songs'), groupArtist(g)].join(' • ')
+            : m === 'albums'
             ? [groupArtist(g), g.year || ''].filter(Boolean).map(escapeHtml).join(' • ')
-            : [plural(g.albums.size, 'album', 'albums'), plural(g.tracks.length, 'song', 'songs')].join(' • ');
+            : [g.albums.size ? plural(g.albums.size, 'album', 'albums') : '', plural(g.tracks.length, 'song', 'songs')].filter(Boolean).join(' • ');
           const ct = g.coverTrack && !coverReady.has(g.coverTrack.id) ? ` data-ct="${g.coverTrack.id}"` : '';
-          const label = `${g.name}${m === 'albums' ? ', ' + groupArtist(g) : ''}, ${plural(g.tracks.length, 'song', 'songs')}`;
-          return `<div class="looks-card${m === 'artists' ? ' is-artist' : ''}" role="listitem">
+          const ver = m === 'albums' && !singles && g.versions > 0 ? `+${plural(g.versions, 'version', 'versions')}` : '';
+          const label = `${g.name}${m === 'albums' ? ', ' + groupArtist(g) : ''}, ${plural(g.tracks.length, 'song', 'songs')}${ver ? ', ' + ver : ''}`;
+          return `<div class="looks-card${m === 'artists' ? ' is-artist' : ''}${singles ? ' is-singles' : ''}" role="listitem">
               <button type="button" class="looks-card-main" data-i="${i}" aria-label="${escapeHtml(label)}">
-                <span class="looks-card-art"${ct}>${artInner(g, 40, m)}</span>
+                <span class="looks-card-art"${ct}>${artInner(g, 40, m)}${ver ? `<span class="looks-card-badge" aria-hidden="true">${ver}</span>` : ''}</span>
                 <span class="looks-card-title" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
                 <span class="looks-card-sub">${sub}</span>
               </button>
@@ -19363,31 +19611,48 @@ self.onmessage = async (e) => {
           dom.actionBar.style.display = 'flex';
           wrap.hidden = false;
           const gs = groups();
-          const sig = m + '|' + gs.map(g => `${g.key}:${g.tracks.length}:${g.coverTrack ? g.coverTrack.id : ''}:${g.year}`).join('|');
+          const sig = m + '|' + gs.map(g => `${g.key}:${g.tracks.length}:${g.versions}:${g.tail ? 1 : 0}:${g.name}:${g.coverTrack ? g.coverTrack.id : ''}:${g.year}`).join('|');
           if (sig !== lastSig) {
             lastSig = sig;
             shownGroups = gs;
-            const grid = $('looksGrid');
+            const grid = $('looksGrid'), more = $('looksMore');
             grid.classList.toggle('is-artists', m === 'artists');
             grid.setAttribute('aria-label', m === 'albums' ? 'Albums' : 'Artists');
-            grid.innerHTML = gs.map((g, i) => cardHTML(g, i, m)).join('');
+            grid.innerHTML = gs.map((g, i) => g.tail ? '' : cardHTML(g, i, m)).join('');
             grid.querySelectorAll('[data-ct]').forEach(el => { if (io) io.observe(el); else fillCover(el); });
+            // one-song artists: a compact list instead of a big card each
+            const tail = gs.map((g, i) => g.tail ? moreHTML(g, i) : '').join('');
+            more.hidden = !tail;
+            more.innerHTML = tail ? `<h2 class="looks-more-title">${grid.childElementCount ? 'More Artists' : 'Artists'}</h2><div class="looks-more-list" role="list" aria-label="More artists">${tail}</div>` : '';
           }
           return true;
+        }
+
+        function moreHTML(g, i) {
+          const n = plural(g.tracks.length, 'song', 'songs');
+          const initial = (g.name.match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
+          return `<div role="listitem"><button type="button" class="looks-more-item" data-i="${i}" aria-label="${escapeHtml(g.name)}, ${n}">
+              <span class="looks-more-avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+              <span class="looks-more-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
+              <span class="looks-more-count">${n}</span>
+            </button></div>`;
         }
 
         function subtitlePrefix(visible) {
           const m = mode();
           if (!m) return '';
           const dot = '<span class="hero-dot">&bull;</span>';
-          if (!selected()) return `<span>${plural(groups().length, m === 'albums' ? 'album' : 'artist', m === 'albums' ? 'albums' : 'artists')}</span>${dot}`;
+          if (!selected()) {
+            const n = groups().filter(g => g.key !== SINGLES).length;
+            return `<span>${plural(n, m === 'albums' ? 'album' : 'artist', m === 'albums' ? 'albums' : 'artists')}</span>${dot}`;
+          }
           const g = groupFor(m, selected());
           if (!g) return '';
           if (m === 'albums') {
-            const bits = [groupArtist(g), g.year || ''].filter(Boolean);
+            const bits = [groupArtist(g), g.key === SINGLES ? '' : g.year || ''].filter(Boolean);
             return bits.map(b => `<span class="looks-strong">${escapeHtml(String(b))}</span>${dot}`).join('');
           }
-          return `<span>${plural(g.albums.size, 'album', 'albums')}</span>${dot}`;
+          return g.albums.size ? `<span>${plural(g.albums.size, 'album', 'albums')}</span>${dot}` : '';
         }
 
         function renderHero() {
@@ -19411,7 +19676,7 @@ self.onmessage = async (e) => {
           back.hidden = false;
           $('looksHeroBackLabel').textContent = m === 'albums' ? 'Albums' : 'Artists';
           back.setAttribute('aria-label', `Back to ${m === 'albums' ? 'albums' : 'artists'}`);
-          dom.heroType.textContent = m === 'albums' ? 'Album' : 'Artist';
+          dom.heroType.textContent = sel === SINGLES ? 'Singles and Loose Songs' : m === 'albums' ? 'Album' : 'Artist';
           dom.heroTitle.textContent = g ? g.name : (m === 'albums' ? 'Album' : 'Artist');
           dom.heroCover.classList.toggle('looks-round', m === 'artists');
           if (!g) { dom.heroCover.innerHTML = m === 'albums' ? LOOKS_SVG.disc(64) : LOOKS_SVG.person(64); return true; }
@@ -19453,7 +19718,7 @@ self.onmessage = async (e) => {
           dom.mainScroll.scrollTop = gridScroll[m] || 0;
           // put focus back on the card we came from
           const i = shownGroups.findIndex(g => g.key === prevKey);
-          const btn = i >= 0 && $('looksGrid').querySelector(`.looks-card-main[data-i="${i}"]`);
+          const btn = i >= 0 && $('looksGridWrap').querySelector(`.looks-card-main[data-i="${i}"], .looks-more-item[data-i="${i}"]`);
           if (btn) btn.focus({ preventScroll: true });
         }
 
@@ -19464,6 +19729,7 @@ self.onmessage = async (e) => {
 
         /** Tags or covers changed: refresh the grid (debounced, only while it is shown). */
         function trackChanged() {
+          libVersion++;   // tags changed: group the library again next time it is shown
           if (!isGrid()) return;
           clearTimeout(changeTimer);
           changeTimer = setTimeout(() => {
@@ -19475,16 +19741,16 @@ self.onmessage = async (e) => {
         }
 
         // Card clicks: open the album/artist, or play it straight away
-        $('looksGrid').addEventListener('click', (e) => {
+        $('looksGridWrap').addEventListener('click', (e) => {
           const m = mode();
           if (!m) return;
           const playBtn = e.target.closest('.looks-card-play');
           if (playBtn) {
             const g = shownGroups[+playBtn.dataset.play];
-            if (g) startPlaybackFromList(sortGroup(m, g.tracks.slice()));
+            if (g) startPlaybackFromList(sortGroup(m, g.tracks.slice(), g.key));
             return;
           }
-          const card = e.target.closest('.looks-card-main');
+          const card = e.target.closest('.looks-card-main, .looks-more-item');
           if (!card) return;
           const g = shownGroups[+card.dataset.i];
           if (g) { gridScroll[m] = dom.mainScroll.scrollTop; open(m, g.key); }
