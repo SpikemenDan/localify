@@ -30,7 +30,7 @@
 
 1. Open **`localify_offline_mp3_player.html`** in Chrome or Edge. Double-clicking it works.
 2. Click **Load Folder** and pick the folder that has your music. Localify asks you to give it a name, an icon and a color (or just skip).
-3. Press **Play**, or **Shuffle Play**.
+3. Press **Play** (turn on shuffle from the player bar if you like).
 
 That's all. Localify remembers your likes, settings, folders and the last song you played the next time you open it. Your folders stay in the sidebar under **Your Folders**. Hover one and press the pencil to rename or restyle it. Your playlists are remembered the same way, and fill back in when you load the folder with their songs. After a restart, the browser may ask you to allow the folder again; in the installed app, choose **Allow on every visit** so it stops asking.
 
