@@ -12414,6 +12414,7 @@
       function openShortcuts() {
         const dlg = document.getElementById('shortcutsDialog');
         if (dlg.open) { dlg.close(); return; }
+        if (document.querySelector('dialog[open]')) return;   // don't stack on another open dialog
         closeMobileSidebar();
         dlg.showModal();
       }
