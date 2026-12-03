@@ -2008,8 +2008,22 @@
       transition: color var(--transition-fast), background var(--transition-fast);
     }
     .q-act:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.1); }
-    .q-act[data-q="remove"]:hover { color: var(--danger); }
+    .q-act[data-q="skip"]:hover { color: var(--danger); }
+    .q-act[data-q="skip"][aria-pressed="true"] { color: var(--accent); }
     .q-act[hidden] { display: none; }
+
+    /* Skipped: crossed out and greyed, still in the queue (and in every reshuffle).
+       Only the song's own parts fade, so the hover actions stay readable. */
+    .q-row.is-skipped .q-num, .q-row.is-skipped .q-art, .q-row.is-skipped .q-text, .q-row.is-skipped .q-dur {
+      opacity: 0.42; filter: grayscale(1);
+      transition: opacity 200ms ease, filter 200ms ease;
+    }
+    .q-row.is-skipped .q-title, .q-row.is-skipped .q-artist {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: rgba(var(--fg-rgb), 0.7);
+    }
+    .q-row.is-skipped:hover .q-text, .q-row.is-skipped:hover .q-art { opacity: 0.62; }
 
     /* the song that plays next stands out a little */
     .q-row.is-next { --q-art: 48px; }
@@ -2050,7 +2064,8 @@
       .q-row { grid-template-columns: 18px 22px var(--q-art) minmax(0, 1fr) auto auto; }
       .q-grip { opacity: 1; }
       .q-acts { position: static; transform: none; padding: 0; background: none; box-shadow: none; opacity: 1; pointer-events: auto; }
-      .q-act[data-q="next"] { display: none; }
+      /* touch: no hover, so keep the row short: Skip and ⋯ (the rest is in the ⋯ menu) */
+      .q-act[data-q="next"], .q-act[data-q="end"], .q-act[data-q="edit"] { display: none; }
     }
 
     /* ==========================================================================
@@ -4583,8 +4598,7 @@
       .track-row {
         grid-template-columns: 32px 1fr 72px 48px;
       }
-      .row-action.row-audacity,
-      #btnEditCurrent {
+      .row-action.row-audacity {
         display: none;
       }
     }
@@ -7876,10 +7890,6 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="11" y2="18"></line><polygon points="17 14 22 17.5 17 21 17 14" fill="currentColor"></polygon></svg>
         </button>
 
-        <button class="ctrl-btn" id="btnEditCurrent" aria-label="Edit Current Track" title="Edit current track (E in the track list)" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
-        </button>
-
         <button class="ctrl-btn" id="btnVisualizerToggle" aria-label="Toggle Now Playing Visualizer" title="Now Playing & Visualizer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="20" x2="4" y2="10"></line>
@@ -8611,7 +8621,8 @@
         SONG_ANSWERS: 'localify_song_answers_v1',   // [AI Tagger] { artists: { name: spelling }, albums: { folder: { album, year } } }
         ACOUSTID: 'localify_acoustid_v1',           // [AcoustID] { key }: the user's own AcoustID application key
         FOLDER_LOOKS: 'localify_folder_looks_v1',   // [Folder looks] { folderName: { label, icon, accent } }
-        PLAYLISTS: 'localify_playlists_v1'          // [Playlists] [{ id, name, icon, accent, keys: [likeKey], created }]
+        PLAYLISTS: 'localify_playlists_v1',         // [Playlists] [{ id, name, icon, accent, keys: [likeKey], created }]
+        SKIPPED: 'localify_skipped_v1'              // [Queue] [likeKey]: songs crossed out in the queue, never auto-played
       };
 
       // [Polish] Sliders show an accent fill up to the thumb. Sliders that go below and
@@ -8813,6 +8824,7 @@
         muted: loadJSON(STORAGE_KEYS.MUTED, false),
         playbackRate: loadJSON(STORAGE_KEYS.SPEED, 1),
         likedKeys: new Set(loadJSON(STORAGE_KEYS.LIKED, [])),
+        skippedKeys: new Set(loadJSON(STORAGE_KEYS.SKIPPED, [])),   // [Queue]
 
         visStyle: 'bars',
         audioCtx: null,
@@ -10987,6 +10999,33 @@
           queueChanged();
         });
       }
+      /* Skipped songs stay in the queue (and in every reshuffle), crossed out, and playback
+         jumps over them. It's remembered per song, so it survives new queues and reloads. */
+      function isSkipped(id) {
+        const t = state.trackMap.get(id);
+        return !!t && state.skippedKeys.has(t.likeKey);
+      }
+      /** First queue index at or after i that isn't skipped, or -1. */
+      function playableFrom(i) {
+        for (; i < state.playQueue.length; i++) if (!isSkipped(state.playQueue[i])) return i;
+        return -1;
+      }
+      /** Last queue index at or before i that isn't skipped, or -1. */
+      function playableBefore(i) {
+        for (; i >= 0; i--) if (!isSkipped(state.playQueue[i])) return i;
+        return -1;
+      }
+      function toggleSkipTrack(id, quiet) {
+        const t = state.trackMap.get(id);
+        if (!t) return;
+        const on = !state.skippedKeys.has(t.likeKey);
+        if (on) state.skippedKeys.add(t.likeKey); else state.skippedKeys.delete(t.likeKey);
+        saveJSON(STORAGE_KEYS.SKIPPED, Array.from(state.skippedKeys));
+        renderUpNextQueue();
+        if (quiet) return;
+        if (on) undoToast(`Skipping “${t.title}”. It stays in the queue, crossed out.`, () => toggleSkipTrack(id, true));
+        else showToast(`“${t.title}” will play again`);
+      }
       function clearUpNext() {
         const tail = state.playQueue.slice(upcomingFirst());
         if (!tail.length) return;
@@ -11147,10 +11186,13 @@
           return;
         }
 
-        if (state.queueIndex + 1 < state.playQueue.length) {
-          loadAndPlayQueueIndex(state.queueIndex + 1);
+        const next = playableFrom(state.queueIndex + 1);   // [Queue] jump over skipped songs
+        if (next >= 0) {
+          loadAndPlayQueueIndex(next);
         } else if (state.repeatMode === 'all' || !isAutoEnd) {
-          loadAndPlayQueueIndex(wrapQueue());
+          const first = playableFrom(wrapQueue());
+          if (first >= 0) loadAndPlayQueueIndex(first);
+          else showToast('Every song in the queue is skipped.');
         }
         // else: end of queue, the 'ended' event already left us paused
       }
@@ -11161,8 +11203,10 @@
           seekTo(0);
           return;
         }
-        if (state.queueIndex > 0) loadAndPlayQueueIndex(state.queueIndex - 1);
-        else if (state.repeatMode === 'all') loadAndPlayQueueIndex(state.playQueue.length - 1);
+        const prev = playableBefore(state.queueIndex - 1);   // [Queue] jump over skipped songs
+        const wrap = state.repeatMode === 'all' ? playableBefore(state.playQueue.length - 1) : -1;
+        if (prev >= 0) loadAndPlayQueueIndex(prev);
+        else if (wrap >= 0 && wrap !== state.queueIndex) loadAndPlayQueueIndex(wrap);
         else seekTo(0);
       }
 
@@ -13136,8 +13180,9 @@
       /** Same rules as playNextTrack(true): which queue index plays next, or -1 for none. */
       function autoNextIndex() {
         if (state.repeatMode === 'one' || state.playQueue.length === 0) return -1;
-        if (state.queueIndex + 1 < state.playQueue.length) return state.queueIndex + 1;
-        return state.repeatMode === 'all' ? 0 : -1;
+        const next = playableFrom(state.queueIndex + 1);   // [Queue] skipped songs don't play
+        if (next >= 0) return next;
+        return state.repeatMode === 'all' ? 0 : -1;   // 0: wrap to the next pass
       }
 
       function maybeStartCrossfade() {
@@ -13150,7 +13195,10 @@
         if (remaining > secs || remaining < 0.5) return;
         let next = autoNextIndex();
         if (next < 0) return;
-        if (next === 0 && state.queueIndex + 1 >= state.playQueue.length) next = wrapQueue();
+        if (next === 0 && playableFrom(state.queueIndex + 1) < 0) {
+          next = playableFrom(wrapQueue());
+          if (next < 0) return;
+        }
         startCrossfade(next, remaining);
       }
 
@@ -19236,7 +19284,6 @@ self.onmessage = async (e) => {
       function updateEditEntryPoints() {
         const track = state.trackMap.get(state.currentTrackId);
         $('npEditActions').hidden = !track;
-        $('btnEditCurrent').disabled = !track;
         const aud = $('btnNpAudacity');
         const ok = Audacity.canOpen(track);
         aud.setAttribute('aria-disabled', String(!ok));
@@ -19244,9 +19291,6 @@ self.onmessage = async (e) => {
       }
 
       $('btnNpEdit').addEventListener('click', (e) => {
-        if (state.currentTrackId) Editor.open(state.currentTrackId, e.currentTarget);
-      });
-      $('btnEditCurrent').addEventListener('click', (e) => {
         if (state.currentTrackId) Editor.open(state.currentTrackId, e.currentTarget);
       });
       $('btnNpAudacity').addEventListener('click', (e) => {
@@ -20111,8 +20155,11 @@ self.onmessage = async (e) => {
             { act: 'q-up', label: 'Move Up', icon: arrow('<polyline points="6 14 12 8 18 14"></polyline>'), kbd: 'Alt ↑', disabled: i <= first, title: 'Already at the top' },
             { act: 'q-down', label: 'Move Down', icon: arrow('<polyline points="6 10 12 16 18 10"></polyline>'), kbd: 'Alt ↓', disabled: i >= last, title: 'Already at the end' },
             { act: 'q-end', label: 'Move to End', icon: arrow('<polyline points="6 8 12 14 18 8"></polyline><line x1="6" y1="19" x2="18" y2="19"></line>'), kbd: 'Alt End', disabled: i >= last, title: 'Already at the end' },
-            { act: 'q-remove', label: 'Remove From Queue', icon: SVG.close, kbd: 'Del' },
+            state.skippedKeys.has(t.likeKey)
+              ? { act: 'q-skip', label: 'Unskip', icon: ic('<circle cx="12" cy="12" r="9"></circle><polyline points="8 12 11 15 16 9"></polyline>'), kbd: 'Del' }
+              : { act: 'q-skip', label: 'Skip (Keep Crossed Out)', icon: ic('<circle cx="12" cy="12" r="9"></circle><line x1="5.6" y1="18.4" x2="18.4" y2="5.6"></line>'), kbd: 'Del' },
             null,
+            { act: 'edit', label: 'Edit Audio', icon: SVG.edit },
             { act: 'like', label: liked ? 'Remove from Liked Songs' : 'Add to Liked Songs', icon: SVG.heart, on: liked },
             { act: 'pl', label: 'Add to Playlist', icon: SVG.playlist, chev: true },
             null,
@@ -21152,7 +21199,8 @@ self.onmessage = async (e) => {
 
         const GRIP = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"></circle><circle cx="7.5" cy="3" r="1.5"></circle><circle cx="2.5" cy="8" r="1.5"></circle><circle cx="7.5" cy="8" r="1.5"></circle><circle cx="2.5" cy="13" r="1.5"></circle><circle cx="7.5" cy="13" r="1.5"></circle></svg>';
         const I_NEXT = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 11 12 6 7 11"></polyline><line x1="12" y1="6" x2="12" y2="18"></line><line x1="5" y1="3" x2="19" y2="3"></line></svg>';
-        const I_REMOVE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        const I_END = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 13 12 18 17 13"></polyline><line x1="12" y1="18" x2="12" y2="6"></line><line x1="5" y1="21" x2="19" y2="21"></line></svg>';
+        const I_SKIP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="5.6" y1="18.4" x2="18.4" y2="5.6"></line></svg>';
         const I_CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
 
         const upcoming = () => (state.queueIndex >= 0 ? state.playQueue.slice(state.queueIndex + 1) : []);
@@ -21163,18 +21211,27 @@ self.onmessage = async (e) => {
           const m = Math.round(s / 60);
           return m >= 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${Math.max(1, m)} min`;
         }
-        const sumText = (ids) => [songsText(ids.length), lengthText(ids)].filter(Boolean).join(' · ');
+        // skipped songs won't play, so they don't count toward what's left
+        function sumText(ids) {
+          const live = ids.filter(id => !isSkipped(id));
+          const skipped = ids.length - live.length;
+          return [songsText(live.length), lengthText(live), skipped ? `${skipped} skipped` : ''].filter(Boolean).join(' · ');
+        }
 
         /** kind: 'up' (editable), 'current', 'played' (history: click replays), 'later' (next pass: view only) */
         function rowHTML(id, qIndex, num, kind, isNext) {
           const t = state.trackMap.get(id);
           if (!t) return '';
           const up = kind === 'up';
-          const cls = ['q-row', 'is-' + kind, isNext ? 'is-next' : '', kind === 'played' || kind === 'later' ? 'is-ghost' : ''].filter(Boolean).join(' ');
-          const label = `${t.title} by ${t.artist}`;
+          const skipped = kind !== 'current' && state.skippedKeys.has(t.likeKey);
+          const cls = ['q-row', 'is-' + kind, isNext ? 'is-next' : '', kind === 'played' || kind === 'later' ? 'is-ghost' : '', skipped ? 'is-skipped' : ''].filter(Boolean).join(' ');
+          const label = `${t.title} by ${t.artist}${skipped ? ', skipped' : ''}`;
+          const lastUp = qIndex === state.playQueue.length - 1;
           const acts = up ? `<span class="q-acts">
               <button type="button" class="q-act" data-q="next" tabindex="-1" aria-label="Play Next" title="Play Next"${isNext ? ' hidden' : ''}>${I_NEXT}</button>
-              <button type="button" class="q-act" data-q="remove" tabindex="-1" aria-label="Remove From Queue" title="Remove From Queue (Del)">${I_REMOVE}</button>
+              <button type="button" class="q-act" data-q="end" tabindex="-1" aria-label="Move to End" title="Move to End"${lastUp ? ' hidden' : ''}>${I_END}</button>
+              <button type="button" class="q-act q-act-skip" data-q="skip" tabindex="-1" aria-pressed="${skipped}" aria-label="${skipped ? 'Unskip' : 'Skip'}" title="${skipped ? 'Unskip: Play It Again (Del)' : 'Skip: Keep It Crossed Out (Del)'}">${I_SKIP}</button>
+              <button type="button" class="q-act" data-q="edit" tabindex="-1" aria-label="Edit Audio" title="Edit Audio">${SVG.edit}</button>
               <button type="button" class="q-act" data-q="more" tabindex="-1" aria-label="More Actions" title="More Actions">${LOOKS_SVG.more}</button>
             </span>` : '';
           return `<li class="${cls}" tabindex="-1"${qIndex >= 0 ? ` data-qindex="${qIndex}"` : ''} data-tid="${escapeHtml(id)}" aria-label="${escapeHtml(label)}">
@@ -21188,7 +21245,8 @@ self.onmessage = async (e) => {
         }
         const upRows = (from, to) => {
           let h = '';
-          for (let i = from; i < to; i++) h += rowHTML(state.playQueue[i], i, i - state.queueIndex, 'up', i === state.queueIndex + 1);
+          const nextUp = playableFrom(state.queueIndex + 1);   // "Next" goes on the first song that will really play
+          for (let i = from; i < to; i++) h += rowHTML(state.playQueue[i], i, i - state.queueIndex, 'up', i === nextUp);
           return h;
         };
         /** The songs after the end of this pass, when Repeat All is on (shuffled: the next pass is already decided). */
@@ -21201,6 +21259,15 @@ self.onmessage = async (e) => {
         }
         // the first row of each list is the one Tab lands on
         const rove = (root) => { const r = root.querySelector('.q-row.is-up') || root.querySelector('.q-row'); if (r) r.tabIndex = 0; };
+        /* Background work (tags arriving, sorting) asks for redraws all the time. Rebuilding
+           identical rows drops the hover under the cursor, so the grip and actions blink.
+           Only touch the DOM when the markup really changed. */
+        function paint(el, html) {
+          if (el._qHTML === html && el.isConnected) return false;
+          el._qHTML = html;
+          el.innerHTML = html;
+          return true;
+        }
 
         /* ---------------- drawing ---------------- */
         function renderCard() {
@@ -21209,12 +21276,11 @@ self.onmessage = async (e) => {
           ui.cardSum.textContent = has && ids.length ? sumText(ids) : '';
           ui.more.textContent = ids.length > PREVIEW ? `${ids.length - PREVIEW} more` : '';
           if (!has) {
-            ui.list.innerHTML = '<li class="queue-empty">Play a song and what comes next shows up here.</li>';
+            paint(ui.list, '<li class="queue-empty">Play a song and what comes next shows up here.</li>');
           } else if (!ids.length) {
-            ui.list.innerHTML = `<li class="queue-empty">${state.repeatMode === 'all' ? 'That was the last one. Repeat All starts the list again.' : 'Nothing Up Next. Use Play Next or Add to Queue on any song.'}</li>`;
+            paint(ui.list, `<li class="queue-empty">${state.repeatMode === 'all' ? 'That was the last one. Repeat All starts the list again.' : 'Nothing Up Next. Use Play Next or Add to Queue on any song.'}</li>`);
           } else {
-            ui.list.innerHTML = upRows(state.queueIndex + 1, Math.min(state.playQueue.length, state.queueIndex + 1 + PREVIEW));
-            rove(ui.list);
+            if (paint(ui.list, upRows(state.queueIndex + 1, Math.min(state.playQueue.length, state.queueIndex + 1 + PREVIEW)))) rove(ui.list);
           }
         }
         function renderPanel() {
@@ -21222,7 +21288,7 @@ self.onmessage = async (e) => {
           const ids = upcoming();
           ui.sum.textContent = state.currentTrackId ? (ids.length ? `${sumText(ids)} Up Next` : 'Nothing Up Next') : 'Nothing Playing';
           if (!state.currentTrackId || qi < 0) {
-            ui.body.innerHTML = '<p class="queue-empty">Play a song and your queue shows up here.</p>';
+            paint(ui.body, '<p class="queue-empty">Play a song and your queue shows up here.</p>');
             return;
           }
           let h = '';
@@ -21250,8 +21316,7 @@ self.onmessage = async (e) => {
             h += `<div class="qp-section"><span>After That · Repeat All</span><span>${state.shuffle ? 'New shuffle' : 'From the top'}</span></div>`;
             h += `<ol class="queue-list" aria-label="After that">${later.map((id, i) => rowHTML(id, -1, i + 1, 'later', false)).join('')}</ol>`;
           }
-          ui.body.innerHTML = h;
-          rove(ui.body);
+          if (paint(ui.body, h)) rove(ui.body);
         }
         function render() {
           // keep keyboard focus on the same row across a redraw
@@ -21340,6 +21405,8 @@ self.onmessage = async (e) => {
             case 'up': to = qIndex - 1; break;
             case 'down': to = qIndex + 1; break;
             case 'end': to = last; break;
+            case 'skip': toggleSkipTrack(tid); return;
+            case 'edit': Editor.open(tid, fromMenu ? null : root.querySelector(`.q-row[data-qindex="${qIndex}"] [data-q="edit"]`)); return;
             case 'remove': {
               removeQueueItem(qIndex);
               if (hadFocus) {
@@ -21409,7 +21476,7 @@ self.onmessage = async (e) => {
           } else if (e.key === 'Enter' || e.key === ' ') {
             if (up || row.classList.contains('is-played')) loadAndPlayQueueIndex(q);
           } else if ((e.key === 'Delete' || e.key === 'Backspace') && up) {
-            act('remove', q, tid);
+            act('skip', q, tid);
           } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             const all = rows(), i = all.indexOf(row);
             focusRow(all[Math.max(0, Math.min(all.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]);
