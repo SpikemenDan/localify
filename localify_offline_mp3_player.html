@@ -5600,19 +5600,67 @@
       transform: rotate(90deg);
     }
 
-    /* --- Section jump bar --- */
+    /* --- Folder-tab rail: one tab per section down the left side ---
+       The drawer becomes a two-column grid: header across the top, the tab
+       rail on the left, the scrolling settings on the right. The lit tab
+       takes the sheet's own colour and runs into it, like a folder tab. */
+    .settings-panel {
+      --rail-w: 150px;
+      --rail-bg: rgba(0, 0, 0, 0.2);
+      --rail-line: var(--border-subtle);
+      --set-sheet: var(--bg-surface);
+      display: grid;
+      grid-template-columns: var(--rail-w) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    [data-mode="light"] .settings-panel {
+      --rail-bg: rgba(var(--fg-rgb), 0.045);
+    }
+
+    @media (min-width: 769px) {
+      .settings-panel {
+        width: 570px;
+      }
+    }
+
+    .settings-panel .settings-header {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      transition: box-shadow var(--transition-fast);
+    }
+
+    .settings-panel .settings-body {
+      grid-column: 2;
+      grid-row: 2;
+      min-height: 0;
+    }
+
+    /* once the list scrolls under it, the header gets a soft edge */
+    .settings-panel.is-scrolled .settings-header {
+      box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-mode="light"] .settings-panel.is-scrolled .settings-header {
+      box-shadow: 0 8px 16px -12px rgba(var(--fg-rgb), 0.25);
+    }
+
     .set-jump {
+      grid-column: 1;
+      grid-row: 2;
       position: relative;
       z-index: 1;
-      flex-shrink: 0;
+      min-height: 0;
       display: flex;
-      gap: 6px;
-      padding: 4px 14px 12px;
-      overflow-x: auto;
+      flex-direction: column;
+      gap: 3px;
+      padding: 14px 0 20px 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
       scrollbar-width: none;
-      scroll-padding-inline: 14px;
-      border-bottom: 1px solid transparent;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      background: var(--rail-bg);
+      box-shadow: inset -1px 0 0 var(--rail-line);
     }
 
     .set-jump::-webkit-scrollbar {
@@ -5623,58 +5671,160 @@
       display: none;
     }
 
-    /* once the list scrolls under it, the bar gets an edge */
-    .settings-panel.is-scrolled .set-jump {
-      border-bottom-color: var(--border-subtle);
-      box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.5);
-    }
-
-    [data-mode="light"] .settings-panel.is-scrolled .set-jump {
-      box-shadow: 0 8px 16px -12px rgba(var(--fg-rgb), 0.25);
+    .set-jump:empty ~ .settings-body {
+      grid-column: 1 / -1;
     }
 
     .set-jump-chip {
+      --tab-r: 12px;
+      position: relative;
       flex-shrink: 0;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
-      min-height: 30px;
-      padding: 0 12px 0 9px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--btn-line);
-      background: var(--btn-fill);
+      gap: 9px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 10px 0 8px;
+      border-radius: var(--tab-r) 0 0 var(--tab-r);
       color: var(--text-secondary);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
+      text-align: left;
       white-space: nowrap;
-      transition: var(--btn-motion);
+      transition: color var(--transition-fast), background 220ms var(--set-glide), box-shadow 220ms var(--set-glide);
+      animation: setTabIn 420ms var(--set-glide) both;
+      animation-delay: calc(80ms + var(--i, 0) * 35ms);
     }
 
-    .set-jump-chip svg {
+    .set-jump-chip > span:last-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes setTabIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* the icon gets a little badge, lit when its tab is open */
+    .set-jump-chip .set-ico {
+      width: 26px;
+      height: 26px;
       flex-shrink: 0;
-      opacity: 0.8;
+      border-radius: 8px;
+      color: inherit;
+      background: rgba(var(--fg-rgb), 0.06);
+      box-shadow: none;
+      transition: transform 320ms var(--set-spring), background var(--transition-fast), color var(--transition-fast);
     }
 
-    .set-jump-chip:hover {
-      color: var(--text-primary);
-      background: var(--bg-highlight);
-      border-color: var(--btn-line-hover);
+    @media (hover: hover) {
+      .set-jump-chip:hover {
+        color: var(--text-primary);
+        background: rgba(var(--fg-rgb), 0.05);
+      }
+
+      .set-jump-chip:hover .set-ico {
+        transform: translateX(2px) rotate(-6deg);
+      }
     }
 
-    .set-jump-chip:active {
-      transform: var(--btn-press);
-      background: var(--bg-press);
+    .set-jump-chip:active .set-ico {
+      transform: scale(0.9);
     }
 
+    .set-jump-chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Open tab: same colour as the sheet, joined to it, with an accent spine */
     .set-jump-chip[aria-current="true"] {
+      z-index: 1;
       color: var(--text-primary);
-      background: var(--accent-dim);
-      border-color: rgba(var(--accent-rgb), 0.55);
+      font-weight: 700;
+      background: var(--set-sheet);
+      box-shadow:
+        inset 3px 0 0 var(--accent),
+        0 1px 0 var(--rail-line),
+        0 -1px 0 var(--rail-line);
     }
 
-    .set-jump-chip[aria-current="true"] svg {
+    .set-jump-chip[aria-current="true"] .set-ico {
       color: var(--accent);
-      opacity: 1;
+      background: var(--accent-dim);
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3);
+      animation: setPop 380ms var(--set-spring);
+    }
+
+    /* concave corners where the open tab curves into the sheet */
+    .set-jump-chip[aria-current="true"]::before,
+    .set-jump-chip[aria-current="true"]::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      width: var(--tab-r);
+      height: var(--tab-r);
+      pointer-events: none;
+    }
+
+    .set-jump-chip[aria-current="true"]::before {
+      bottom: 100%;
+      background: radial-gradient(circle at 0 0, transparent calc(var(--tab-r) - 0.5px), var(--set-sheet) var(--tab-r));
+    }
+
+    .set-jump-chip[aria-current="true"]::after {
+      top: 100%;
+      background: radial-gradient(circle at 0 100%, transparent calc(var(--tab-r) - 0.5px), var(--set-sheet) var(--tab-r));
+    }
+
+    /* Phones: a slimmer rail, icon stacked over a short label */
+    @media (max-width: 768px) {
+      .settings-panel {
+        --rail-w: 78px;
+      }
+
+      .set-jump {
+        padding: 10px 0 max(20px, var(--safe-bottom)) max(6px, var(--safe-left));
+      }
+
+      .set-jump-chip {
+        --tab-r: 10px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        min-height: 60px;
+        padding: 8px 4px 7px;
+        font-size: 10.5px;
+        text-align: center;
+      }
+
+      .set-jump-chip > span:last-child {
+        max-width: 100%;
+      }
+
+      .set-jump-chip .set-ico {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+      }
+
+      .settings-panel .settings-body {
+        padding-left: 12px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .set-jump-chip {
+        min-height: 48px;
+      }
+    }
+
+    @media (pointer: coarse) and (max-width: 768px) {
+      .set-jump-chip {
+        min-height: 62px;
+      }
     }
 
     /* --- Section titles: icon badge instead of the thin notch --- */
@@ -5701,14 +5851,6 @@
       background: var(--accent-dim);
       box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.25);
       transition: transform 320ms var(--set-spring), background var(--transition-fast);
-    }
-
-    .set-jump-chip .set-ico {
-      width: auto;
-      height: auto;
-      background: none;
-      box-shadow: none;
-      color: inherit;
     }
 
     /* the tray lights up a touch while you work in it */
@@ -5879,6 +6021,115 @@
       color: var(--text-secondary);
     }
 
+    /* --- Sliders: thicker inset track, gradient fill, ringed thumb with a halo.
+           --fill-from / --fill-to still come from paintRange() in JS. --- */
+    .settings-panel .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.12);
+      --sl-fill-a: color-mix(in srgb, var(--accent) 62%, var(--accent-deep));
+      --sl-fill-b: var(--accent-hover);
+      --sl-thumb: 18px;
+      height: 8px;
+      margin: 6px 0;
+      border-radius: var(--radius-full);
+      background:
+        linear-gradient(to right,
+          var(--sl-track) var(--fill-from, 0%),
+          var(--sl-fill-a) var(--fill-from, 0%),
+          var(--sl-fill-b) var(--fill-to, 0%),
+          var(--sl-track) var(--fill-to, 0%));
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(var(--fg-rgb), 0.04);
+    }
+
+    [data-mode="light"] .settings-panel .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.1);
+      --sl-fill-a: var(--accent);
+      --sl-fill-b: color-mix(in srgb, var(--accent) 80%, #ffffff);
+      box-shadow: inset 0 1px 2px rgba(var(--fg-rgb), 0.15);
+    }
+
+    /* EQ bands boost or cut from 0 dB: mark the middle */
+    .settings-panel .eq-band .speed-range-slider {
+      background:
+        linear-gradient(to right,
+          transparent calc(50% - 1px), rgba(var(--fg-rgb), 0.35) calc(50% - 1px),
+          rgba(var(--fg-rgb), 0.35) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(to right,
+          var(--sl-track) var(--fill-from, 0%),
+          var(--sl-fill-a) var(--fill-from, 0%),
+          var(--sl-fill-b) var(--fill-to, 0%),
+          var(--sl-track) var(--fill-to, 0%));
+    }
+
+    .settings-panel .speed-range-slider::-webkit-slider-thumb {
+      width: var(--sl-thumb);
+      height: var(--sl-thumb);
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(var(--accent-rgb), 0.22);
+      transition: transform 220ms var(--set-spring), box-shadow 200ms ease;
+    }
+
+    .settings-panel .speed-range-slider::-moz-range-thumb {
+      width: var(--sl-thumb);
+      height: var(--sl-thumb);
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(var(--accent-rgb), 0.22);
+      transition: transform 220ms var(--set-spring), box-shadow 200ms ease;
+    }
+
+    .settings-panel .speed-range-slider:hover::-webkit-slider-thumb {
+      background: #ffffff;
+      transform: scale(1.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(var(--accent-rgb), 0.18);
+    }
+
+    .settings-panel .speed-range-slider:hover::-moz-range-thumb {
+      transform: scale(1.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(var(--accent-rgb), 0.18);
+    }
+
+    .settings-panel .speed-range-slider:active::-webkit-slider-thumb {
+      background: #ffffff;
+      transform: scale(1.16);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 0 9px rgba(var(--accent-rgb), 0.22);
+    }
+
+    .settings-panel .speed-range-slider:active::-moz-range-thumb {
+      transform: scale(1.16);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 0 9px rgba(var(--accent-rgb), 0.22);
+    }
+
+    .settings-panel .speed-range-slider:focus-visible {
+      outline: none;
+    }
+
+    .settings-panel .speed-range-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+    }
+
+    .settings-panel .speed-range-slider:focus-visible::-moz-range-thumb {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+    }
+
+    [data-mode="light"] .settings-panel .speed-range-slider::-webkit-slider-thumb {
+      box-shadow: 0 1px 4px rgba(var(--fg-rgb), 0.3);
+    }
+
+    [data-mode="light"] .settings-panel .speed-range-slider::-moz-range-thumb {
+      box-shadow: 0 1px 4px rgba(var(--fg-rgb), 0.3);
+    }
+
+    @media (pointer: coarse) {
+      .settings-panel .speed-range-slider {
+        --sl-thumb: 24px;
+        margin: 12px 0;
+      }
+    }
+
     /* --- Footer note --- */
     .settings-panel .settings-footer-note {
       display: flex;
@@ -5909,18 +6160,6 @@
       .set-head-sub {
         white-space: normal;
       }
-
-      .set-jump {
-        padding-left: max(12px, var(--safe-left));
-        padding-right: max(12px, var(--safe-right));
-      }
-    }
-
-    @media (pointer: coarse) {
-      .set-jump-chip {
-        min-height: 36px;
-        padding-inline: 10px 14px;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -5929,14 +6168,26 @@
       .settings-panel .switch::after,
       .settings-panel .accent-swatch,
       .settings-panel .settings-close svg,
-      .set-ico {
+      .set-ico,
+      .set-jump-chip,
+      .set-jump-chip .set-ico {
+        transition: none;
+      }
+
+      .settings-panel .speed-range-slider::-webkit-slider-thumb {
+        transition: none;
+      }
+
+      .settings-panel .speed-range-slider::-moz-range-thumb {
         transition: none;
       }
 
       .settings-open .set-head-badge svg,
       .settings-open .settings-panel .settings-section,
       .settings-panel .segmented button[aria-checked="true"],
-      .settings-panel .accent-swatch[aria-checked="true"] {
+      .settings-panel .accent-swatch[aria-checked="true"],
+      .set-jump-chip,
+      .set-jump-chip[aria-current="true"] .set-ico {
         animation: none;
       }
 
@@ -5946,7 +6197,9 @@
 
       .settings-panel .accent-swatch:hover,
       .settings-panel .settings-close:hover svg,
-      .settings-panel .settings-section:hover .settings-section-title .set-ico {
+      .settings-panel .settings-section:hover .settings-section-title .set-ico,
+      .set-jump-chip:hover .set-ico,
+      .set-jump-chip:active .set-ico {
         transform: none;
       }
     }
@@ -13942,7 +14195,9 @@
           chip.className = 'set-jump-chip';
           const ico = title.querySelector('.set-ico');
           if (ico) chip.appendChild(ico.cloneNode(true));
-          chip.appendChild(document.createTextNode(title.dataset.chip || title.textContent.trim()));
+          const label = document.createElement('span');
+          label.textContent = title.dataset.chip || title.textContent.trim();
+          chip.appendChild(label);
           chip.setAttribute('aria-label', `Go to ${title.textContent.trim()}`);
           chip.addEventListener('click', () => {
             const top = sec.offsetTop - body.offsetTop - 8;
@@ -13963,10 +14218,10 @@
           chips.forEach((c, j) => { if (c) c.setAttribute('aria-current', j === i ? 'true' : 'false'); });
           const c = chips[i];
           if (!c) return;
-          // keep the lit chip in view without moving the page or the list
-          const left = c.offsetLeft - nav.offsetLeft;
-          if (left < nav.scrollLeft + 8 || left + c.offsetWidth > nav.scrollLeft + nav.clientWidth - 8) {
-            nav.scrollTo({ left: left - 14, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+          // keep the open tab in view in the rail without moving the page or the list
+          const top = c.offsetTop - nav.offsetTop;
+          if (top < nav.scrollTop + 12 || top + c.offsetHeight > nav.scrollTop + nav.clientHeight - 12) {
+            nav.scrollTo({ top: top - 24, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
           }
         }
 
