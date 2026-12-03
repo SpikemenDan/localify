@@ -1969,6 +1969,24 @@
     .q-line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .q-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .q-artist { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* the row you're on makes room for its actions (JS measures the overlap) */
+    .q-row.is-hot .q-text { padding-right: var(--q-pad, 0px); }
+    /* ...and a name that still doesn't fit slides across, pauses, and slides back */
+    .q-title.is-sliding, .q-artist.is-sliding {
+      text-overflow: clip;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 14px), transparent 100%);
+              mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 14px), transparent 100%);
+    }
+    .is-sliding > .q-run {
+      display: inline-block;
+      padding-left: 2px;
+      animation: qSlide var(--q-slide-t, 4s) ease-in-out 450ms infinite alternate;
+      will-change: transform;
+    }
+    @keyframes qSlide {
+      0%, 14% { transform: translateX(0); }
+      86%, 100% { transform: translateX(var(--q-slide, 0px)); }
+    }
     .q-tag {
       flex-shrink: 0;
       font-size: 10px;
@@ -2018,7 +2036,7 @@
       opacity: 0.42; filter: grayscale(1);
       transition: opacity 200ms ease, filter 200ms ease;
     }
-    .q-row.is-skipped .q-title, .q-row.is-skipped .q-artist {
+    .q-row.is-skipped .q-run {   /* on the run itself, so the line slides with the name */
       text-decoration: line-through;
       text-decoration-thickness: 1.5px;
       text-decoration-color: rgba(var(--fg-rgb), 0.7);
@@ -21238,7 +21256,7 @@ self.onmessage = async (e) => {
             <span class="q-grip"${up ? ' title="Drag to Reorder"' : ''} aria-hidden="true">${up ? GRIP : ''}</span>
             <span class="q-num" aria-hidden="true">${kind === 'current' ? LOOKS_SVG.play(12) : num}</span>
             <span class="q-art">${artHTML(t, 16)}</span>
-            <span class="q-text"><span class="q-line1"><span class="q-title">${escapeHtml(t.title)}</span>${isNext ? '<span class="q-tag">Next</span>' : ''}</span><span class="q-artist">${escapeHtml(t.artist)}</span></span>
+            <span class="q-text"><span class="q-line1"><span class="q-title"><span class="q-run">${escapeHtml(t.title)}</span></span>${isNext ? '<span class="q-tag">Next</span>' : ''}</span><span class="q-artist"><span class="q-run">${escapeHtml(t.artist)}</span></span></span>
             <span class="q-dur">${t.duration ? formatTime(t.duration) : ''}</span>
             ${acts}
           </li>`;
@@ -21267,6 +21285,49 @@ self.onmessage = async (e) => {
           el._qHTML = html;
           el.innerHTML = html;
           return true;
+        }
+
+        /* The hover actions float over the right of the row. On the row you're pointing at,
+           the text gives way so they never sit on top of it, and a title (or artist) that
+           still doesn't fit slides across to show the rest, then back. */
+        let hotRow = null;
+        function heat(row) {
+          if (row && !row.classList.contains('q-row')) row = null;
+          if (row === hotRow && (!row || row.isConnected)) return;
+          if (hotRow) cool(hotRow);
+          hotRow = row;
+          if (!row) return;
+          row._qRoot = ui.body.contains(row) ? ui.body : ui.list;
+          const text = row.querySelector('.q-text'), acts = row.querySelector('.q-acts');
+          if (!text) return;
+          if (acts && acts.offsetWidth) {
+            const overlap = text.getBoundingClientRect().right - acts.getBoundingClientRect().left;
+            if (overlap > -6) row.style.setProperty('--q-pad', Math.ceil(overlap + 6) + 'px');
+          }
+          row.classList.add('is-hot');
+          if (prefersReducedMotion()) return;
+          for (const box of text.querySelectorAll('.q-title, .q-artist')) {
+            const inner = box.firstElementChild;
+            if (!inner) continue;
+            const over = Math.ceil(inner.getBoundingClientRect().width) - box.clientWidth;   // inline: its full width, clipped or not
+            if (over <= 2) continue;
+            box.style.setProperty('--q-slide', -(over + 4) + 'px');
+            box.style.setProperty('--q-slide-t', Math.max(2.4, (over + 4) / 38 + 1.6).toFixed(2) + 's');   // ~38px/s, plus pauses
+            box.classList.add('is-sliding');
+          }
+        }
+        function cool(row) {
+          row.classList.remove('is-hot');
+          row.style.removeProperty('--q-pad');
+          row.querySelectorAll('.is-sliding').forEach(b => b.classList.remove('is-sliding'));
+        }
+        // a redraw replaces the rows; keep the one under the pointer awake
+        function reheat() {
+          if (!hotRow || hotRow.isConnected) return;
+          const root = hotRow._qRoot;
+          const r = root && root.querySelector(`.q-row[data-qindex="${hotRow.dataset.qindex}"][data-tid="${CSS.escape(hotRow.dataset.tid)}"]`);
+          hotRow = null;
+          if (r && r.matches(':hover, :focus-within')) heat(r);
         }
 
         /* ---------------- drawing ---------------- */
@@ -21327,6 +21388,7 @@ self.onmessage = async (e) => {
           renderCard();
           if (isOpen) renderPanel();
           markArrivals();
+          reheat();
           if (keep) {
             const r = keep.root.querySelector(`.q-row[data-qindex="${keep.q}"][data-tid="${CSS.escape(keep.tid)}"]`) ||
                       keep.root.querySelector(`.q-row[data-tid="${CSS.escape(keep.tid)}"]`);
@@ -21581,6 +21643,10 @@ self.onmessage = async (e) => {
           el.addEventListener('keydown', onKey);
           el.addEventListener('contextmenu', onContext);
           el.addEventListener('pointerdown', onPointerDown);
+          el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') heat(e.target.closest('.q-row')); });
+          el.addEventListener('pointerleave', () => heat(null));
+          el.addEventListener('focusin', (e) => heat(e.target.closest('.q-row')));
+          el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget)) heat(null); });
         });
 
         /* ---------------- toolbar chips (card and panel) ---------------- */
