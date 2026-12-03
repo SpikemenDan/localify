@@ -12653,7 +12653,7 @@
         const n = state.likedKeys.size;
         askConfirm({
           title: 'Delete Liked Songs?',
-          body: (n ? songsText(n) + ' will be unliked. ' : '') + 'Your music files aren’t touched. To bring it back, like a song or make a playlist called “Liked Songs”.',
+          body: (n ? songsText(n) + ' will be unliked. ' : '') + 'Your music files aren’t touched.',
           thing: { html: '<span class="pl-icon pl-liked">' + dom.navLiked.querySelector('.pl-liked').innerHTML + '</span>', name: 'Liked Songs', meta: songsText(n) }
         }).then(ok => { if (ok) reallyDeleteLiked(); });
       }
