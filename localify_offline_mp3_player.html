@@ -596,13 +596,6 @@
       justify-content: space-between;
     }
 
-    .sidebar-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
     /* ==========================================================================
        [Buttons] Three kinds, one shape
        Primary: the one thing to do here (solid accent, raised on a lip).
@@ -687,118 +680,132 @@
     }
 
     /* ==========================================================================
-       Sidebar Footer (Clean Folder Stats & Shortcuts)
+       [Library] Lower sidebar card: playlists first, everything else tucked away
+       First run shows a big "Start Your Library" card; once songs are loaded the
+       card goes and a quiet footer (+ Add Music, ⋯ library menu) takes over.
        ========================================================================== */
-    .sidebar-footer {
+    .lib-start {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 16px 14px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.04) 75%);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
+    }
+    .lib-start[hidden] { display: none; }
+    .lib-start-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.015em; color: var(--text-primary); }
+    .lib-start-text { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); }
+    .lib-start .btn-primary,
+    .lib-start .btn-secondary { width: 100%; }
+
+    .lib-foot {
       margin-top: auto;
-      padding-top: 14px;
+      padding-top: 10px;
       border-top: 1px solid var(--border-subtle);
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      gap: 6px;
     }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .stat-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .lib-add {
+      flex: 1;
       min-width: 0;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(var(--fg-rgb), 0.04);
-    }
-
-    .stat-value {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    /* Clean Collapsible Shortcuts Drawer */
-    .shortcuts-drawer {
-      border-radius: var(--radius-sm);
-      background: transparent;
-      transition: background var(--transition-fast);
-    }
-
-    .shortcuts-drawer[open] {
-      background: rgba(var(--fg-rgb), 0.02);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 10px;
-    }
-
-    .shortcuts-summary {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 4px 6px;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 8px;
       border-radius: var(--radius-sm);
-      list-style: none;
-      user-select: none;
-      transition: color var(--transition-fast);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      transition: color var(--transition-fast), background var(--transition-fast);
     }
-
-    .shortcuts-summary::-webkit-details-marker {
-      display: none;
+    .lib-add[hidden] { display: none; }
+    .lib-add-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: var(--radius-full);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: var(--accent-dim);
+      transition: color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
     }
+    .lib-add:hover,
+    .lib-add[aria-expanded="true"] { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.06); }
+    .lib-add:hover .lib-add-icon,
+    .lib-add[aria-expanded="true"] .lib-add-icon { color: var(--on-accent); background: var(--accent); }
+    .lib-add[aria-expanded="true"] .lib-add-icon { transform: rotate(45deg); }
+    .lib-more {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      margin-left: auto;
+      border-radius: var(--radius-full);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .lib-more:hover,
+    .lib-more[aria-expanded="true"] { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.08); }
 
-    .shortcuts-summary:hover {
+    .lib-menu { min-width: 248px; }
+    .lib-menu [hidden] { display: none !important; }
+    .lib-menu-stats {
+      padding: 2px 10px 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .lib-menu-stats b { color: var(--text-primary); font-weight: 800; }
+    .lib-menu .lp-menu-item > span.kbd { flex: 0 0 auto; margin-left: auto; overflow: visible; }
+    .lib-menu .lp-menu-item:disabled { opacity: 0.4; cursor: default; background: none; }
+
+    /* Keyboard Shortcuts sheet (opened from the library menu or with ?) */
+    .shortcuts-dialog { width: min(460px, calc(100vw - 24px)); padding-top: 18px; }
+    .shortcuts-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .shortcuts-head .lp-dialog-title { margin: 0; }
+    .shortcuts-close {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: var(--radius-full);
+      display: grid;
+      place-items: center;
       color: var(--text-secondary);
     }
-
-    .shortcuts-chevron {
-      margin-left: auto;
-      transition: transform var(--transition-fast);
-      opacity: 0.6;
-    }
-
-    .shortcuts-drawer[open] .shortcuts-chevron {
-      transform: rotate(180deg);
-    }
+    .shortcuts-close:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.08); }
 
     .shortcuts-table {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(var(--fg-rgb), 0.05);
     }
 
     .shortcut-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      gap: 12px;
+      padding: 8px 2px;
+      font-size: 13px;
       color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
     }
+    .shortcut-row:last-child { border-bottom: 0; }
 
     .shortcut-keys {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
+      flex-shrink: 0;
     }
+
+    .shortcuts-dialog .kbd { font-size: 11.5px; padding: 3px 7px; }
 
     .kbd {
       display: inline-block;
@@ -6782,6 +6789,8 @@
       }
       .app-shell { grid-template-rows: minmax(0, 1fr) auto; }
       .sidebar { padding-top: calc(8px + var(--safe-top, 0px)); padding-bottom: calc(8px + var(--safe-bottom, 0px)); padding-left: calc(8px + var(--safe-left, 0px)); }
+      /* [Library] the drawer runs under the player bar; keep its bottom (Add Music, ⋯) clear of it */
+      .sidebar { padding-bottom: calc(8px + var(--drawer-lift, var(--player-height, 0px))); }
       .mobile-menu-btn { width: var(--tap, 44px); height: var(--tap, 44px); }
       .looks-grid-wrap { padding: 4px 8px 24px; }
       .looks-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0; }
@@ -8028,21 +8037,18 @@
           </div>
         </section>
 
-        <div class="sidebar-section-title">
-          <span>Your Local Library</span>
-          <button class="btn-ghost" id="btnClearLibrary" title="Clear Loaded Tracks" style="padding: 2px 6px;">Clear</button>
-        </div>
-
-        <div class="sidebar-actions">
+        <!-- [Library] First run: the way in, big and obvious. Hidden once songs are loaded. -->
+        <div class="lib-start" id="libStart">
+          <p class="lib-start-title">Start Your Library</p>
+          <p class="lib-start-text">Pick a folder of music or a few audio files. Everything stays on this device.</p>
           <button class="btn-primary" id="btnSelectFolderSide">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
             </svg>
             <span>Select Music Folder</span>
           </button>
-
           <button class="btn-secondary" id="btnAddFilesSide">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
@@ -8059,117 +8065,15 @@
           <div class="recent-folders-list" id="recentFoldersList"></div>
         </div>
 
-        <!-- Cleaned Up Sidebar Footer & Folder Stats -->
-        <div class="sidebar-footer">
-          <div class="stats-row">
-            <div class="stat-item">
-              <span class="stat-value" id="statTracks">0</span>
-              <span class="stat-label">Tracks</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value" id="statDuration">0m</span>
-              <span class="stat-label">Total Time</span>
-            </div>
-          </div>
-
-          <details class="shortcuts-drawer">
-            <summary class="shortcuts-summary">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
-                <line x1="6" y1="8" x2="6.01" y2="8"></line>
-                <line x1="10" y1="8" x2="10.01" y2="8"></line>
-                <line x1="14" y1="8" x2="14.01" y2="8"></line>
-                <line x1="18" y1="8" x2="18.01" y2="8"></line>
-                <line x1="8" y1="16" x2="16" y2="16"></line>
-              </svg>
-              <span>Keyboard Shortcuts</span>
-              <svg class="shortcuts-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </summary>
-            <div class="shortcuts-table">
-              <div class="shortcut-row">
-                <span>Play / Pause</span>
-                <div class="shortcut-keys"><span class="kbd">Space</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Seek ±5s</span>
-                <div class="shortcut-keys"><span class="kbd">←</span><span class="kbd">→</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Previous / Next</span>
-                <div class="shortcut-keys"><span class="kbd">Shift</span><span class="kbd">←/→</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Shuffle</span>
-                <div class="shortcut-keys"><span class="kbd">S</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Repeat Mode</span>
-                <div class="shortcut-keys"><span class="kbd">R</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Speed ±0.1x</span>
-                <div class="shortcut-keys"><span class="kbd">[</span><span class="kbd">]</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Mute / Unmute</span>
-                <div class="shortcut-keys"><span class="kbd">M</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Like Current Song</span>
-                <div class="shortcut-keys"><span class="kbd">L</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Visualizer</span>
-                <div class="shortcut-keys"><span class="kbd">V</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Search</span>
-                <div class="shortcut-keys"><span class="kbd">/</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Settings</span>
-                <div class="shortcut-keys"><span class="kbd">,</span></div>
-              </div>
-              <div class="shortcut-row"><!-- [Focus] -->
-                <span>Lock-in focus timer</span>
-                <div class="shortcut-keys"><span class="kbd">T</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Move in List / Play</span>
-                <div class="shortcut-keys"><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">Enter</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Select All Songs</span>
-                <div class="shortcut-keys"><span class="kbd">Ctrl</span><span class="kbd">A</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Pick Songs</span>
-                <div class="shortcut-keys"><span class="kbd">Ctrl</span><span class="kbd">Click</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Pick a Range</span>
-                <div class="shortcut-keys"><span class="kbd">Shift</span><span class="kbd">Click</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Grow the selection</span>
-                <div class="shortcut-keys"><span class="kbd">Shift</span><span class="kbd">↑/↓</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Add to Queue / Play Next</span>
-                <div class="shortcut-keys"><span class="kbd">Q</span><span class="kbd">Shift Q</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Remove from Playlist</span>
-                <div class="shortcut-keys"><span class="kbd">Del</span></div>
-              </div>
-              <div class="shortcut-row">
-                <span>Clear Selection</span>
-                <div class="shortcut-keys"><span class="kbd">Esc</span></div>
-              </div>
-            </div>
-          </details>
+        <!-- [Library] Quiet footer: add more music, and a menu for the rest -->
+        <div class="lib-foot">
+          <button type="button" class="lib-add" id="btnAddMusic" aria-haspopup="menu" aria-expanded="false" aria-controls="libMenu" hidden>
+            <span class="lib-add-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+            <span>Add Music</span>
+          </button>
+          <button type="button" class="lib-more" id="btnLibMore" aria-haspopup="menu" aria-expanded="false" aria-controls="libMenu" aria-label="Library Options" title="Library Options">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+          </button>
         </div>
       </div>
     </aside>
@@ -9154,6 +9058,129 @@
     </div>
   </div>
   <!-- [/Focus] -->
+
+  <!-- ======================================================================
+       [Library] Library menu (sidebar ⋯ and Add Music) and Keyboard Shortcuts
+       ====================================================================== -->
+  <div class="lp-menu lib-menu" id="libMenu" role="menu" aria-label="Library" hidden>
+    <div data-full>
+      <div class="lp-menu-label">Your Library</div>
+      <div class="lib-menu-stats"><b id="statTracks">0</b> <span id="statTracksLabel">Tracks</span> · <b id="statDuration">0m</b></div>
+    </div>
+    <button type="button" class="lp-menu-item" role="menuitem" tabindex="-1" data-act="folder">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>Select Music Folder</span>
+    </button>
+    <button type="button" class="lp-menu-item" role="menuitem" tabindex="-1" data-act="files">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+      <span>Add Audio Files</span>
+    </button>
+    <div class="lp-menu-sep" role="separator" data-full></div>
+    <button type="button" class="lp-menu-item" role="menuitem" tabindex="-1" data-act="shortcuts" data-full>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="8" y1="16" x2="16" y2="16"></line></svg>
+      <span>Keyboard Shortcuts</span>
+      <span class="kbd" aria-hidden="true">?</span>
+    </button>
+    <button type="button" class="lp-menu-item danger" role="menuitem" tabindex="-1" id="btnClearLibrary" data-full>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+      <span>Clear Library</span>
+    </button>
+  </div>
+
+  <dialog class="lp-dialog shortcuts-dialog" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+    <div class="shortcuts-head">
+      <h2 class="lp-dialog-title" id="shortcutsTitle">Keyboard Shortcuts</h2>
+      <button type="button" class="shortcuts-close" id="btnShortcutsClose" aria-label="Close" title="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="shortcuts-table">
+      <div class="shortcut-row">
+        <span>Play / Pause</span>
+        <div class="shortcut-keys"><span class="kbd">Space</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Seek ±5s</span>
+        <div class="shortcut-keys"><span class="kbd">←</span><span class="kbd">→</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Previous / Next</span>
+        <div class="shortcut-keys"><span class="kbd">Shift</span><span class="kbd">←/→</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Shuffle</span>
+        <div class="shortcut-keys"><span class="kbd">S</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Repeat Mode</span>
+        <div class="shortcut-keys"><span class="kbd">R</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Speed ±0.1x</span>
+        <div class="shortcut-keys"><span class="kbd">[</span><span class="kbd">]</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Mute / Unmute</span>
+        <div class="shortcut-keys"><span class="kbd">M</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Like Current Song</span>
+        <div class="shortcut-keys"><span class="kbd">L</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Visualizer</span>
+        <div class="shortcut-keys"><span class="kbd">V</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Show This List</span>
+        <div class="shortcut-keys"><span class="kbd">?</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Search</span>
+        <div class="shortcut-keys"><span class="kbd">/</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Settings</span>
+        <div class="shortcut-keys"><span class="kbd">,</span></div>
+      </div>
+      <div class="shortcut-row"><!-- [Focus] -->
+        <span>Lock-in focus timer</span>
+        <div class="shortcut-keys"><span class="kbd">T</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Move in List / Play</span>
+        <div class="shortcut-keys"><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">Enter</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Select All Songs</span>
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span><span class="kbd">A</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Pick Songs</span>
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span><span class="kbd">Click</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Pick a Range</span>
+        <div class="shortcut-keys"><span class="kbd">Shift</span><span class="kbd">Click</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Grow the selection</span>
+        <div class="shortcut-keys"><span class="kbd">Shift</span><span class="kbd">↑/↓</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Add to Queue / Play Next</span>
+        <div class="shortcut-keys"><span class="kbd">Q</span><span class="kbd">Shift Q</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Remove from Playlist</span>
+        <div class="shortcut-keys"><span class="kbd">Del</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span>Clear Selection</span>
+        <div class="shortcut-keys"><span class="kbd">Esc</span></div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- ======================================================================
        [Profiles] Menu, "Who's listening?" picker and profile editor
@@ -12487,6 +12514,7 @@
         AutoFill.updateChip();   // [AI Tagger]
         dom.statTracks.textContent = state.tracks.length;
         dom.statDuration.textContent = formatTotalDuration(totalSec);
+        syncLibraryChrome(state.tracks.length);   // [Library]
 
         if (state.activeView !== 'visualizer') {
           const visible = getVisibleTracks();
@@ -13095,6 +13123,10 @@
          Mobile sidebar
          ======================================================================== */
       function openMobileSidebar() {
+        // [Library] clear the player bar's real height (it grows past --player-height on phones)
+        const bar = document.querySelector('.player-bar');
+        const barTop = bar && bar.offsetParent ? bar.getBoundingClientRect().top : 0;
+        if (barTop > 0) dom.sidebar.style.setProperty('--drawer-lift', `${Math.max(0, Math.round(innerHeight - barTop))}px`);
         dom.sidebar.classList.add('open');
         dom.sidebarBackdrop.classList.add('visible');
         dom.btnMobileMenu.setAttribute('aria-expanded', 'true');
@@ -13138,6 +13170,97 @@
       dom.btnAddFilesSide.addEventListener('click', openFilePicker);
       dom.btnAddFilesEmpty.addEventListener('click', openFilePicker);
       dom.btnClearLibrary.addEventListener('click', clearLibrary);
+
+      /* [Library] Sidebar footer: Add Music + ⋯ library menu, and the shortcuts sheet */
+      function syncLibraryChrome(count) {
+        const empty = count === 0;
+        document.getElementById('libStart').hidden = !empty;
+        document.getElementById('btnAddMusic').hidden = empty;
+        document.getElementById('btnClearLibrary').disabled = empty;
+        document.getElementById('statTracksLabel').textContent = count === 1 ? 'Track' : 'Tracks';
+      }
+
+      function openShortcuts() {
+        const dlg = document.getElementById('shortcutsDialog');
+        if (dlg.open) { dlg.close(); return; }
+        if (document.querySelector('dialog[open]')) return;   // don't stack on another open dialog
+        closeMobileSidebar();
+        dlg.showModal();
+      }
+
+      (() => {
+        const menu = $('libMenu');
+        const dlg = $('shortcutsDialog');
+        let opener = null;
+        const items = () => Array.from(menu.querySelectorAll('.lp-menu-item')).filter(b => !b.hidden && !b.disabled);
+
+        function place(btn) {
+          const r = btn.getBoundingClientRect();
+          const mh = menu.offsetHeight, mw = menu.offsetWidth;
+          let top = r.top - mh - 6;                       // open upward from the footer
+          if (top < 8) top = Math.min(r.bottom + 6, window.innerHeight - mh - 8);
+          menu.style.top = Math.max(8, Math.round(top)) + 'px';
+          menu.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - mw - 8)) + 'px';
+          menu.style.right = 'auto';
+        }
+        function close(refocus) {
+          if (menu.hidden) return;
+          menu.hidden = true;
+          if (opener) {
+            opener.setAttribute('aria-expanded', 'false');
+            if (refocus) opener.focus();
+          }
+          opener = null;
+        }
+        function open(btn, full) {
+          if (opener === btn) { close(); return; }
+          close();
+          menu.querySelectorAll('[data-full]').forEach(el => { el.hidden = !full; });
+          menu.hidden = false;
+          place(btn);
+          opener = btn;
+          btn.setAttribute('aria-expanded', 'true');
+          const first = items()[0];
+          if (first) first.focus();
+        }
+
+        $('btnAddMusic').addEventListener('click', e => open(e.currentTarget, false));
+        $('btnLibMore').addEventListener('click', e => open(e.currentTarget, true));
+        menu.addEventListener('click', e => {
+          const b = e.target.closest('.lp-menu-item');
+          if (!b) return;   // (Clear Library may already have disabled itself by now)
+          close();
+          const run = { folder: openFolderPicker, files: openFilePicker, shortcuts: openShortcuts }[b.dataset.act];
+          if (run) run();   // Clear Library keeps its own listener (dom.btnClearLibrary)
+        });
+        menu.addEventListener('keydown', e => {
+          const list = items();
+          const i = list.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (list.length) list[e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length].focus();
+          } else if (e.key === 'Home' || e.key === 'End') {
+            e.preventDefault();
+            if (list.length) list[e.key === 'Home' ? 0 : list.length - 1].focus();
+          } else if (e.key === 'Escape' || e.key === 'Tab') {
+            e.preventDefault();
+            e.stopPropagation();
+            close(true);
+          }
+        });
+        document.addEventListener('pointerdown', e => {
+          if (!menu.hidden && !menu.contains(e.target) && !(opener && opener.contains(e.target))) close();
+        });
+        window.addEventListener('resize', () => close());
+        dom.sidebar.querySelector('.sidebar-library').addEventListener('scroll', () => close(), { passive: true });
+
+        $('btnShortcutsClose').addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', e => {               // click on the dimmed backdrop closes it
+          if (e.target !== dlg) return;
+          const r = dlg.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+        });
+      })();
       if (dom.btnReconnect) dom.btnReconnect.addEventListener('click', reconnectPendingFolders);
 
       dom.folderInput.addEventListener('change', (e) => {
@@ -13634,6 +13757,7 @@
           case 'r': case 'R': cycleRepeatMode(); break;
           case 'l': case 'L': if (state.currentTrackId) toggleLikeTrack(state.currentTrackId); break;
           case 'v': case 'V': switchView(state.activeView === 'visualizer' ? 'all' : 'visualizer'); break;
+          case '?': e.preventDefault(); openShortcuts(); break;   // [Library]
           case '/':
             e.preventDefault();
             dom.searchInput.focus();
