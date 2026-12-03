@@ -7,11 +7,11 @@
   <!-- [PWA] Installable-app metadata. The manifest <link> is added by the [PWA] script only on
        http(s), so opening this file straight from disk (file://) doesn't log a CORS error. -->
   <!-- [Launch] Link previews when the site address is shared (chat apps, social posts). -->
-  <meta name="description" content="A music player for the songs already on your device. No account, no uploads. Works offline.">
+  <meta name="description" content="A music player for the songs already on your device. No account needed. Works offline.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Localify">
   <meta property="og:title" content="Localify — Offline Music Player">
-  <meta property="og:description" content="A music player for the songs already on your device. No account, no uploads. Works offline.">
+  <meta property="og:description" content="A music player for the songs already on your device. No account needed. Works offline.">
   <meta property="og:url" content="https://spikemendan.github.io/localify/">
   <meta property="og:image" content="https://spikemendan.github.io/localify/icons/icon-512.png">
   <meta property="og:image:width" content="512">
@@ -8906,6 +8906,61 @@
         </div>
       </section>
 
+      <!-- [Account] Optional account: send songs between your own devices -->
+      <section class="settings-section" id="setAccount" aria-labelledby="setAccountTitle">
+        <h3 class="settings-section-title" id="setAccountTitle" data-chip="Account"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>Account &amp; Transfer</h3>
+
+        <div class="settings-row stacked as-block acct-box" id="acctBox">
+          <span class="settings-label">Send Songs Between Your Devices<span class="settings-hint">Optional. Sign in on your phone and your PC to send MP3s from one to the other. Playing music never needs an account.</span></span>
+
+          <p id="acctOff" hidden>Accounts aren’t switched on in this copy of Localify. <a class="as-link" href="https://github.com/SpikemenDan/localify/blob/main/docs/ACCOUNTS.md" target="_blank" rel="noopener">How to switch them on</a></p>
+
+          <form class="acct-form" id="acctSignedOut" hidden novalidate>
+            <input class="tg-settings-input" type="email" id="acctEmail" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" maxlength="254">
+            <input class="tg-settings-input" type="password" id="acctPassword" autocomplete="current-password" placeholder="Password (at least 8 characters)" aria-label="Password" maxlength="72">
+            <div class="acct-actions">
+              <button type="submit" class="btn-primary" id="acctSignIn">Sign In</button>
+              <button type="button" class="btn-secondary" id="acctSignUp">Create Account</button>
+              <button type="button" class="acct-linkbtn" id="acctForgot">Forgot password?</button>
+            </div>
+          </form>
+
+          <div class="acct-in" id="acctSignedIn" hidden>
+            <div class="acct-line">
+              <span>Signed in as <span class="acct-who" id="acctWho"></span></span>
+              <button type="button" class="btn-ghost" id="acctSignOut">Sign Out</button>
+            </div>
+
+            <label class="settings-label as-sub" for="acctDeviceName">This Device’s Name</label>
+            <input class="tg-settings-input" id="acctDeviceName" maxlength="40" autocomplete="off">
+
+            <span class="settings-label as-sub">Your Devices Online Now</span>
+            <ul class="acct-devices" id="acctDevices"></ul>
+
+            <label class="settings-label as-sub" for="acctTarget">Send To</label>
+            <select class="tg-settings-input" id="acctTarget"></select>
+            <div class="acct-actions">
+              <button type="button" class="btn-primary" id="acctSend">Choose Songs to Send</button>
+              <input type="file" id="acctFiles" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav,.lrc" multiple hidden>
+            </div>
+            <ul class="acct-xfers" id="acctXfers" aria-live="polite"></ul>
+
+            <div class="acct-line">
+              <span id="acctInboxText">Your inbox is empty.</span>
+              <button type="button" class="btn-secondary" id="acctInboxGet" hidden>Get Them</button>
+            </div>
+            <div class="acct-line">
+              <span class="settings-label" id="acctAutoLabel">Collect Inbox Songs Automatically<span class="settings-hint">Turn off on devices that shouldn’t take songs meant for your PC.</span></span>
+              <button type="button" class="switch" id="acctAuto" role="switch" aria-checked="false" aria-labelledby="acctAutoLabel"></button>
+            </div>
+
+            <button type="button" class="acct-linkbtn acct-danger" id="acctDelete">Delete my account</button>
+          </div>
+
+          <p class="acct-status" id="acctStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
       <!-- [Looks] Integrations → Audacity (was a separate setup dialog) -->
       <section class="settings-section" id="setIntegrations" aria-labelledby="setIntegrationsTitle">
         <h3 class="settings-section-title" id="setIntegrationsTitle" data-chip="Integrations"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"></path><path d="M6 7h12v4a6 6 0 0 1-12 0z"></path><path d="M12 17v5"></path></svg></span>Integrations</h3>
@@ -11687,6 +11742,17 @@
         maybeCueResumeTrack();
         return addedCount;
       }
+
+      // [Account] Songs sent from another of your devices join the library like added files
+      // (kept between visits where the browser allows). Returns how many were new.
+      window.LocalifyLibrary = {
+        addReceived(files) {
+          const added = ingestFiles(files.map(f => ({ file: f, folderName: 'Received' })), { keepCopy: true, quiet: true });
+          noteNotKept(added);
+          return added;
+        },
+        toast: (message, opts) => showToast(message, opts)
+      };
 
       function pumpEnrichment() {
         while (enrichWorkers < ENRICH_WORKERS && enrichQueue.length > 0) {
@@ -23713,5 +23779,578 @@ self.onmessage = async (e) => {
     })();
   </script>
   <!-- [/Profiles] [/Backup] [/PWA] -->
+
+  <!-- [Account] Optional accounts + sending songs between your own devices -->
+  <style>
+    .acct-box { gap: 10px; }
+    .acct-form, .acct-in { display: flex; flex-direction: column; gap: 8px; }
+    #setAccount [hidden] { display: none !important; }
+    .acct-form .tg-settings-input, .acct-in .tg-settings-input { width: 100%; box-sizing: border-box; }
+    .acct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .acct-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .acct-who { color: var(--text-primary); font-weight: 650; word-break: break-all; }
+    .acct-linkbtn { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+    .acct-linkbtn:hover { text-decoration: underline; }
+    .acct-danger { color: #ff6b6b; margin-top: 6px; }
+    .acct-status { margin: 0; min-height: 1.2em; font-size: 12.5px; }
+    .acct-status[data-kind="err"] { color: #ff6b6b; }
+    .acct-status[data-kind="ok"] { color: var(--accent); }
+    .acct-devices, .acct-xfers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .acct-devices li { display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+    .acct-devices li.none { color: var(--text-secondary); }
+    .acct-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+    .acct-xfer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 12.5px; }
+    .acct-xfer-name { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acct-xfer[data-kind="err"] .acct-xfer-state { color: #ff6b6b; }
+    .acct-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.12); overflow: hidden; }
+    .acct-bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+    .acct-bar.busy > i { width: 35%; animation: acct-busy 1.1s ease-in-out infinite; }
+    @keyframes acct-busy { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+    @media (prefers-reduced-motion: reduce) { .acct-bar.busy > i { animation: none; width: 100%; opacity: 0.5; } }
+  </style>
+  <script>
+    /*
+      [Account] Optional accounts (Supabase) and sending songs between your own devices.
+
+      - Nothing here runs or downloads anything until someone signs in: signed-out players stay
+        fully offline. The Supabase library is fetched (pinned version + integrity hash) on the
+        first sign-in, and again on later visits only while a session is saved.
+      - Passwords go straight to Supabase Auth, which stores only a bcrypt hash. Localify never
+        keeps the password.
+      - Sending: DIRECT first. The two devices meet on a private Realtime channel that only this
+        account can join (see the SQL in docs/ACCOUNTS.md), set up a WebRTC link and the file
+        travels device to device. If no other device is online, or the link can't be made, the
+        file goes to the account's CLOUD INBOX instead; the next device that opens Localify
+        collects it and deletes the cloud copy.
+      - Setup for whoever hosts Localify: docs/ACCOUNTS.md. Leave the two values below empty and
+        the Account section just says accounts aren't switched on.
+    */
+    (function () {
+      'use strict';
+      // Supabase → Project Settings → API. The anon key is meant to be public: Row Level
+      // Security policies (docs/ACCOUNTS.md) are what keep every account's songs private.
+      var SUPABASE_URL = '';
+      var SUPABASE_ANON_KEY = '';
+
+      var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+      var SDK_SRI = 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';
+      var SESSION_KEY = 'localify.account.session';
+      var BUCKET = 'inbox';
+      var CHUNK = 64 * 1024;
+      var MAX_CLOUD = 50 * 1024 * 1024;     // Supabase free plan: 50 MB per file
+      var LINK_TIMEOUT = 15000;            // give up on a direct link after this and use the inbox
+      var ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+      var AUDIO_RE = /\.(mp3|m4a|aac|flac|ogg|oga|opus|wav|lrc)$/i;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var el = {
+        box: $('acctBox'), off: $('acctOff'), out: $('acctSignedOut'), inn: $('acctSignedIn'),
+        email: $('acctEmail'), pass: $('acctPassword'), signIn: $('acctSignIn'), signUp: $('acctSignUp'),
+        forgot: $('acctForgot'), who: $('acctWho'), signOut: $('acctSignOut'), name: $('acctDeviceName'),
+        devices: $('acctDevices'), target: $('acctTarget'), send: $('acctSend'), files: $('acctFiles'),
+        xfers: $('acctXfers'), inboxText: $('acctInboxText'), inboxGet: $('acctInboxGet'),
+        auto: $('acctAuto'), del: $('acctDelete'), status: $('acctStatus')
+      };
+      if (!el.box) return;
+
+      /* ---- small helpers ---- */
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem('localify.account.' + k); localStorage.setItem('localify.account.' + k, v); } catch (e) { return null; } }
+      function uuid() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+        var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+        return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      }
+      function toast(msg, kind) { if (window.LocalifyLibrary) window.LocalifyLibrary.toast(msg, kind ? { kind: kind } : undefined); }
+      function setStatus(msg, kind) { el.status.textContent = msg || ''; if (kind) el.status.dataset.kind = kind; else delete el.status.dataset.kind; }
+      function mb(n) { return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
+      function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+      function defaultDeviceName() {
+        var ua = navigator.userAgent || '';
+        if (/iPhone/.test(ua)) return 'iPhone';
+        if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+        if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'Android Phone' : 'Android Tablet';
+        if (/Windows/.test(ua)) return 'Windows PC';
+        if (/Macintosh/.test(ua)) return 'Mac';
+        if (/CrOS/.test(ua)) return 'Chromebook';
+        return 'This Device';
+      }
+      var isPhone = /iPhone|iPad|Android/.test(navigator.userAgent || '') || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+
+      // Each browser gets its own device id (not per profile: it names the device, not the listener).
+      var deviceId = store('device') || (function () { var id = uuid(); store('device', id); return id; })();
+      var shortId = deviceId.replace(/-/g, '').slice(0, 10);
+      function deviceName() { return (store('name') || defaultDeviceName()).slice(0, 40); }
+      function autoCollect() { var v = store('auto'); return v === null ? !isPhone : v === '1'; }
+
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { el.off.hidden = false; return; }
+
+      /* ---- Supabase client (loaded on demand) ---- */
+      var sb = null, sbLoading = null, user = null, session = null;
+      function loadSupabase() {
+        if (sb) return Promise.resolve(sb);
+        if (sbLoading) return sbLoading;
+        sbLoading = new Promise(function (resolve, reject) {
+          if (window.supabase && window.supabase.createClient) return resolve();
+          var s = document.createElement('script');
+          s.src = SDK_URL; s.integrity = SDK_SRI; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+          s.onload = function () { resolve(); };
+          s.onerror = function () { s.remove(); reject(new Error('Couldn’t reach the account service. Check your internet connection.')); };
+          document.head.appendChild(s);
+        }).then(function () {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: SESSION_KEY }
+          });
+          // Supabase asks that other calls don't run inside this callback, hence the timeout.
+          sb.auth.onAuthStateChange(function (event, s) { setTimeout(function () { onAuth(event, s); }, 0); });
+          return sb;
+        });
+        sbLoading.catch(function () { sbLoading = null; });
+        return sbLoading;
+      }
+
+      /* ---- rendering ---- */
+      var recovering = false, busy = false;
+      function render() {
+        el.out.hidden = !!user && !recovering;
+        el.inn.hidden = !user || recovering;
+        el.email.hidden = recovering;
+        el.signUp.hidden = el.forgot.hidden = recovering;
+        el.signIn.textContent = recovering ? 'Set New Password' : 'Sign In';
+        el.pass.placeholder = recovering ? 'New password (at least 8 characters)' : 'Password (at least 8 characters)';
+        el.pass.autocomplete = recovering ? 'new-password' : 'current-password';
+        if (user) el.who.textContent = user.email || 'your account';
+        el.name.value = deviceName();
+        el.auto.setAttribute('aria-checked', autoCollect() ? 'true' : 'false');
+        [el.signIn, el.signUp, el.forgot, el.send].forEach(function (b) { b.disabled = busy; });
+        renderDevices();
+      }
+
+      function onlineDevices() {
+        if (!channel) return [];
+        var state = channel.presenceState(), list = [];
+        Object.keys(state).forEach(function (id) {
+          if (id === deviceId || !state[id] || !state[id][0]) return;
+          list.push({ id: id, name: String(state[id][0].name || 'Device').slice(0, 40) });
+        });
+        return list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      }
+
+      function renderDevices() {
+        var list = onlineDevices();
+        el.devices.textContent = '';
+        if (!list.length) {
+          var li = document.createElement('li'); li.className = 'none';
+          li.textContent = 'None right now. Open Localify and sign in on your other device, or send to your inbox.';
+          el.devices.appendChild(li);
+        }
+        list.forEach(function (d) {
+          var li = document.createElement('li'), dot = document.createElement('span');
+          dot.className = 'acct-dot'; li.appendChild(dot); li.appendChild(document.createTextNode(d.name));
+          el.devices.appendChild(li);
+        });
+        el.target.textContent = '';
+        list.forEach(function (d) { el.target.appendChild(new Option(d.name + ' (now)', d.id)); });
+        el.target.appendChild(new Option('Inbox: the next device that opens Localify', 'inbox'));
+        // Default: the first device online, else the inbox. Keep what the person picked while it's still there.
+        if (picked && Array.prototype.some.call(el.target.options, function (o) { return o.value === picked; })) el.target.value = picked;
+      }
+      var picked = null;
+      el.target.addEventListener('change', function () { picked = el.target.value; });
+
+      /* ---- auth ---- */
+      function friendly(err) {
+        var m = (err && err.message) || String(err || '');
+        if (/invalid login credentials/i.test(m)) return 'That email and password don’t match an account.';
+        if (/email not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent you, then sign in.';
+        if (/already registered|already exists/i.test(m)) return 'There’s already an account with that email. Sign in instead.';
+        if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a few minutes and try again.';
+        if (/failed to fetch|network/i.test(m)) return 'Couldn’t reach the account service. Check your internet connection.';
+        return m || 'Something went wrong. Try again.';
+      }
+      function readForm(needPassword) {
+        var email = el.email.value.trim(), pass = el.pass.value;
+        if (!recovering && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('Enter your email address.', 'err'); el.email.focus(); return null; }
+        if (needPassword && pass.length < 8) { setStatus('Use a password of at least 8 characters.', 'err'); el.pass.focus(); return null; }
+        return { email: email, password: pass };
+      }
+      function run(task) {
+        if (busy) return;
+        busy = true; render();
+        loadSupabase().then(task).catch(function (e) { setStatus(friendly(e), 'err'); })
+          .then(function () { busy = false; render(); });
+      }
+      // Email links come back to this page (online copies only; a file opened from disk can't be a link target).
+      function returnUrl() { return /^https?:$/.test(location.protocol) ? location.href.split('#')[0].split('?')[0] : undefined; }
+
+      el.out.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = readForm(true); if (!f) return;
+        if (recovering) {
+          run(function () {
+            return sb.auth.updateUser({ password: f.password }).then(function (r) {
+              if (r.error) throw r.error;
+              recovering = false; el.pass.value = ''; setStatus('Password changed.', 'ok');
+            });
+          });
+          return;
+        }
+        setStatus('Signing in…');
+        run(function () {
+          return sb.auth.signInWithPassword({ email: f.email, password: f.password }).then(function (r) {
+            if (r.error) throw r.error;
+            el.pass.value = ''; setStatus('');
+          });
+        });
+      });
+      el.signUp.addEventListener('click', function () {
+        var f = readForm(true); if (!f) return;
+        setStatus('Creating your account…');
+        run(function () {
+          return sb.auth.signUp({ email: f.email, password: f.password, options: { emailRedirectTo: returnUrl() } }).then(function (r) {
+            if (r.error) throw r.error;
+            el.pass.value = '';
+            // With "Confirm email" on (recommended), there's no session until the link is opened.
+            if (!r.data.session) setStatus('Almost done: open the link we emailed to ' + f.email + ', then sign in here.', 'ok');
+            else setStatus('Account created. You’re signed in.', 'ok');
+          });
+        });
+      });
+      el.forgot.addEventListener('click', function () {
+        var f = readForm(false); if (!f) return;
+        run(function () {
+          return sb.auth.resetPasswordForEmail(f.email, { redirectTo: returnUrl() }).then(function (r) {
+            if (r.error) throw r.error;
+            setStatus('If there’s an account for ' + f.email + ', a link to set a new password is on its way.', 'ok');
+          });
+        });
+      });
+      el.signOut.addEventListener('click', function () {
+        run(function () { return sb.auth.signOut().then(function () { setStatus('Signed out.'); }); });
+      });
+      el.del.addEventListener('click', function () {
+        if (!user) return;
+        if (!confirm('Delete your Localify account (' + (user.email || '') + ')?\n\nSongs waiting in your inbox are deleted too. Songs already in your library on each device stay. This can’t be undone.')) return;
+        run(function () {
+          return listInbox(true).then(function (items) {
+            var paths = items.map(function (it) { return user.id + '/' + it.name; });
+            return paths.length ? sb.storage.from(BUCKET).remove(paths) : null;
+          }).then(function () { return sb.rpc('delete_my_account'); }).then(function (r) {
+            if (r && r.error) throw r.error;
+            return sb.auth.signOut({ scope: 'local' });
+          }).then(function () { setStatus('Your account is deleted.', 'ok'); });
+        });
+      });
+
+      el.name.addEventListener('change', function () {
+        var v = el.name.value.trim().slice(0, 40);
+        store('name', v || defaultDeviceName());
+        el.name.value = deviceName();
+        if (channel) channel.track({ name: deviceName() });
+      });
+      el.auto.addEventListener('click', function () {
+        store('auto', autoCollect() ? '0' : '1'); render();
+        if (autoCollect()) checkInbox();
+      });
+
+      function onAuth(event, s) {
+        session = s || null;
+        var was = user && user.id;
+        user = s ? s.user : null;
+        if (event === 'PASSWORD_RECOVERY') { recovering = true; setStatus('Choose a new password.'); }
+        if (event === 'SIGNED_OUT') recovering = false;
+        if (/[#&](access_token|error)=/.test(location.hash)) {   // tidy the email-link tokens out of the address bar
+          try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+        }
+        if (user && user.id !== was) startLink();
+        if (!user) stopLink();
+        render();
+      }
+
+      /* ---- the private channel: who's online + signalling for direct links ---- */
+      var channel = null;
+      function startLink() {
+        stopLink();
+        if (session) sb.realtime.setAuth(session.access_token);
+        channel = sb.channel('user:' + user.id, { config: { private: true, presence: { key: deviceId }, broadcast: { self: false } } });
+        channel.on('presence', { event: 'sync' }, renderDevices);
+        channel.on('broadcast', { event: 'sig' }, function (m) { onSignal(m.payload || {}); });
+        channel.on('broadcast', { event: 'inbox' }, function () { checkInbox(); });
+        channel.subscribe(function (status) {
+          if (status === 'SUBSCRIBED') channel.track({ name: deviceName() });
+          else if (status === 'CHANNEL_ERROR') setStatus('Can’t see your other devices right now. Songs you send will wait in your inbox.', 'err');
+        });
+        checkInbox();
+      }
+      function stopLink() {
+        Object.keys(links).forEach(closeLink);
+        if (channel && sb) sb.removeChannel(channel);
+        channel = null;
+        el.inboxText.textContent = 'Your inbox is empty.'; el.inboxGet.hidden = true;
+      }
+      function signal(to, kind, xfer, data) {
+        if (!channel) return;
+        channel.send({ type: 'broadcast', event: 'sig', payload: { to: to, from: deviceId, fromName: deviceName(), kind: kind, xfer: xfer, data: data } });
+      }
+
+      /* ---- direct links (WebRTC data channel) ---- */
+      var links = {};   // xfer id → { pc, pendingIce, peer }
+      function closeLink(id) {
+        var l = links[id]; if (!l) return;
+        delete links[id];
+        try { l.pc.close(); } catch (e) {}
+      }
+      function newLink(id, peer) {
+        var pc = new RTCPeerConnection({ iceServers: ICE });
+        var l = links[id] = { pc: pc, pendingIce: [], peer: peer };
+        pc.onicecandidate = function (e) { if (e.candidate) signal(peer, 'ice', id, e.candidate.toJSON()); };
+        return l;
+      }
+      function onSignal(p) {
+        if (p.to !== deviceId || !p.xfer) return;
+        var l = links[p.xfer];
+        if (p.kind === 'offer' && !l) {
+          l = newLink(p.xfer, p.from);
+          l.pc.ondatachannel = function (e) { receive(e.channel, p.xfer, p.fromName || 'your other device'); };
+          l.pc.setRemoteDescription(p.data)
+            .then(function () { l.pendingIce.splice(0).forEach(function (c) { l.pc.addIceCandidate(c).catch(function () {}); }); return l.pc.createAnswer(); })
+            .then(function (a) { return l.pc.setLocalDescription(a).then(function () { signal(p.from, 'answer', p.xfer, { type: a.type, sdp: a.sdp }); }); })
+            .catch(function () { closeLink(p.xfer); });
+        } else if (p.kind === 'answer' && l) {
+          l.pc.setRemoteDescription(p.data).then(function () {
+            l.pendingIce.splice(0).forEach(function (c) { l.pc.addIceCandidate(c).catch(function () {}); });
+          }).catch(function () {});
+        } else if (p.kind === 'ice' && l) {
+          if (l.pc.remoteDescription) l.pc.addIceCandidate(p.data).catch(function () {});
+          else l.pendingIce.push(p.data);
+        }
+      }
+
+      // Receiving: {t:'file'} header, binary chunks, {t:'end'}; each finished file is acked.
+      function receive(dc, id, fromName) {
+        dc.binaryType = 'arraybuffer';
+        var cur = null, got = [];
+        dc.onmessage = function (e) {
+          if (typeof e.data === 'string') {
+            var m; try { m = JSON.parse(e.data); } catch (err) { return; }
+            if (m.t === 'file') {
+              cur = { i: m.i, name: String(m.name || 'song.mp3').slice(0, 200), size: +m.size || 0, type: m.type || '', mod: +m.mod || Date.now(), parts: [], have: 0, row: xferRow('From ' + fromName + ': ' + m.name) };
+            } else if (m.t === 'end' && cur) {
+              if (cur.have !== cur.size) { xferState(cur.row, 'Incomplete', 'err'); cur = null; return; }
+              var file = new File(cur.parts, cur.name, { type: cur.type, lastModified: cur.mod });
+              got.push(file);
+              xferState(cur.row, 'Received', 'ok', 1);
+              dc.send(JSON.stringify({ t: 'ack', i: cur.i }));
+              cur = null;
+            } else if (m.t === 'bye') {
+              finish();
+            }
+          } else if (cur) {
+            cur.parts.push(e.data); cur.have += e.data.byteLength;
+            xferState(cur.row, mb(cur.have) + ' of ' + mb(cur.size), null, cur.size ? cur.have / cur.size : 0);
+          }
+        };
+        var done = false;
+        function finish() {
+          if (done) return; done = true;
+          if (cur) xferState(cur.row, 'Stopped', 'err');
+          deliver(got, fromName);
+          setTimeout(function () { closeLink(id); }, 500);
+        }
+        dc.onclose = finish;
+      }
+
+      function deliver(files, fromName) {
+        if (!files.length || !window.LocalifyLibrary) return 0;
+        var added = window.LocalifyLibrary.addReceived(files);
+        toast(added
+          ? 'Got ' + plural(added, 'song', 'songs') + ' from ' + fromName + '. They’re in All Tracks (folder “Received”).'
+          : 'Got ' + plural(files.length, 'song', 'songs') + ' from ' + fromName + ', already in your library.', 'ok');
+        return added;
+      }
+
+      // Sending directly. Resolves with the files the other device confirmed; the rest go to the inbox.
+      function sendDirect(peer, files) {
+        var id = uuid(), l = newLink(id, peer), pc = l.pc, sent = [];
+        var dc = pc.createDataChannel('songs', { ordered: true });
+        dc.binaryType = 'arraybuffer';
+        dc.bufferedAmountLowThreshold = 1 << 20;
+        var acks = {}, broken = null, onBreak = [];
+        function fail(why) { if (broken) return; broken = new Error(why); onBreak.splice(0).forEach(function (f) { f(broken); }); }
+        dc.onclose = function () { fail('closed'); };
+        pc.onconnectionstatechange = function () { if (/failed|closed/.test(pc.connectionState)) fail('failed'); };
+        dc.onmessage = function (e) { try { var m = JSON.parse(e.data); if (m.t === 'ack' && acks[m.i]) acks[m.i](); } catch (err) {} };
+        function guard(p) { return new Promise(function (res, rej) { if (broken) return rej(broken); onBreak.push(rej); p.then(res, rej); }); }
+
+        var opened = guard(new Promise(function (res, rej) {
+          var t = setTimeout(function () { rej(new Error('timeout')); }, LINK_TIMEOUT);
+          dc.onopen = function () { clearTimeout(t); res(); };
+        }));
+        pc.createOffer().then(function (o) { return pc.setLocalDescription(o).then(function () { signal(peer, 'offer', id, { type: o.type, sdp: o.sdp }); }); }).catch(function () { fail('offer'); });
+
+        function room() {
+          if (dc.bufferedAmount < 4 << 20) return Promise.resolve();
+          return guard(new Promise(function (res) { dc.onbufferedamountlow = function () { dc.onbufferedamountlow = null; res(); }; }));
+        }
+        function one(f, i) {
+          var row = f._row, off = 0;
+          xferState(row, 'Sending…', null, 0);
+          var acked = guard(new Promise(function (res) { acks[i] = res; }));
+          acked.catch(function () {});
+          dc.send(JSON.stringify({ t: 'file', i: i, name: f.name, size: f.size, type: f.type, mod: f.lastModified }));
+          function next() {
+            if (broken) return Promise.reject(broken);
+            if (off >= f.size) { dc.send(JSON.stringify({ t: 'end', i: i })); return acked; }
+            return room().then(function () { return f.slice(off, off + CHUNK).arrayBuffer(); }).then(function (buf) {
+              if (broken) throw broken;
+              dc.send(buf); off += buf.byteLength;
+              xferState(row, mb(off) + ' of ' + mb(f.size), null, f.size ? off / f.size : 1);
+              return next();
+            });
+          }
+          return next().then(function () { sent.push(f); xferState(row, 'Sent', 'ok', 1); });
+        }
+        return opened.then(function () {
+          return files.reduce(function (p, f, i) { return p.then(function () { return one(f, i); }); }, Promise.resolve());
+        }).then(function () {
+          try { dc.send(JSON.stringify({ t: 'bye' })); } catch (e) {}
+        }).catch(function () { /* whatever wasn't confirmed goes to the inbox */ })
+          .then(function () { setTimeout(function () { closeLink(id); }, 1500); return sent; });
+      }
+
+      /* ---- cloud inbox (Supabase Storage, one folder per account) ---- */
+      function safeName(n) {
+        var s = String(n).normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\- ()]+/g, '_').replace(/\s+/g, ' ').trim();
+        return (s || 'song').slice(-120);
+      }
+      function sendToInbox(files) {
+        var up = 0;
+        return files.reduce(function (p, f) {
+          return p.then(function () {
+            if (f.size > MAX_CLOUD) { xferState(f._row, 'Too big for the inbox (' + mb(f.size) + ', max 50 MB)', 'err'); return; }
+            xferState(f._row, 'Uploading to your inbox…', 'busy');
+            var path = user.id + '/' + shortId + '__' + Date.now() + '__' + safeName(f.name);
+            return sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'audio/mpeg', upsert: false }).then(function (r) {
+              if (r.error) throw r.error;
+              up++; xferState(f._row, 'In your inbox', 'ok', 1);
+            }).catch(function (e) { xferState(f._row, 'Upload failed: ' + friendly(e), 'err'); });
+          });
+        }, Promise.resolve()).then(function () {
+          if (up && channel) channel.send({ type: 'broadcast', event: 'inbox', payload: {} });   // devices online but unreachable directly
+          return up;
+        });
+      }
+      function listInbox(all) {
+        return sb.storage.from(BUCKET).list(user.id, { limit: 100, sortBy: { column: 'created_at', order: 'asc' } }).then(function (r) {
+          if (r.error) throw r.error;
+          return (r.data || []).filter(function (it) {
+            return it.id && it.name !== '.emptyFolderPlaceholder' && (all || it.name.indexOf(shortId + '__') !== 0);
+          });
+        });
+      }
+      function showCount(items) {
+        el.inboxText.textContent = items.length ? plural(items.length, 'song is', 'songs are') + ' waiting in your inbox.' : 'Your inbox is empty.';
+        el.inboxGet.hidden = !items.length;
+      }
+      var checking = false;
+      function checkInbox(manual) {
+        if (!user || checking) return;
+        checking = true;
+        listInbox(false).then(function (items) {
+          showCount(items);
+          if (items.length && (manual || autoCollect())) {
+            return collect(items).then(function () { return listInbox(false); }).then(showCount);
+          }
+        }).catch(function (e) { if (manual) setStatus(friendly(e), 'err'); /* else offline: try again when the page is shown */ })
+          .then(function () { checking = false; });
+      }
+      function collect(items) {
+        var files = [];
+        el.inboxGet.disabled = true;
+        return items.reduce(function (p, it) {
+          return p.then(function () {
+            var path = user.id + '/' + it.name;
+            var name = it.name.split('__').slice(2).join('__') || it.name;
+            var row = xferRow('From your inbox: ' + name);
+            xferState(row, 'Downloading…', 'busy');
+            return sb.storage.from(BUCKET).download(path).then(function (r) {
+              if (r.error) throw r.error;
+              files.push(new File([r.data], name, { type: r.data.type || 'audio/mpeg' }));
+              xferState(row, 'Received', 'ok', 1);
+              return sb.storage.from(BUCKET).remove([path]);   // the copy now lives in this library
+            }).catch(function (e) { xferState(row, 'Couldn’t download: ' + friendly(e), 'err'); });
+          });
+        }, Promise.resolve()).then(function () {
+          el.inboxGet.disabled = false;
+          deliver(files, 'your inbox');
+        });
+      }
+      el.inboxGet.addEventListener('click', function () { checkInbox(true); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && user) checkInbox(); });
+
+      /* ---- transfer list ---- */
+      function xferRow(label) {
+        var li = document.createElement('li'), name = document.createElement('span'), st = document.createElement('span'), bar = document.createElement('span');
+        li.className = 'acct-xfer'; name.className = 'acct-xfer-name'; st.className = 'acct-xfer-state'; bar.className = 'acct-bar';
+        name.textContent = label; name.title = label; bar.appendChild(document.createElement('i'));
+        li.appendChild(name); li.appendChild(st); li.appendChild(bar);
+        el.xfers.insertBefore(li, el.xfers.firstChild);
+        while (el.xfers.children.length > 30) el.xfers.lastChild.remove();
+        return li;
+      }
+      function xferState(li, text, kind, ratio) {
+        if (!li) return;
+        li.children[1].textContent = text;
+        if (kind === 'err') li.dataset.kind = 'err'; else delete li.dataset.kind;
+        li.children[2].classList.toggle('busy', kind === 'busy');
+        if (ratio != null) li.children[2].firstChild.style.width = Math.round(ratio * 100) + '%';
+      }
+
+      /* ---- sending ---- */
+      el.send.addEventListener('click', function () { el.files.click(); });
+      el.files.addEventListener('change', function () {
+        var files = Array.prototype.filter.call(el.files.files || [], function (f) { return AUDIO_RE.test(f.name) || /^audio\//.test(f.type); });
+        el.files.value = '';
+        if (!files.length || !user) { if (user) setStatus('Pick MP3s or other audio files.', 'err'); return; }
+        var target = el.target.value || 'inbox';
+        var targetName = target === 'inbox' ? 'your inbox' : (el.target.selectedOptions[0] || {}).text || 'your device';
+        files.forEach(function (f) { f._row = xferRow(f.name + ' → ' + targetName.replace(/ \(now\)$/, '')); xferState(f._row, 'Waiting…', null, 0); });
+        setStatus('');
+        var first = target === 'inbox' ? Promise.resolve([]) : (xferStateAll(files, 'Connecting…'), sendDirect(target, files));
+        first.then(function (sent) {
+          var rest = files.filter(function (f) { return sent.indexOf(f) < 0; });
+          if (target !== 'inbox' && rest.length) setStatus('Couldn’t connect directly, so ' + plural(rest.length, 'song goes', 'songs go') + ' to your inbox instead.');
+          return sendToInbox(rest).then(function (up) {
+            var direct = sent.length;
+            if (direct && up) toast('Sent ' + direct + ' directly and ' + up + ' to your inbox.', 'ok');
+            else if (direct) toast('Sent ' + plural(direct, 'song', 'songs') + ' to ' + targetName.replace(/ \(now\)$/, '') + '.', 'ok');
+            else if (up) toast(plural(up, 'song is', 'songs are') + ' in your inbox. Your other device collects ' + (up === 1 ? 'it' : 'them') + ' when it opens Localify.', 'ok');
+          });
+        });
+      });
+      function xferStateAll(files, text) { files.forEach(function (f) { xferState(f._row, text, 'busy'); }); }
+
+      /* ---- startup: only reconnect if there's a saved session or an email link to finish ---- */
+      var hasSession = (function () { try { return !!localStorage.getItem(SESSION_KEY); } catch (e) { return false; } })();
+      var fromEmail = /[#&](access_token|error_description)=|type=recovery/.test(location.hash);
+      var isRecovery = /type=recovery/.test(location.hash);
+      if (hasSession || fromEmail) {
+        loadSupabase().then(function () { return sb.auth.getSession(); }).then(function (r) {
+          onAuth(isRecovery ? 'PASSWORD_RECOVERY' : 'INITIAL', r.data.session);
+          if (fromEmail) {
+            var gear = $('btnSettings');   // show the Account section, where the link's next step is
+            if (gear && gear.getAttribute('aria-expanded') !== 'true') gear.click();
+            setTimeout(function () { $('setAccount').scrollIntoView({ block: 'start' }); }, 120);
+            if (!isRecovery && r.data.session) toast('Email confirmed. You’re signed in.', 'ok');
+          }
+        }).catch(function () { setStatus('Offline: your account reconnects when you’re back online.'); });
+      }
+      el.out.hidden = false;
+      render();
+      // Signed out: don't load anything until the person types in the form.
+      el.email.addEventListener('focus', function () { loadSupabase().catch(function () {}); }, { once: true });
+    })();
+  </script>
+  <!-- [/Account] -->
 </body>
 </html>
