@@ -11208,7 +11208,9 @@
         if (next >= 0) {
           loadAndPlayQueueIndex(next);
         } else if (state.repeatMode === 'all' || !isAutoEnd) {
-          const first = playableFrom(wrapQueue());
+          // Check before wrapping: wrapQueue() swaps in the next pass, which would
+          // leave the queue out of step with the song that's still playing.
+          const first = state.playQueue.every(isSkipped) ? -1 : playableFrom(wrapQueue());
           if (first >= 0) loadAndPlayQueueIndex(first);
           else showToast('Every song in the queue is skipped.');
         }
@@ -13214,6 +13216,7 @@
         let next = autoNextIndex();
         if (next < 0) return;
         if (next === 0 && playableFrom(state.queueIndex + 1) < 0) {
+          if (state.playQueue.every(isSkipped)) return;
           next = playableFrom(wrapQueue());
           if (next < 0) return;
         }
