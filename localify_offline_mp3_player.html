@@ -7390,7 +7390,6 @@
     /* Phones: let the hero action bar wrap instead of squeezing labels. */
     @media (max-width: 600px) {
       #actionBar { flex-wrap: wrap; row-gap: 10px; }
-      #actionBar .btn-action-pill { white-space: nowrap; }
     }
 
     /* ==========================================================================
@@ -8030,6 +8029,200 @@
     @media (prefers-reduced-motion: reduce) {
       button:active, [role="button"]:active { transform: none !important; }
     }
+    /* ==========================================================================
+       [Lively] Hero tools and top-bar controls
+       Icon-only hero tools with a label on hover, and small icon motions in the
+       top bar (the Settings gear already turns; the others now answer too).
+       ========================================================================== */
+    .hero-tools { display: flex; align-items: center; gap: 4px; }
+    .hero-tools-sep {
+      width: 1px;
+      height: 22px;
+      margin: 0 8px;
+      background: rgba(var(--fg-rgb), 0.12);
+      border-radius: 1px;
+    }
+    .hero-tool {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-full);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease,
+                  box-shadow 220ms ease, transform 220ms var(--ease-out);
+    }
+    .hero-tool svg { transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .hero-tool:hover {
+      color: var(--text-primary);
+      background: rgba(var(--fg-rgb), 0.08);
+      border-color: var(--btn-line);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+    .hero-tool:active { transform: translateY(0) scale(0.9); transition-duration: 80ms; }
+    .hero-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Each icon has its own small move */
+    .hero-tool:hover .ht-shuffle { transform: scaleX(-1); }
+    .hero-tool:hover .ht-repeat { transform: rotate(180deg); }
+    .hero-tool:hover .ht-folder { transform: translateY(-1px) rotate(-8deg) scale(1.08); }
+    .hero-tool .ht-tag { transform-origin: 25% 25%; }
+    .hero-tool:hover .ht-tag { transform: rotate(-16deg) scale(1.08); }
+
+    /* On: accent colour, a glow and a dot underneath */
+    .hero-tool.is-on { color: var(--accent); background: var(--accent-dim); }
+    .hero-tool.is-on:hover {
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.24);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.28);
+    }
+    .hero-tool.is-on svg { animation: htPop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .hero-tool::before {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hero-tool.is-on::before { transform: scale(1); }
+    .hero-tool-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      transform: scale(0);
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hero-tool.is-one .hero-tool-badge { transform: scale(1); }
+    @keyframes htPop {
+      0% { transform: scale(0.7); }
+      60% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    /* Label bubble: fades up after a short pause, shows at once for keyboard focus */
+    .hero-tool::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      z-index: 20;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--text-primary);
+      color: var(--bg-base);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translate(-50%, 4px) scale(0.94);
+      transition: opacity 140ms ease, transform 180ms var(--ease-out);
+      transition-delay: 0ms;
+    }
+    .hero-tool:hover::after { opacity: 1; transform: translate(-50%, 0) scale(1); transition-delay: 280ms; }
+    .hero-tool:focus-visible::after { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    @media (hover: none) { .hero-tool::after { display: none; } }
+
+    /* ---- Top bar ---- */
+    /* Search: lifts into an accent ring when you type; the glass tilts toward you */
+    .search-input {
+      background: var(--btn-fill);
+      border-color: var(--btn-line);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: background-color 160ms ease, border-color 160ms ease, box-shadow 220ms ease;
+    }
+    .search-input:hover { background: var(--bg-highlight); border-color: var(--btn-line-hover); }
+    .search-input:focus {
+      background: var(--bg-highlight);
+      border-color: rgba(var(--accent-rgb), 0.6);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14), 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+    .search-icon { transition: color 160ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .search-box:hover .search-icon { color: var(--text-primary); transform: rotate(-10deg); }
+    .search-box:focus-within .search-icon { color: var(--accent); transform: scale(1.12) rotate(-10deg); }
+    .search-input::placeholder { transition: opacity 160ms ease; }
+    .search-input:focus::placeholder { opacity: 0.55; }
+    .search-clear.visible { animation: htPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .search-clear:hover svg { transform: rotate(90deg); }
+    .search-clear svg { transition: transform 240ms var(--ease-out); }
+
+    /* Sort: a raised key like its neighbours, with a sort icon; the arrow dips on hover */
+    .sort-select {
+      background-color: var(--btn-fill);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23b3b3b3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M6 12h12M10 18h4'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b3b3b3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat, no-repeat;
+      background-position: 13px center, calc(100% - 12px) center;
+      height: 38px;
+      padding: 0 32px 0 36px;
+      border-color: var(--btn-line);
+      box-shadow: inset 0 -2px 0 rgba(var(--fg-rgb), 0.06), var(--btn-drop);
+      transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease,
+                  background-position 240ms cubic-bezier(0.34, 1.56, 0.64, 1), transform 70ms ease-out;
+    }
+    .sort-select:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-highlight);
+      border-color: var(--btn-line-hover);
+      background-position: 13px center, calc(100% - 12px) calc(50% + 3px);
+    }
+    .sort-select:active { transform: var(--btn-press); background-color: var(--bg-press); }
+    .sort-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Lock-in timer: the stopwatch ticks when you point at it */
+    .focus-btn svg { transform-origin: 50% 55%; }
+    .focus-btn:hover svg, .focus-btn[aria-expanded="true"] svg { animation: htTick 620ms ease-in-out; }
+    @keyframes htTick {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(-16deg); }
+      45% { transform: rotate(12deg); }
+      70% { transform: rotate(-6deg); }
+      85% { transform: rotate(3deg); }
+    }
+
+    /* Profile: the avatar grows a little and gets an accent halo */
+    .lp-avatar { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease; }
+    .lp-chip:hover .lp-avatar, .lp-chip[aria-expanded="true"] .lp-avatar {
+      transform: scale(1.1);
+      box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px rgba(var(--accent-rgb), 0.22), 0 0 14px rgba(var(--accent-rgb), 0.45);
+    }
+    .lp-chip:hover { color: var(--text-primary); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-tool, .hero-tool svg, .hero-tool::after, .hero-tool::before, .hero-tool-badge,
+      .search-icon, .search-clear svg, .sort-select, .lp-avatar { transition: none; }
+      .hero-tool:hover, .hero-tool:active { transform: none; }
+      .hero-tool:hover svg, .search-box:hover .search-icon, .search-box:focus-within .search-icon,
+      .lp-chip:hover .lp-avatar { transform: none; }
+      .hero-tool.is-on svg, .focus-btn:hover svg, .focus-btn[aria-expanded="true"] svg,
+      .search-clear.visible { animation: none; }
+    }
+    /* [/Lively] */
   </style>
 </head>
 <body>
@@ -8487,18 +8680,24 @@
               </svg>
             </button>
 
-            <button class="btn-action-pill" id="btnAddMoreHero">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-              </svg>
-              <span>Load Folder</span>
-            </button>
-
-            <!-- [AI Tagger] -->
-            <button class="btn-action-pill" id="btnTidyHero" title="Clean up file names and tags of the songs shown (T on a song for just that one)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-              <span>Tidy Names &amp; Tags</span>
-            </button>
+            <!-- Icon-only playlist tools; the label shows on hover/focus (data-tip) -->
+            <div class="hero-tools" role="group" aria-label="Playlist Tools">
+              <button type="button" class="hero-tool" id="btnShuffleHero" data-tip="Shuffle: Off" aria-label="Shuffle" aria-pressed="false">
+                <svg class="ht-shuffle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              </button>
+              <button type="button" class="hero-tool" id="btnRepeatHero" data-tip="Repeat: Off" aria-label="Repeat: Off">
+                <svg class="ht-repeat" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                <span class="hero-tool-badge" aria-hidden="true">1</span>
+              </button>
+              <span class="hero-tools-sep" aria-hidden="true"></span>
+              <button type="button" class="hero-tool" id="btnAddMoreHero" data-tip="Load Folder" aria-label="Load Folder">
+                <svg class="ht-folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </button>
+              <!-- [AI Tagger] -->
+              <button type="button" class="hero-tool" id="btnTidyHero" data-tip="Tidy Names &amp; Tags" aria-label="Tidy names and tags of the songs shown">
+                <svg class="ht-tag" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+              </button>
+            </div>
           </div>
 
           <!-- Empty State Onboarding -->
@@ -13697,6 +13896,19 @@
         const repeatTitle = { off: 'Repeat: Off (R)', all: 'Repeat: All (R)', one: 'Repeat: One (R)' }[state.repeatMode];
         dom.btnRepeat.title = repeatTitle;
         dom.btnRepeat.setAttribute('aria-label', repeatTitle.replace(' (R)', ''));
+        // Hero shuffle / repeat mirror the player bar
+        const hs = $('btnShuffleHero'), hr = $('btnRepeatHero');
+        if (hs) {
+          hs.classList.toggle('is-on', state.shuffle);
+          hs.setAttribute('aria-pressed', state.shuffle ? 'true' : 'false');
+          hs.dataset.tip = state.shuffle ? 'Shuffle: On' : 'Shuffle: Off';
+        }
+        if (hr) {
+          hr.classList.toggle('is-on', state.repeatMode !== 'off');
+          hr.classList.toggle('is-one', state.repeatMode === 'one');
+          hr.dataset.tip = repeatTitle.replace(' (R)', '');
+          hr.setAttribute('aria-label', hr.dataset.tip);
+        }
 
         updateSpeedUI();
       }
@@ -14290,6 +14502,8 @@
       dom.btnPrev.addEventListener('click', playPrevTrack);
       dom.btnShuffle.addEventListener('click', () => toggleShuffle());
       dom.btnRepeat.addEventListener('click', cycleRepeatMode);
+      $('btnShuffleHero').addEventListener('click', () => toggleShuffle());
+      $('btnRepeatHero').addEventListener('click', cycleRepeatMode);
 
       // Speed popover
       dom.btnSpeed.addEventListener('click', (e) => {
