@@ -421,7 +421,13 @@
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
       user-select: none;
+      cursor: default;   /* an app, not a page: no text I-beam over labels and headings */
     }
+
+    button *, [role="button"] *, [role="tab"] *, a[href] * { cursor: inherit; }
+    [role="button"], [role="tab"], a[href], label[for], summary { cursor: pointer; }
+    input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="email"],
+    input[type="number"], input[type="password"], textarea, [contenteditable="true"], [contenteditable=""] { cursor: text; }
 
     button {
       font-family: inherit;
@@ -688,7 +694,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       padding: 16px 14px 14px;
       border-radius: var(--radius-md);
       background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.04) 75%);
@@ -700,59 +706,177 @@
     .lib-start .btn-primary,
     .lib-start .btn-secondary { width: 100%; }
 
-    .lib-foot {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
+    /* Header: "Your Library" with + (Add Music) and ⋯ (library menu) beside it */
+    .sidebar-library {
+      --lib-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+      --lib-glide: cubic-bezier(0.22, 1, 0.36, 1);
+      padding-top: 12px;
+    }
+    .lib-head {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
+      margin: 0 -4px 12px 0;
+      min-height: 36px;
     }
-    .lib-add {
+    .lib-title {
       flex: 1;
       min-width: 0;
+      margin: 0;
+      padding-left: 4px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .lib-icon-btn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: var(--radius-full);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .lib-icon-btn[hidden] { display: none; }
+    .lib-icon-btn svg { transition: transform 260ms var(--lib-spring); }
+    .lib-icon-btn:hover,
+    .lib-icon-btn:focus-visible,
+    .lib-icon-btn[aria-expanded="true"] { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.08); }
+    .lib-add:hover svg { transform: rotate(90deg); }
+    .lib-add[aria-expanded="true"] { color: var(--on-accent); background: var(--accent); }
+    .lib-add[aria-expanded="true"] svg { transform: rotate(135deg); }
+    .lib-more:hover svg { transform: scale(1.12); }
+
+    /* Playlists / Folders switch: a tray with a lit thumb that glides between the two */
+    .lib-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-full);
+      background: rgba(var(--fg-rgb), 0.05);
+      box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.06);
+      flex-shrink: 0;
+    }
+    .lib-tabs-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: var(--radius-full);
+      background: var(--bg-highlight);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(var(--fg-rgb), 0.06);
+      transition: transform 320ms var(--lib-glide);
+      pointer-events: none;
+    }
+    .lib-tabs[data-tab="folders"] .lib-tabs-thumb { transform: translateX(100%); }
+    .lib-tab {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+    }
+    .lib-tab:hover { color: var(--text-primary); }
+    .lib-tab[aria-selected="true"] { color: var(--text-primary); }
+    .lib-tab:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+    .lib-tab-count {
+      min-width: 18px;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background: rgba(var(--fg-rgb), 0.08);
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .lib-tab-count[hidden] { display: none; }
+    .lib-tab[aria-selected="true"] .lib-tab-count { color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
+
+    .lib-panel { display: flex; flex-direction: column; }
+    .lib-panel[hidden] { display: none; }
+    .lib-panel.is-entering { animation: lib-panel-in 280ms var(--lib-glide); }
+    @keyframes lib-panel-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* The "make one" row at the end of each list */
+    .lib-create {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-height: 42px;
-      padding: 0 8px;
+      width: 100%;
+      margin-top: 4px;
+      padding: 6px 8px;
       border-radius: var(--radius-sm);
       color: var(--text-secondary);
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 600;
       text-align: left;
       transition: color var(--transition-fast), background var(--transition-fast);
     }
-    .lib-add[hidden] { display: none; }
-    .lib-add-icon {
-      width: 28px;
-      height: 28px;
+    .lib-create-icon {
+      width: 32px;
+      height: 32px;
       flex-shrink: 0;
-      border-radius: var(--radius-full);
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      background: var(--accent-dim);
-      transition: color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
-    }
-    .lib-add:hover,
-    .lib-add[aria-expanded="true"] { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.06); }
-    .lib-add:hover .lib-add-icon,
-    .lib-add[aria-expanded="true"] .lib-add-icon { color: var(--on-accent); background: var(--accent); }
-    .lib-add[aria-expanded="true"] .lib-add-icon { transform: rotate(45deg); }
-    .lib-more {
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0;
-      margin-left: auto;
-      border-radius: var(--radius-full);
+      border-radius: var(--radius-sm);
       display: grid;
       place-items: center;
       color: var(--text-secondary);
+      border: 1.5px dashed rgba(var(--fg-rgb), 0.22);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), transform 260ms var(--lib-spring);
+    }
+    .lib-create:hover,
+    .lib-create:focus-visible { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.06); }
+    .lib-create:hover .lib-create-icon,
+    .lib-create:focus-visible .lib-create-icon {
+      color: var(--accent);
+      border-color: rgba(var(--accent-rgb), 0.6);
+      background: rgba(var(--accent-rgb), 0.1);
+      transform: scale(1.06);
+    }
+    .lib-panel-foot { display: flex; align-items: center; gap: 4px; }
+    .lib-panel-foot .lib-create { flex: 1; min-width: 0; }
+    .lib-clear {
+      flex-shrink: 0;
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
       transition: color var(--transition-fast), background var(--transition-fast);
     }
-    .lib-more:hover,
-    .lib-more[aria-expanded="true"] { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.08); }
+    .lib-clear:hover,
+    .lib-clear:focus-visible { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.08); }
+    .lib-empty {
+      margin: 2px 0 6px;
+      padding: 10px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background: rgba(var(--fg-rgb), 0.03);
+    }
+    .lib-empty[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .lib-tabs-thumb, .lib-icon-btn svg, .lib-create-icon { transition: none; }
+      .lib-panel.is-entering { animation: none; }
+    }
 
     .lib-menu { min-width: 248px; }
     .lib-menu [hidden] { display: none !important; }
@@ -824,15 +948,13 @@
        Recent Folders Section in Sidebar
        ========================================================================== */
     .recent-folders-section {
-      margin-bottom: 14px;
+      margin-bottom: 0;
     }
 
     .recent-folders-list {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      max-height: 180px;
-      overflow-y: auto;
+      gap: 2px;
       scrollbar-width: thin;
       scrollbar-color: rgba(var(--fg-rgb), 0.2) transparent;
     }
@@ -894,14 +1016,6 @@
     .recent-folder-edit { right: 32px !important; }
 
     /* [Playlists] sidebar area */
-    .sidebar-playlists { margin-bottom: 18px; }
-    .sidebar-playlists .sidebar-section-title { margin-bottom: 8px; }
-    .pl-add-btn {
-      width: 26px; height: 26px; border-radius: var(--radius-full);
-      display: grid; place-items: center; color: var(--text-secondary);
-      transition: color var(--transition-fast), background var(--transition-fast);
-    }
-    .pl-add-btn:hover, .pl-add-btn:focus-visible { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.1); }
     .pl-list { display: flex; flex-direction: column; gap: 2px; }
     .pl-row { position: relative; }
     .pl-item {
@@ -7668,7 +7782,7 @@
 
     /* Ghost icon buttons: no fill until you point at them */
     .ctrl-btn, .btn-like, .row-action, .search-clear, .settings-close,
-    .ed-icon-btn, .ly-icon-btn, .fs-icon-btn, .fs-ctrl, .pl-add-btn,
+    .ed-icon-btn, .ly-icon-btn, .fs-icon-btn, .fs-ctrl, .lib-icon-btn,
     .focus-pop-close, .pwa-update-close, .tg-close, .looks-hero-back {
       transition: var(--btn-motion);
     }
@@ -7676,7 +7790,7 @@
     /* Press: everything sinks a pixel. Buttons positioned with transform only darken. */
     .ctrl-btn:active, .btn-like:active, .row-action:active, .search-clear:active,
     .settings-close:active, .ed-icon-btn:active, .ly-icon-btn:active, .fs-icon-btn:active,
-    .fs-ctrl:active, .pl-add-btn:active, .focus-pop-close:active, .pwa-update-close:active,
+    .fs-ctrl:active, .lib-icon-btn:active, .focus-pop-close:active, .pwa-update-close:active,
     .tg-close:active, .looks-hero-back:active, .sel-btn:active, .btn-ghost:active,
     .tg-linkbtn:active, .af-toast-btn:active, .ly-action:active {
       transform: var(--btn-press);
@@ -8017,25 +8131,16 @@
       </div>
 
       <div class="sidebar-card sidebar-library">
-        <!-- [Playlists] Liked Songs first, then your own playlists -->
-        <section class="sidebar-playlists" aria-labelledby="plHeading">
-          <div class="sidebar-section-title">
-            <span id="plHeading">Playlists</span>
-            <button type="button" class="pl-add-btn" id="btnNewPlaylist" title="New Playlist" aria-label="New Playlist">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            </button>
-          </div>
-          <div class="pl-list" id="plList">
-            <div class="pl-row">
-              <button type="button" class="pl-item" data-view="liked" id="navLiked">
-                <span class="pl-icon pl-liked" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
-                <span class="pl-name">Liked Songs</span>
-                <span class="nav-count" id="countLiked">0</span>
-              </button>
-            </div>
-            <div id="plUserList" class="pl-list"></div>
-          </div>
-        </section>
+        <!-- [Library] Header: the title, + Add Music and the ⋯ library menu -->
+        <div class="lib-head">
+          <h2 class="lib-title">Your Library</h2>
+          <button type="button" class="lib-icon-btn lib-add" id="btnAddMusic" aria-haspopup="menu" aria-expanded="false" aria-controls="libMenu" aria-label="Add Music" title="Add Music" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+          <button type="button" class="lib-icon-btn lib-more" id="btnLibMore" aria-haspopup="menu" aria-expanded="false" aria-controls="libMenu" aria-label="Library Options" title="Library Options">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+          </button>
+        </div>
 
         <!-- [Library] First run: the way in, big and obvious. Hidden once songs are loaded. -->
         <div class="lib-start" id="libStart">
@@ -8056,25 +8161,49 @@
           </button>
         </div>
 
-        <!-- Recent Folders Section (dynamically rendered) -->
-        <div id="recentFoldersSection" class="recent-folders-section" style="display: none;">
-          <div class="sidebar-section-title">
-            <span>Your Folders</span>
-            <button class="btn-ghost" id="btnClearFolderHistory" title="Clear Folder History" style="padding: 2px 6px;">Clear</button>
-          </div>
-          <div class="recent-folders-list" id="recentFoldersList"></div>
+        <!-- [Library] Playlists and folders each get the whole card; a switch picks one -->
+        <div class="lib-tabs" role="tablist" aria-label="Library">
+          <span class="lib-tabs-thumb" aria-hidden="true"></span>
+          <button type="button" class="lib-tab" role="tab" id="libTabPlaylists" data-lib-tab="playlists" aria-controls="libPanelPlaylists" aria-selected="true">
+            <span>Playlists</span><span class="lib-tab-count" id="libCountPlaylists" hidden></span>
+          </button>
+          <button type="button" class="lib-tab" role="tab" id="libTabFolders" data-lib-tab="folders" aria-controls="libPanelFolders" aria-selected="false" tabindex="-1">
+            <span>Folders</span><span class="lib-tab-count" id="libCountFolders" hidden></span>
+          </button>
         </div>
 
-        <!-- [Library] Quiet footer: add more music, and a menu for the rest -->
-        <div class="lib-foot">
-          <button type="button" class="lib-add" id="btnAddMusic" aria-haspopup="menu" aria-expanded="false" aria-controls="libMenu" hidden>
-            <span class="lib-add-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
-            <span>Add Music</span>
+        <!-- [Playlists] Liked Songs first, then your own playlists -->
+        <section class="lib-panel" role="tabpanel" id="libPanelPlaylists" aria-labelledby="libTabPlaylists">
+          <div class="pl-list" id="plList">
+            <div class="pl-row">
+              <button type="button" class="pl-item" data-view="liked" id="navLiked">
+                <span class="pl-icon pl-liked" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
+                <span class="pl-name">Liked Songs</span>
+                <span class="nav-count" id="countLiked">0</span>
+              </button>
+            </div>
+            <div id="plUserList" class="pl-list"></div>
+          </div>
+          <button type="button" class="lib-create" id="btnNewPlaylist">
+            <span class="lib-create-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+            <span>New Playlist</span>
           </button>
-          <button type="button" class="lib-more" id="btnLibMore" aria-haspopup="menu" aria-expanded="false" aria-controls="libMenu" aria-label="Library Options" title="Library Options">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
-          </button>
-        </div>
+        </section>
+
+        <!-- [Folders] Folders you've opened, newest first -->
+        <section class="lib-panel" role="tabpanel" id="libPanelFolders" aria-labelledby="libTabFolders" hidden>
+          <div id="recentFoldersSection" class="recent-folders-section" style="display: none;">
+            <div class="recent-folders-list" id="recentFoldersList"></div>
+          </div>
+          <p class="lib-empty" id="libFoldersEmpty">Folders you open show up here, so you can jump back to them in one click.</p>
+          <div class="lib-panel-foot">
+            <button type="button" class="lib-create" id="btnAddFolderTab">
+              <span class="lib-create-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+              <span>Add Folder</span>
+            </button>
+            <button type="button" class="lib-clear" id="btnClearFolderHistory" title="Clear Folder History">Clear List</button>
+          </div>
+        </section>
       </div>
     </aside>
 
@@ -10808,6 +10937,9 @@
 
         function render() {
           const box = $('plUserList');
+          const count = $('libCountPlaylists');
+          count.hidden = lists.length === 0;
+          count.textContent = lists.length;
           box.innerHTML = lists.map(p => `
             <div class="pl-row">
               <button type="button" class="pl-item${state.activeView === viewOf(p) ? ' active' : ''}" data-view="${viewOf(p)}"${state.activeView === viewOf(p) ? ' aria-current="page"' : ''}>
@@ -11003,6 +11135,7 @@
           lists.push(p);
           save();
           render();
+          setLibTab('playlists');
           dlg.close();
           if (pendingTrack) showToast(pendingTrack.length > 1 ? `Added ${pendingTrack.length} songs to “${p.name}”` : `Added to “${p.name}”`);
           else { switchView(viewOf(p)); showToast(`Created “${p.name}”`); }
@@ -11326,7 +11459,13 @@
       }
 
       function renderRecentFolders() {
-        if (state.recentFolders.length === 0) {
+        const n = state.recentFolders.length;
+        const count = document.getElementById('libCountFolders');
+        count.hidden = n === 0;
+        count.textContent = n;
+        document.getElementById('libFoldersEmpty').hidden = n > 0;
+        dom.btnClearFolderHistory.hidden = n === 0;
+        if (n === 0) {
           dom.recentFoldersSection.style.display = 'none';
           return;
         }
@@ -13171,7 +13310,44 @@
       dom.btnAddFilesEmpty.addEventListener('click', openFilePicker);
       dom.btnClearLibrary.addEventListener('click', clearLibrary);
 
-      /* [Library] Sidebar footer: Add Music + ⋯ library menu, and the shortcuts sheet */
+      /* [Library] Playlists / Folders switch. The choice is remembered on this device. */
+      const LIB_TAB_KEY = 'localify-lib-tab';
+      function setLibTab(name, opts = {}) {
+        const tabs = document.querySelector('.lib-tabs');
+        if (!tabs || (tabs.dataset.tab === name && !opts.force)) return;
+        tabs.dataset.tab = name;
+        tabs.querySelectorAll('.lib-tab').forEach(t => {
+          const on = t.dataset.libTab === name;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          const panel = document.getElementById(t.getAttribute('aria-controls'));
+          panel.hidden = !on;
+          panel.classList.remove('is-entering');
+          if (on && !opts.instant) { void panel.offsetWidth; panel.classList.add('is-entering'); }
+        });
+        try { localStorage.setItem(nsKey(LIB_TAB_KEY), name); } catch (e) {}
+      }
+      (() => {
+        const tabs = document.querySelector('.lib-tabs');
+        let saved = 'playlists';
+        try { if (localStorage.getItem(nsKey(LIB_TAB_KEY)) === 'folders') saved = 'folders'; } catch (e) {}
+        setLibTab(saved, { force: true, instant: true });
+        tabs.addEventListener('click', e => {
+          const t = e.target.closest('.lib-tab');
+          if (t) setLibTab(t.dataset.libTab);
+        });
+        tabs.addEventListener('keydown', e => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+          e.preventDefault();
+          const next = (e.key === 'ArrowLeft' || e.key === 'Home') ? 'playlists' : 'folders';
+          setLibTab(next);
+          tabs.querySelector(`[data-lib-tab="${next}"]`).focus();
+        });
+        document.querySelectorAll('.lib-panel').forEach(p => p.addEventListener('animationend', () => p.classList.remove('is-entering')));
+        $('btnAddFolderTab').addEventListener('click', openFolderPicker);
+      })();
+
+      /* [Library] Sidebar header: + Add Music and the ⋯ library menu, and the shortcuts sheet */
       function syncLibraryChrome(count) {
         const empty = count === 0;
         document.getElementById('libStart').hidden = !empty;
@@ -13197,10 +13373,11 @@
         function place(btn) {
           const r = btn.getBoundingClientRect();
           const mh = menu.offsetHeight, mw = menu.offsetWidth;
-          let top = r.top - mh - 6;                       // open upward from the footer
-          if (top < 8) top = Math.min(r.bottom + 6, window.innerHeight - mh - 8);
+          let top = r.bottom + 6;                         // drop down from the library header
+          if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
           menu.style.top = Math.max(8, Math.round(top)) + 'px';
-          menu.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - mw - 8)) + 'px';
+          // line its right edge up with the button, so it stays inside the sidebar
+          menu.style.left = Math.max(8, Math.min(Math.round(r.right - mw), window.innerWidth - mw - 8)) + 'px';
           menu.style.right = 'auto';
         }
         function close(refocus) {
