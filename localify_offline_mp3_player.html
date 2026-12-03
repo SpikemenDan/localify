@@ -6380,6 +6380,234 @@
       }
     }
 
+    /* ==========================================================================
+       [Lively sliders] Speed and Sound + Settings sliders share one look:
+       a recessed glass track with a glossy accent fill up to the thumb, a fine
+       scale of dots (small every step, bigger at useful values, biggest at the
+       default), and a jewel-like thumb that grows and glows on hover and drag.
+       --fill-from / --fill-to come from paintRange(), --notches from
+       paintNotches() (data-notch-every / data-notches on the input).
+       ========================================================================== */
+    :is(.speed-popover, .settings-panel) .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.1);
+      --sl-fill-a: color-mix(in srgb, var(--accent) 55%, var(--accent-deep));
+      --sl-fill-m: var(--accent);
+      --sl-fill-b: color-mix(in srgb, var(--accent-hover) 80%, #ffffff);
+      --sl-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12));
+      --sl-thumb: 20px;
+      --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --sl-notch: rgba(var(--fg-rgb), 0.38);
+      --sl-notch-major: rgba(var(--fg-rgb), 0.78);
+      --sl-dot-s: 1.4px;
+      --sl-dot-m: 2.3px;
+      --sl-dot-key: 3.2px;
+      height: 10px;
+      margin: 6px 0;
+      border-radius: var(--radius-full);
+      background:
+        var(--sl-sheen),
+        var(--notches, linear-gradient(transparent, transparent)),
+        linear-gradient(to right,
+          var(--sl-track) var(--fill-from, 0%),
+          var(--sl-fill-a) var(--fill-from, 0%),
+          var(--sl-fill-m) calc((var(--fill-from, 0%) + var(--fill-to, 0%)) / 2),
+          var(--sl-fill-b) var(--fill-to, 0%),
+          var(--sl-track) var(--fill-to, 0%));
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(var(--fg-rgb), 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.05),
+        0 0 0 0 rgba(var(--accent-rgb), 0);
+      transition: box-shadow 220ms ease;
+    }
+
+    /* EQ bands: the 0 dB key dot replaces the old centre line */
+    .settings-panel .eq-band .speed-range-slider {
+      background:
+        var(--sl-sheen),
+        var(--notches, linear-gradient(transparent, transparent)),
+        linear-gradient(to right,
+          var(--sl-track) var(--fill-from, 0%),
+          var(--sl-fill-a) var(--fill-from, 0%),
+          var(--sl-fill-m) calc((var(--fill-from, 0%) + var(--fill-to, 0%)) / 2),
+          var(--sl-fill-b) var(--fill-to, 0%),
+          var(--sl-track) var(--fill-to, 0%));
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active) {
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(var(--fg-rgb), 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.05),
+        0 0 16px rgba(var(--accent-rgb), 0.32);
+    }
+
+    /* Thumb: a white bead with a soft top light, an accent ring and an accent
+       centre that reads as a grip. */
+    :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      width: var(--sl-thumb);
+      height: var(--sl-thumb);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, var(--accent) 0 2.6px, transparent 3.2px),
+        radial-gradient(circle at 50% 28%, #ffffff, #e7e5ef 75%);
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0 rgba(var(--accent-rgb), 0.22), 0 0 0 rgba(var(--accent-rgb), 0);
+      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease, border-width 220ms var(--sl-spring);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--sl-thumb);
+      height: var(--sl-thumb);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, var(--accent) 0 2.6px, transparent 3.2px),
+        radial-gradient(circle at 50% 28%, #ffffff, #e7e5ef 75%);
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0 rgba(var(--accent-rgb), 0.22), 0 0 0 rgba(var(--accent-rgb), 0);
+      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease, border-width 220ms var(--sl-spring);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 6px rgba(var(--accent-rgb), 0.2), 0 0 18px rgba(var(--accent-rgb), 0.6);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-moz-range-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 6px rgba(var(--accent-rgb), 0.2), 0 0 18px rgba(var(--accent-rgb), 0.6);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-webkit-slider-thumb {
+      border-width: 4px;
+      transform: scale(1.3);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 8px rgba(var(--accent-rgb), 0.24), 0 0 24px rgba(var(--accent-rgb), 0.75);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-moz-range-thumb {
+      border-width: 4px;
+      transform: scale(1.3);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 8px rgba(var(--accent-rgb), 0.24), 0 0 24px rgba(var(--accent-rgb), 0.75);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible {
+      outline: none;
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible::-moz-range-thumb {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .speed-popover .speed-range-labels { --thumb: 20px; }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.09);
+      --sl-fill-a: var(--accent);
+      --sl-fill-m: color-mix(in srgb, var(--accent) 88%, #ffffff);
+      --sl-fill-b: color-mix(in srgb, var(--accent) 72%, #ffffff);
+      --sl-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+      --sl-notch: rgba(var(--fg-rgb), 0.3);
+      --sl-notch-major: rgba(var(--fg-rgb), 0.6);
+      box-shadow: inset 0 1px 2px rgba(var(--fg-rgb), 0.18), inset 0 0 0 1px rgba(var(--fg-rgb), 0.05);
+    }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active) {
+      box-shadow: inset 0 1px 2px rgba(var(--fg-rgb), 0.18), inset 0 0 0 1px rgba(var(--fg-rgb), 0.05), 0 0 12px rgba(var(--accent-rgb), 0.3);
+    }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
+      box-shadow: 0 1px 4px rgba(var(--fg-rgb), 0.3);
+    }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
+      box-shadow: 0 1px 4px rgba(var(--fg-rgb), 0.3);
+    }
+
+    @media (pointer: coarse) {
+      :is(.speed-popover, .settings-panel) .speed-range-slider {
+        --sl-thumb: 24px;
+        margin: 12px 0;
+      }
+      .speed-popover .speed-range-labels { --thumb: 24px; }
+    }
+
+    /* Reverb: switch beside the label, amount slider folds open underneath */
+    .speed-popover .reverb-row { gap: 0; }
+    .reverb-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .reverb-value {
+      transition: opacity 200ms ease, transform 280ms var(--sl-spring, ease);
+    }
+    .reverb-value:not(.on) {
+      opacity: 0;
+      transform: translateX(6px);
+    }
+    .reverb-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+    }
+    .reverb-row.rev-on .reverb-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    /* Overflow is clipped for the fold; the side padding (pulled back by the
+       margin) leaves room for the thumb's glow. */
+    .reverb-body-inner {
+      min-height: 0;
+      overflow: hidden;
+      margin: 0 -14px;
+      padding: 0 14px;
+      transition: padding 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .reverb-row.rev-on .reverb-body-inner {
+      padding: 8px 14px 6px;
+    }
+    .reverb-body-inner .speed-range-slider {
+      display: block;
+      width: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :is(.speed-popover, .settings-panel) .speed-range-slider,
+      .reverb-value,
+      .reverb-body,
+      .reverb-body-inner {
+        transition: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
+        transition: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
+        transition: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active)::-webkit-slider-thumb {
+        transform: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active)::-moz-range-thumb {
+        transform: none;
+      }
+    }
+    /* [/Lively sliders] */
+
     /* --- Footer note --- */
     .settings-panel .settings-footer-note {
       display: flex;
@@ -9373,7 +9601,7 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="0.05" value="1" class="speed-range-slider" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="0.05" value="1" class="speed-range-slider" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
@@ -9403,15 +9631,22 @@
                   </span>
                   <button type="button" class="switch" id="pitchToggle" role="switch" aria-checked="true" aria-labelledby="pitchToggleLabel"></button>
                 </div>
-                <div class="pitch-toggle-row reverb-row">
+                <div class="pitch-toggle-row reverb-row" id="reverbRow">
                   <span class="reverb-head">
                     <span class="sp-row-text">
-                      <label for="reverbSlider">Reverb</label>
+                      <span id="reverbLabel">Reverb</span>
                       <span class="sp-hint">Adds the echo of a big room</span>
                     </span>
-                    <span class="reverb-value" id="reverbValue" aria-hidden="true">Off</span>
+                    <span class="reverb-side">
+                      <span class="reverb-value" id="reverbValue" aria-hidden="true">Off</span>
+                      <button type="button" class="switch" id="reverbToggle" role="switch" aria-checked="false" aria-labelledby="reverbLabel" aria-controls="reverbBody"></button>
+                    </span>
                   </span>
-                  <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="5" value="0" aria-valuetext="Off">
+                  <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
+                    <div class="reverb-body-inner">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="5" max="100" step="5" value="50" data-notch-every="5" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -9657,9 +9892,9 @@
             <button type="button" role="radio" data-value="custom" disabled>Custom</button>
           </div>
           <div class="eq-bands" id="setEqBands">
-            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" step="0.5" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" step="0.5" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" step="0.5" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="0.5" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="0.5" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="0.5" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
           </div>
         </div>
 
@@ -9673,7 +9908,7 @@
             <label class="settings-label" for="setCrossfade">Crossfade</label>
             <span class="settings-value" id="setCrossfadeValue">Off</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="1" value="0">
+          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="1" value="0" data-notch-every="1" data-notches="3,6!,9">
         </div>
 
         <div class="settings-row stacked">
@@ -9693,7 +9928,7 @@
             <label class="settings-label" for="setSpeed">Default Playback Speed</label>
             <span class="settings-value" id="setSpeedValue">1x</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="0.05" value="1">
+          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="0.05" value="1" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5">
         </div>
 
         <!-- [Pitch] mirror of the speed-popover toggle -->
@@ -9947,13 +10182,13 @@
 
         <div class="settings-row focus-vol-row">
           <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80" data-notch-every="10" data-notches="25,50!,75">
           <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
         </div>
 
         <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
           <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15" data-notch-every="10" data-notches="25,50!,75">
           <span class="settings-value" id="setFocusDuckValue">15%</span>
         </div>
 
@@ -10553,7 +10788,42 @@
         }
         document.addEventListener('input', e => { if (isPainted(e.target)) paintRange(e.target); }, true);
         document.querySelectorAll('input.speed-range-slider').forEach(paintRange);
+        document.querySelectorAll('input.speed-range-slider[data-notches]').forEach(paintNotches);
       })();
+
+      // [Lively sliders] Notches in three sizes, drawn inside the track:
+      //   data-notch-every="0.25"      small dot at every multiple (the fine scale)
+      //   data-notches="0.5,1!,2"      bigger dot at these values; "!" = key value (the default, biggest dot)
+      // Each sits where the thumb's centre is at that value (the thumb travels
+      // thumb/2 .. 100% - thumb/2) as one radial-gradient layer. Ends get none.
+      function paintNotches(el) {
+        const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
+        if (!(max > min)) return;
+        const eps = (max - min) / 1e6;
+        const marks = new Map();   // value -> 0 small, 1 big, 2 key
+        const every = parseFloat(el.dataset.notchEvery);
+        if (every > 0 && (max - min) / every <= 40) {
+          for (let v = Math.ceil((min - eps) / every) * every; v < max - eps; v += every) {
+            if (v > min + eps) marks.set(+v.toFixed(6), 0);
+          }
+        }
+        String(el.dataset.notches || '').split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
+          const key = s.endsWith('!');
+          const v = parseFloat(key ? s.slice(0, -1) : s);
+          if (v > min + eps && v < max - eps) {
+            [...marks.keys()].forEach(k => { if (Math.abs(k - v) < eps * 10) marks.delete(k); });
+            marks.set(+v.toFixed(6), key ? 2 : 1);
+          }
+        });
+        const sizes = ['var(--sl-dot-s)', 'var(--sl-dot-m)', 'var(--sl-dot-key)'];
+        const colors = ['var(--sl-notch)', 'var(--sl-notch-major)', 'var(--sl-notch-major)'];
+        const layers = [...marks].sort((a, b) => b[1] - a[1]).map(([v, kind]) => {
+          const f = ((v - min) / (max - min)).toFixed(4);
+          const x = `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f})`;
+          return `radial-gradient(${sizes[kind]} at ${x} 50%, ${colors[kind]} 62%, transparent 100%)`;
+        });
+        if (layers.length) el.style.setProperty('--notches', layers.join(', '));
+      }
 
       const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'webm']);
       const MAX_RECENT_FOLDERS = 20;
@@ -15099,7 +15369,7 @@
           if (!Number.isNaN(d)) stepPlaybackSpeed(d);
         });
       }
-      if (dom.btnSpeedReset) dom.btnSpeedReset.addEventListener('click', () => { setPitchReverb(0); setPlaybackSpeed(1, true); });
+      if (dom.btnSpeedReset) dom.btnSpeedReset.addEventListener('click', () => { setReverbOn(false); setPlaybackSpeed(1, true); });
       window.addEventListener('click', (e) => {
         if (dom.speedPopover && dom.speedPopover.classList.contains('visible') &&
             (!dom.speedControlWrap || !dom.speedControlWrap.contains(e.target))) {
@@ -16046,7 +16316,8 @@
       var PITCH_REV_WET_MAX = 0.84;
       var PITCH_REV_DRY_DROP = 0.44;
       var PITCH_REV_OLD_ON = 50;   // what a saved "reverb: true" becomes
-      var pitchCfg = null;   // { pitchWithSpeed, reverb: 0-100 }
+      var PITCH_REV_MIN = 5;       // lowest amount while the switch is on (slider min)
+      var pitchCfg = null;   // { pitchWithSpeed, reverbOn, reverb: 5-100 (kept while off) }
       var pitchFx = null;    // { ctx, revIn, dry, wet, duck, conv, convTimer }
       var pitchIR = null;    // cached impulse response { rate, buffer }
       var pitchDom = null;
@@ -16055,7 +16326,20 @@
         const s = loadJSON(STORAGE_KEYS.PITCH, null) || {};
         let rev = s.reverb === true ? PITCH_REV_OLD_ON : Number(s.reverb);
         if (!Number.isFinite(rev)) rev = 0;
-        return { pitchWithSpeed: s.pitchWithSpeed !== false, reverb: Math.min(100, Math.max(0, Math.round(rev))) };
+        // Older saves had no switch: any amount above 0 meant on.
+        const on = typeof s.reverbOn === 'boolean' ? s.reverbOn : rev > 0;
+        if (rev <= 0) rev = PITCH_REV_OLD_ON;   // switching on later starts from a useful amount
+        return {
+          pitchWithSpeed: s.pitchWithSpeed !== false,
+          reverbOn: on,
+          reverb: Math.min(100, Math.max(PITCH_REV_MIN, Math.round(rev)))
+        };
+      }
+
+      /** The amount actually heard: 0 while the switch is off. */
+      function pitchReverbAmount() {
+        const cfg = pitchSettings();
+        return cfg.reverbOn ? cfg.reverb : 0;
       }
 
       function pitchReverbMix(amount) {
@@ -16107,15 +16391,20 @@
         pitchDom.readout.textContent = readout;
 
         setSwitch(pitchDom.toggle, cfg.pitchWithSpeed);
-        const revText = cfg.reverb > 0 ? `${cfg.reverb}%` : 'Off';
+        const rev = cfg.reverbOn;
+        setSwitch(pitchDom.reverbToggle, rev);
+        pitchDom.reverbRow.classList.toggle('rev-on', rev);
+        pitchDom.reverbBody.inert = !rev;
+        pitchDom.reverbBody.setAttribute('aria-hidden', rev ? 'false' : 'true');
+        const revText = `${cfg.reverb}%`;
         if (+pitchDom.reverb.value !== cfg.reverb) pitchDom.reverb.value = cfg.reverb;
         pitchDom.reverb.setAttribute('aria-valuetext', revText);
-        pitchDom.reverbValue.textContent = revText;
-        pitchDom.reverbValue.classList.toggle('on', cfg.reverb > 0);
+        pitchDom.reverbValue.textContent = rev ? revText : 'Off';
+        pitchDom.reverbValue.classList.toggle('on', rev);
+        paintRange(pitchDom.reverb);
 
         // Speed button shows "+rev" when reverb is on
         const btn = dom.btnSpeed;
-        const rev = cfg.reverb > 0;
         if (rev) btn.textContent = `${+rate.toFixed(2)}x+rev`;
         btn.classList.toggle('pitch-named', rev);
         btn.classList.toggle('modified', rate !== 1 || rev);
@@ -16131,8 +16420,15 @@
       }
 
       function setPitchReverb(amount) {
-        const v = Math.min(100, Math.max(0, Math.round(Number(amount) || 0)));
+        const v = Math.min(100, Math.max(PITCH_REV_MIN, Math.round(Number(amount) || 0)));
         pitchSettings().reverb = v;
+        savePitchSettings();
+        applyPitchReverb();
+        updateSpeedUI();
+      }
+
+      function setReverbOn(on) {
+        pitchSettings().reverbOn = !!on;
         savePitchSettings();
         applyPitchReverb();
         updateSpeedUI();
@@ -16161,7 +16457,7 @@
         fx.revIn = revIn;
         fx.duck = duck;
 
-        const amount = pitchSettings().reverb;
+        const amount = pitchReverbAmount();
         const mix = pitchReverbMix(amount);
         dry.gain.value = mix.dry;
         wet.gain.value = mix.wet;
@@ -16207,7 +16503,7 @@
       function applyPitchReverb() {
         if (!pitchFx) return;   // graph not built yet: buildPitchFocusChain reads the setting
         const { ctx, dry, wet } = pitchFx;
-        const amount = pitchSettings().reverb;
+        const amount = pitchReverbAmount();
         if (amount > 0) {
           const mix = pitchReverbMix(amount);
           pitchEnsureConvolver();
@@ -16218,7 +16514,7 @@
           pfRamp(ctx, dry.gain, 1, 0.25);
           clearTimeout(pitchFx.convTimer);
           pitchFx.convTimer = setTimeout(() => {   // let the tail ring out, then free the convolver
-            if (!pitchFx.conv || pitchSettings().reverb > 0) return;
+            if (!pitchFx.conv || pitchReverbAmount() > 0) return;
             try { pitchFx.revIn.disconnect(pitchFx.conv); pitchFx.conv.disconnect(); } catch (e) {}
             pitchFx.conv = null;
           }, 4000);
@@ -16876,6 +17172,9 @@
           toggle: g('pitchToggle'),
           reverb: g('reverbSlider'),
           reverbValue: g('reverbValue'),
+          reverbToggle: g('reverbToggle'),
+          reverbRow: g('reverbRow'),
+          reverbBody: g('reverbBody'),
           setPitch: g('setPitch')
         };
         focusDom = {
@@ -16900,6 +17199,7 @@
         /* Pitch controls (speed popover + Settings mirror) */
         pitchDom.toggle.addEventListener('click', () => setPitchWithSpeed(!pitchSettings().pitchWithSpeed));
         pitchDom.reverb.addEventListener('input', () => setPitchReverb(pitchDom.reverb.value));
+        pitchDom.reverbToggle.addEventListener('click', () => setReverbOn(!pitchSettings().reverbOn));
         pitchDom.setPitch.addEventListener('click', () => setPitchWithSpeed(!pitchSettings().pitchWithSpeed));
 
         /* Focus popover */
