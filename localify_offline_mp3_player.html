@@ -8992,6 +8992,121 @@
       .tg-grant:hover, .tg-grant:hover svg, .sort-opt:hover .sort-opt-ic, #tgApply:not(:disabled):hover { transform: none; }
     }
     /* [/Tagger look] */
+
+    /* [Song Lab] top-bar button + popover (Tidy + Lyrics with their settings) */
+    .lab-btn { gap: 7px; padding: 0 13px 0 11px; }
+    .lab-btn-text { font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; }
+    .lab-btn svg { color: var(--accent); transform-origin: 50% 50%; }
+    .lab-btn:hover svg, .lab-btn[aria-expanded="true"] svg { animation: labTwinkle 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes labTwinkle {
+      0% { transform: scale(1) rotate(0); }
+      40% { transform: scale(1.22) rotate(-14deg); }
+      70% { transform: scale(0.94) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .lab-pop { width: 340px; }
+    .lab-actions { display: grid; gap: 8px; }
+    .lab-act {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; min-height: 58px; padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(var(--fg-rgb), 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font: inherit; text-align: left; white-space: normal; cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform 180ms ease;
+    }
+    .lab-act:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.1); border-color: rgba(var(--accent-rgb), 0.45); }
+    .lab-act:active:not(:disabled) { transform: scale(0.98); }
+    .lab-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lab-act:disabled { opacity: 0.5; cursor: default; }
+    .lab-act-ico {
+      flex: 0 0 36px; width: 36px; height: 36px;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent);
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lab-act:hover:not(:disabled) .lab-act-ico { transform: scale(1.08) rotate(-6deg); }
+    .lab-act-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .lab-act-text b { font-size: 13.5px; font-weight: 700; }
+    .lab-act-text small { font-size: 12px; color: var(--fp-hint); line-height: 1.3; }
+    .lab-act .kbd { flex-shrink: 0; }
+    .lab-pop .lab-set { margin: 0 -14px; }
+    .lab-pop .lab-set + .lab-set { margin-top: -12px; }
+    .lab-pop .lab-set:last-child { margin-bottom: -14px; }
+    .lab-pop .lab-set:not(:last-child) > .focus-alarm-sum { border-radius: 0; }
+    .lab-pop .segmented { width: 100%; }
+    .lab-pop .segmented button { flex: 1; }
+    .lab-pop .tg-model-row [hidden] { display: none !important; }
+    .lab-pop .settings-row:not(.stacked) > .btn-secondary { flex-shrink: 0; }
+    @media (max-width: 1100px) {
+      .lab-btn { padding: 0; width: 38px; }
+      .lab-btn-text { display: none; }
+    }
+    @media (max-width: 768px) {
+      .lab-btn { margin-left: auto; }
+      .lab-btn + .focus-btn { margin-left: 0; }
+      .sleep-indicator:not([hidden]) ~ .lab-btn { margin-left: 0; }
+      .lab-pop { left: auto; width: min(360px, calc(100vw - 24px)); }
+    }
+    /* Phones: five round keys share the bar with search, so tighten them up */
+    @media (max-width: 480px) {
+      .topbar { column-gap: 8px; padding-left: 12px; padding-right: 12px; }
+      .topbar > .lab-btn, .topbar > .focus-btn, .topbar > .settings-btn, .topbar > .lp-chip {
+        width: 36px; min-width: 36px; height: 36px; padding: 0;
+      }
+      .lab-pop .tg-model-row { flex-wrap: wrap; }
+      .lab-pop .tg-model-row .settings-hint { flex: 1 1 100%; }
+    }
+    @media (max-width: 360px) {
+      .topbar { column-gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lab-btn:hover svg, .lab-btn[aria-expanded="true"] svg { animation: none; }
+      .lab-act, .lab-act-ico { transition: none; }
+      .lab-act:hover:not(:disabled) .lab-act-ico { transform: none; }
+    }
+
+    /* [Update check] Settings footer: live "Updated …" stamp + Check for Updates */
+    .set-update {
+      display: flex; align-items: center; gap: 12px;
+      margin: 18px 0 6px; padding: 12px 12px 12px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.13), rgba(var(--accent-rgb), 0.03) 60%, transparent);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
+      transition: border-color 300ms ease;
+    }
+    .su-orb { position: relative; flex: 0 0 12px; width: 12px; height: 12px; }
+    .su-orb::before, .su-orb > span { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); }
+    .su-orb::before { animation: suPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .su-orb > span { box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+    @keyframes suPing { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+    .su-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .su-when { font-size: 13.5px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .su-status { font-size: 12px; color: var(--text-secondary); transition: color 200ms ease; }
+    .su-btn { flex-shrink: 0; gap: 7px; }
+    .su-btn svg { flex-shrink: 0; transition: transform 500ms ease; }
+    .su-btn:hover svg { transform: rotate(180deg); }
+    .set-update[data-state="checking"] .su-btn svg { animation: suSpin 0.8s linear infinite; }
+    .set-update[data-state="checking"] .su-orb::before { animation-duration: 0.9s; }
+    .set-update[data-state="ok"] .su-status { color: var(--accent); }
+    .set-update[data-state="new"] { border-color: var(--accent); }
+    .set-update[data-state="new"] .su-status { color: var(--accent); font-weight: 650; }
+    .set-update[data-state="error"] { border-color: rgba(233, 20, 41, 0.4); }
+    .set-update[data-state="error"] .su-status { color: var(--danger); }
+    .set-update[data-state="error"] .su-orb > span, .set-update[data-state="error"] .su-orb::before { background: var(--danger); }
+    @keyframes suSpin { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) {
+      .set-update { flex-wrap: wrap; }
+      .su-btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .su-orb::before, .set-update[data-state="checking"] .su-btn svg { animation: none; }
+      .su-btn:hover svg { transform: none; }
+    }
+    /* [/Song Lab] [/Update check] */
   </style>
 </head>
 <body>
@@ -9407,6 +9522,11 @@
         <button type="button" class="sleep-indicator" id="sleepIndicator" hidden title="Sleep timer active (click to change)" aria-label="Sleep Timer Active">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           <span id="sleepIndicatorText">30:00</span>
+        </button>
+        <!-- [Song Lab] Tidy + Lyrics in one place -->
+        <button type="button" class="focus-btn lab-btn" id="labBtn" title="Song Lab: tidy tags and lyrics" aria-label="Song Lab" aria-haspopup="dialog" aria-expanded="false" aria-controls="labPop">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 11 8l4.5 1.5L11 11l-1.5 4.5L8 11 3.5 9.5 8 8z"></path><path d="M18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z"></path><path d="M17 3.5v3M15.5 5h3"></path></svg>
+          <span class="lab-btn-text">Song Lab</span>
         </button>
         <!-- [Focus] Lock-in timer button / countdown chip -->
         <button type="button" class="focus-btn" id="focusBtn" title="Lock-in focus timer (T)" aria-label="Lock-in focus timer" aria-haspopup="dialog" aria-expanded="false" aria-controls="focusPop">
@@ -10125,39 +10245,52 @@
       </section>
       <!-- [/Backup] -->
 
-      <!-- [PWA] Install as an app -->
-      <section class="settings-section" aria-labelledby="setAppTitle">
-        <h3 class="settings-section-title" id="setAppTitle" data-chip="App"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="11" y1="18" x2="13" y2="18"></line></svg></span>App</h3>
-        <div class="settings-row">
-          <span class="settings-label">Install Localify<span class="settings-hint" id="pwaInstallHint">Open Localify from its web address to install it.</span></span>
-          <button type="button" class="btn-primary" id="pwaInstallBtn" hidden>Install App</button>
-        </div>
-        <!-- [Update check] -->
-        <div class="settings-row">
-          <span class="settings-label" id="setUpdateCheckLabel">Check for Updates<span class="settings-hint" id="setUpdateCheckHint">Downloaded copies check once a day. Nothing about you or your music is sent.</span></span>
-          <button type="button" class="switch" id="setUpdateCheck" role="switch" aria-checked="true" aria-labelledby="setUpdateCheckLabel"></button>
-        </div>
-      </section>
-      <!-- [/PWA] -->
 
-      <!-- [Lyrics] settings -->
-      <section class="settings-section" id="setLyrics" aria-labelledby="setLyricsTitle">
-        <h3 class="settings-section-title" id="setLyricsTitle" data-chip="Lyrics"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg></span>Lyrics</h3>
-        <div class="settings-row">
-          <span class="settings-label" id="setLyOnlineLabel">Find Lyrics Online<span class="settings-hint">Lyrics (Y) come from lrclib.net. Only title, artist, album and length are sent, never files or audio. Also needs Look Up Songs Online.</span></span>
-          <button type="button" class="switch" id="setLyOnline" role="switch" aria-checked="true" aria-labelledby="setLyOnlineLabel"></button>
-        </div>
-        <div class="settings-row">
-          <span class="settings-label" id="setLyCacheLabel">Saved Lyrics<span class="settings-hint" id="setLyCacheHint">Kept on this device for offline use. A .lrc file or tagged lyrics come first and are never sent.</span></span>
-          <button type="button" class="btn-secondary" id="setLyClear">Clear</button>
-        </div>
-      </section>
-      <!-- [/Lyrics] settings -->
 
-      <!-- [AI Tagger] Tidy names & tags -->
-      <section class="settings-section" aria-labelledby="setTaggerTitle">
-        <h3 class="settings-section-title" id="setTaggerTitle" data-chip="Tidy"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6-4.6-1.9 4.6-1.9z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>Tidy Names &amp; Tags</h3>
 
+      <!-- [Update check] Last updated stamp + Check for Updates -->
+      <div class="set-update" id="setUpdate" aria-live="polite">
+        <span class="su-orb" aria-hidden="true"><span></span></span>
+        <span class="su-text">
+          <span class="su-when" id="suWhen">Localify</span>
+          <span class="su-status" id="suStatus">Settings are saved on this device.</span>
+        </span>
+        <button type="button" class="btn-secondary su-btn" id="suCheck">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+          <span>Check for Updates</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+  <!-- [/Settings] panel -->
+
+  <!-- [Song Lab] popover: Tidy and Lyrics, with their settings -->
+  <div class="focus-pop lab-pop" id="labPop" role="dialog" aria-label="Song Lab" hidden>
+    <div class="focus-pop-head">
+      <span class="focus-pop-title">Song Lab</span>
+      <button type="button" class="focus-pop-close" id="labPopClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="lab-actions">
+      <button type="button" class="lab-act" id="labTidy">
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
+        <span class="lab-act-text"><b>Tidy Names &amp; Tags</b><small id="labTidyHint">Fix titles, artists and covers for the songs shown</small></span>
+      </button>
+      <button type="button" class="lab-act" id="labLyrics">
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
+        <span class="lab-act-text"><b>Lyrics</b><small id="labLyricsHint">Words for the song that's playing</small></span>
+        <span class="kbd" aria-hidden="true">Y</span>
+      </button>
+    </div>
+
+    <details class="focus-alarm lab-set" id="labTidySet">
+      <summary class="focus-alarm-sum">
+        <span class="focus-alarm-title">Tidy Settings</span>
+        <span class="focus-alarm-name">Names, AI, lookups</span>
+        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <div class="focus-alarm-body">
         <div class="settings-row stacked">
           <label class="settings-label" for="setTgTemplate">File Name Template<span class="settings-hint">Use {artist}, {title}, {album}, {year}, {genre}, {track}. The extension is kept.</span></label>
           <input type="text" class="tg-settings-input" id="setTgTemplate" spellcheck="false" autocomplete="off" maxlength="120" aria-describedby="setTgExample">
@@ -10209,13 +10342,30 @@
           <span class="settings-label" id="setAfApplyLabel">Auto-Apply to Files<span class="settings-hint">Writes details into the files, only in folders you've allowed. Undo from Tidy Names &amp; Tags.</span></span>
           <button type="button" class="switch" id="setAfApply" role="switch" aria-checked="false" aria-labelledby="setAfApplyLabel"></button>
         </div>
-      </section>
-      <!-- [/AI Tagger] -->
+      
+      </div>
+    </details>
 
-      <p class="settings-footer-note">Settings are saved on this device.</p>
-    </div>
-  </aside>
-  <!-- [/Settings] panel -->
+    <details class="focus-alarm lab-set" id="labLyricsSet">
+      <summary class="focus-alarm-sum">
+        <span class="focus-alarm-title">Lyrics Settings</span>
+        <span class="focus-alarm-name">Online, saved</span>
+        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <div class="focus-alarm-body" id="setLyrics">
+        <div class="settings-row">
+          <span class="settings-label" id="setLyOnlineLabel">Find Lyrics Online<span class="settings-hint">Lyrics (Y) come from lrclib.net. Only title, artist, album and length are sent, never files or audio. Also needs Look Up Songs Online.</span></span>
+          <button type="button" class="switch" id="setLyOnline" role="switch" aria-checked="true" aria-labelledby="setLyOnlineLabel"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label" id="setLyCacheLabel">Saved Lyrics<span class="settings-hint" id="setLyCacheHint">Kept on this device for offline use. A .lrc file or tagged lyrics come first and are never sent.</span></span>
+          <button type="button" class="btn-secondary" id="setLyClear">Clear</button>
+        </div>
+      
+      </div>
+    </details>
+  </div>
+  <!-- [/Song Lab] -->
 
   <!-- [Focus] Lock-in timer popover + time's-up alert -->
   <div class="focus-pop" id="focusPop" role="dialog" aria-label="Lock-in focus timer" hidden>
@@ -17341,6 +17491,7 @@
         if (!focusDom || isFocusPopOpen()) return;
         if (focusRun && focusRun.ringing) { showFocusAlert(); return; }
         toggleSpeedPopover(false);
+        if (window.SongLab) SongLab.close(false);
         focusReturnFocus = document.activeElement;
         focusDom.custom.value = focusSettings().minutes;
         updateFocusUI();
@@ -20713,9 +20864,7 @@
         });
         el.templateBtn.addEventListener('click', () => {
           el.dialog.close();
-          openSettings();
-          const input = $('setTgTemplate');
-          if (input) { input.scrollIntoView({ block: 'center' }); input.focus(); }
+          SongLab.open({ section: 'tidy', focus: '#setTgTemplate' });
         });
 
         /* ---------------- Used by auto-fill ---------------- */
@@ -22371,6 +22520,78 @@ self.onmessage = async (e) => {
         if (state.currentTrackId) Tagger.openForTrack(state.currentTrackId, e.currentTarget);
       });
       $('btnTidyHero').addEventListener('click', (e) => Tagger.openForShown(e.currentTarget));
+
+      /* [Song Lab] One top-bar popover for changing songs: Tidy names & tags and
+         Lyrics, with both their settings folded in underneath (like the alarm's). */
+      const SongLab = (() => {
+        const btn = $('labBtn'), pop = $('labPop');
+        const tidySet = $('labTidySet'), lySet = $('labLyricsSet');
+        const lyBtn = $('labLyrics'), lyHint = $('labLyricsHint');
+        let returnFocus = null, modelChecked = false;
+        const isOpen = () => !pop.hidden;
+        function place() {
+          const r = btn.getBoundingClientRect();
+          const top = Math.round(r.bottom + 8);
+          pop.style.top = `${top}px`;
+          pop.style.maxHeight = `${Math.max(160, window.innerHeight - top - 12)}px`;
+          pop.style.right = window.innerWidth <= 768 ? '' : `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
+        }
+        function syncAll() {
+          try { Lyrics.syncSettings(); } catch (e) { /* not set up yet */ }
+          try { Tagger.syncSettings(); } catch (e) {}
+          try { AcoustID.syncSettings(); } catch (e) {}
+          const off = $('btnLyrics').disabled;
+          lyBtn.disabled = off;
+          lyHint.textContent = off ? 'Play a song first' : 'Words for the song that’s playing';
+        }
+        function open(opts) {
+          opts = opts || {};
+          if (!isOpen()) {
+            if (typeof closeFocusPop === 'function') closeFocusPop(false);
+            toggleSpeedPopover(false);
+            returnFocus = document.activeElement;
+            syncAll();
+            tidySet.open = opts.section === 'tidy';
+            lySet.open = opts.section === 'lyrics';
+            pop.scrollTop = 0;
+            pop.hidden = false;
+            place();
+            btn.setAttribute('aria-expanded', 'true');
+          } else {
+            if (opts.section === 'tidy') tidySet.open = true;
+            if (opts.section === 'lyrics') lySet.open = true;
+          }
+          const sec = opts.section === 'tidy' ? tidySet : opts.section === 'lyrics' ? lySet : null;
+          const f = opts.focus ? pop.querySelector(opts.focus) : null;
+          if (sec) sec.scrollIntoView({ block: 'nearest' });
+          if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+          else (sec ? sec.querySelector('summary') : $('labTidy')).focus();
+        }
+        function close(restore) {
+          if (!isOpen()) return;
+          pop.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+          if (restore !== false && pop.contains(document.activeElement)) {
+            const r = returnFocus;
+            (r && r !== document.body && document.contains(r) ? r : btn).focus();
+          }
+          returnFocus = null;
+        }
+        btn.addEventListener('click', () => (isOpen() ? close() : open()));
+        $('labPopClose').addEventListener('click', () => close());
+        $('labTidy').addEventListener('click', () => { close(false); Tagger.openForShown(btn); });
+        lyBtn.addEventListener('click', () => { close(false); Lyrics.open(); });
+        tidySet.addEventListener('toggle', () => {
+          if (tidySet.open && !modelChecked) { modelChecked = true; try { Tagger.syncModelInfo(); } catch (e) {} }
+        });
+        pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+        document.addEventListener('pointerdown', (e) => {
+          if (isOpen() && !pop.contains(e.target) && !btn.contains(e.target) && !e.target.closest('.ask-confirm, dialog')) close(false);
+        });
+        window.addEventListener('resize', () => { if (isOpen()) place(); });
+        return { open, close, isOpen };
+      })();
+      window.SongLab = SongLab;
 
 
       /* ========================================================================
@@ -24135,7 +24356,7 @@ self.onmessage = async (e) => {
           const a = e.target.closest('[data-ly]');
           if (!a) return;
           if (a.dataset.ly === 'retry') scheduleLoad(true);
-          if (a.dataset.ly === 'settings') { close(false); openSettings({ section: 'setLyrics' }); }
+          if (a.dataset.ly === 'settings') { close(false); SongLab.open({ section: 'lyrics' }); }
         });
 
         /* ---------------- Open / close ---------------- */
@@ -25422,7 +25643,7 @@ self.onmessage = async (e) => {
         }
         var active = LP.active, data = entries[0].data;
         if (mode === 'replace') {
-          if (!await askConfirm({ title: 'Replace “' + active.name + '”?', body: 'Its current liked songs, settings and history are overwritten by this backup. This can't be undone.', ok: 'Replace' })) return;
+          if (!await askConfirm({ title: 'Replace “' + active.name + '”?', body: 'Its current liked songs, settings and history are overwritten by this backup. This can’t be undone.', ok: 'Replace' })) return;
           pausePlayers();
           if (!LP.writeData(active.id, data, true)) throw new Error('Not enough storage space to import everything.');
           reloadWith('Backup restored into ' + active.name);
@@ -25521,13 +25742,15 @@ self.onmessage = async (e) => {
           document.head.appendChild(link);
         }
 
+        function installHint() {
+          if (standalone) return 'Installed. You\'re using it as an app.';
+          if (!isHttp) return 'Open it from its web address (your GitHub Pages link) to install it.';
+          if (isIOS) return 'In Safari, tap Share, then “Add to Home Screen”.';
+          return 'Use your browser\'s menu: “Install App” or “Add to Home Screen”.';
+        }
         function updateUI() {
-          btn.hidden = !deferredPrompt;
-          if (standalone) hint.textContent = 'Installed. You\'re using it as an app.';
-          else if (deferredPrompt) hint.textContent = 'Add it to your home screen or desktop. Works offline; songs stay on your device.';
-          else if (!isHttp) hint.textContent = 'Open it from its web address (your GitHub Pages link) to install it.';
-          else if (isIOS) hint.textContent = 'In Safari, tap Share, then “Add to Home Screen”.';
-          else hint.textContent = 'Use your browser\'s menu: “Install App” or “Add to Home Screen”.';
+          if (btn) btn.hidden = !deferredPrompt;
+          if (hint) hint.textContent = deferredPrompt ? 'Add it to your home screen or desktop. Works offline; songs stay on your device.' : installHint();
         }
 
         window.addEventListener('beforeinstallprompt', function (e) {
@@ -25549,17 +25772,19 @@ self.onmessage = async (e) => {
             p.prompt();
             p.userChoice.then(updateUI, updateUI);
           } else {
-            openSettingsAt('setAppTitle');
+            toast(installHint());
           }
         }
-        btn.addEventListener('click', install);
+        if (btn) btn.addEventListener('click', install);
         updateUI();
 
         // Service worker + update flow: a new deploy installs a new worker that waits;
         // we show "A new version is ready → Reload", and reload once it takes over.
+        var swApi = null;   // [Update check] lets Check for Updates ask the worker
         if (isHttp && 'serviceWorker' in navigator) {
           var bar = $('pwaUpdate'), wantReload = false, reloading = false, reg = null;
           var showUpdate = function () { bar.hidden = false; };
+          swApi = { reg: function () { return reg; }, show: showUpdate };
           $('pwaUpdateReload').addEventListener('click', function () {
             wantReload = true;
             if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -25600,26 +25825,88 @@ self.onmessage = async (e) => {
           var K_SEEN = 'localify_update_latest_v1';        // last version.json we got
           var K_HIDE = 'localify_update_dismissed_v1';     // version the user closed
           var DAY = 24 * 60 * 60 * 1000;
-          var bar = $('appUpdate'), sw = $('setUpdateCheck'), hintEl = $('setUpdateCheckHint');
+          var bar = $('appUpdate');
           var build = typeof LOCALIFY_BUILD === 'string' ? LOCALIFY_BUILD : 'dev';
           var buildDate = typeof LOCALIFY_BUILD_DATE === 'string' ? Date.parse(LOCALIFY_BUILD_DATE) : NaN;
           var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
           var set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
-          var isOn = function () { return get(K_ON) !== 'off'; };
+          var isOn = function () { return true; };   // the old on/off switch is gone; K_ON is no longer read
+          void K_ON;
+
+          /* ---- Settings footer: a live "Updated …" stamp + Check for Updates ---- */
+          var su = { wrap: $('setUpdate'), when: $('suWhen'), status: $('suStatus'), btn: $('suCheck') };
+          var stamp = !isNaN(buildDate) ? buildDate : Date.parse(document.lastModified);
+          var isDev = build === 'dev';
+          function ago(t) {
+            var s = Math.max(0, (Date.now() - t) / 1000);
+            if (s < 45) return 'just now';
+            if (s < 3600) return Math.round(s / 60) + ' min ago';
+            if (s < 86400) { var h = Math.round(s / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
+            var d = Math.round(s / 86400);
+            if (d === 1) return 'yesterday';
+            if (d < 30) return d + ' days ago';
+            return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+          }
+          var note = '';   // the last check's result, until the next render tick replaces "Checked …"
+          function renderStamp() {
+            if (!su.wrap) return;
+            if (isNaN(stamp)) su.when.textContent = isDev ? 'Development copy' : 'Localify';
+            else su.when.textContent = (isDev ? 'Dev copy · edited ' : 'Updated ') + ago(stamp);
+            if (!isNaN(stamp)) su.when.title = new Date(stamp).toLocaleString();
+            if (su.wrap.dataset.state === 'checking') return;
+            var last = Number(get(K_LAST)) || 0;
+            su.status.textContent = note || (last ? 'Last checked ' + ago(last) : 'Settings are saved on this device.');
+          }
+          function finish(state, text) {
+            su.wrap.dataset.state = state;
+            su.btn.disabled = false;
+            note = text;
+            renderStamp();
+            setTimeout(function () { if (su.wrap.dataset.state === state) { su.wrap.dataset.state = ''; note = ''; renderStamp(); } }, 8000);
+          }
+          function checkNow() {
+            if (su.wrap.dataset.state === 'checking') return;
+            if (!navigator.onLine) { finish('error', 'You\'re offline. Try again once you\'re connected.'); return; }
+            su.wrap.dataset.state = 'checking';
+            su.btn.disabled = true;
+            su.status.textContent = 'Checking…';
+            var t0 = Date.now();
+            var done = function (state, text) {   // keep the spinner up long enough to see
+              setTimeout(function () { set(K_LAST, String(Date.now())); finish(state, text); }, Math.max(0, 700 - (Date.now() - t0)));
+            };
+            var r = swApi && swApi.reg();
+            if (r) {
+              r.update().then(function () {
+                if (r.waiting && navigator.serviceWorker.controller) { swApi.show(); done('new', 'A new version is ready. Reload from the bar below.'); }
+                else if (r.installing) done('new', 'A new version is downloading. A bar will offer to reload.');
+                else done('ok', 'You\'re on the latest version.');
+              }).catch(function () { done('error', 'Couldn\'t reach the update server.'); });
+              return;
+            }
+            if (isDev && !isHttp) { done('ok', 'This is a development copy, so there\'s nothing to update.'); return; }
+            fetch((isHttp ? '' : SITE) + 'version.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (res) { return res.ok ? res.json() : null; })
+              .then(function (data) {
+                var info = parse(data);
+                if (!info) { done('error', 'Couldn\'t read the latest version.'); return; }
+                set(K_SEEN, JSON.stringify(info));
+                set(K_HIDE, null);   // asking again brings back a bar you closed
+                if (isHttp) {
+                  if (isDev || info.version === build) done('ok', 'You\'re on the latest version.');
+                  else done('new', 'A new version is out. Reload the page to get it.');
+                } else if (isNewer(info)) { show(info); done('new', 'A new version is out. Get it from the bar below.'); }
+                else done('ok', 'You\'re on the latest version.');
+              })
+              .catch(function () { done('error', 'Couldn\'t reach the update server.'); });
+          }
+          if (su.wrap) {
+            su.btn.addEventListener('click', checkNow);
+            renderStamp();
+            setInterval(renderStamp, 30000);
+          }
 
           // Installed / web copies update through the service worker instead.
-          if (isHttp) {
-            sw.hidden = true;
-            hintEl.textContent = 'Updates arrive automatically. A bar offers to reload when one is out.';
-            return;
-          }
-          sw.setAttribute('aria-checked', String(isOn()));
-          sw.addEventListener('click', function () {
-            var on = !isOn();
-            set(K_ON, on ? null : 'off');
-            sw.setAttribute('aria-checked', String(on));
-            if (on) check(); else bar.hidden = true;
-          });
+          if (isHttp) return;
 
           function isNewer(info) {
             if (!info || info.version === build || info.version === get(K_HIDE)) return false;
