@@ -6412,12 +6412,12 @@
       --sl-key-dot: rgba(var(--fg-rgb), 0.75);
       --sl-key-r: 3.5px;
       --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --sl-tick-s: rgba(var(--fg-rgb), 0.22);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.2);
       --sl-tick-m: rgba(var(--fg-rgb), 0.42);
       --sl-tick-w-s: 1px;
       --sl-tick-w-m: 1.5px;
-      --sl-tick-h-s: 6px;
-      --sl-tick-h-m: 10px;
+      --sl-tick-h-s: 5px;
+      --sl-tick-h-m: 8px;
       height: max(var(--sl-thumb), 14px);
       margin: 4px 0;
       border-radius: 0;
@@ -6436,8 +6436,6 @@
       background-position: center;
       background-repeat: no-repeat;
     }
-
-    #reverbSlider { --sl-tick-h-s: 5px; --sl-tick-h-m: 7px; }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-track {
       background: transparent;
@@ -9702,7 +9700,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-floor="5" data-snap="5" data-precision="0" data-unit="%" data-chip="row:reverbValue" value="50" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-floor="5" data-snap="5" data-precision="0" data-unit="%" data-chip="row:reverbValue" value="50" data-notch-every="5" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
@@ -9950,9 +9948,9 @@
             <button type="button" role="radio" data-value="custom" disabled>Custom</button>
           </div>
           <div class="eq-bands" id="setEqBands">
-            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="3" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="3" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="3" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
           </div>
         </div>
 
@@ -10240,13 +10238,13 @@
 
         <div class="settings-row focus-vol-row">
           <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="80" data-notch-every="10" data-notches="50">
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="80" data-notch-every="5" data-notches="25,50,75">
           <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
         </div>
 
         <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
           <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="15" data-notch-every="10" data-notches="50">
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="15" data-notch-every="5" data-notches="25,50,75">
           <span class="settings-value" id="setFocusDuckValue">15%</span>
         </div>
 
