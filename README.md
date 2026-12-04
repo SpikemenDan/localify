@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A music player for the songs already on your device.</b><br>
-  No account, no uploads, no streaming. Works offline.
+  No account needed, no streaming. Works offline.
 </p>
 
 ---
@@ -18,6 +18,7 @@
 - [Tidy Names & Tags (AI)](#tidy-names--tags-ai)
 - [Lock-in focus timer](#lock-in-focus-timer)
 - [Profiles and backups](#profiles-and-backups)
+- [Send songs between your devices](#send-songs-between-your-devices)
 - [Install it as an app](#install-it-as-an-app)
 - [Breadboard player (ESP32)](#breadboard-player-esp32)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -110,6 +111,18 @@ Everything is stored in your browser on this device, never on a server. Clearing
 
 ---
 
+## Send songs between your devices
+
+Got an MP3 on your phone you want on your PC? Make a free account in **Settings → Account & Transfer** (email and password), sign in on both devices, and press **Choose Songs to Send**.
+
+- If the other device has Localify open, the song goes **straight to it**. Nothing is stored online.
+- If it isn't open, the song waits in your private **inbox** and your PC picks it up the next time it opens Localify, then the online copy is deleted.
+- Sent songs show up in **All Tracks** under the folder **Received**.
+
+You only need internet while sending. Accounts are optional: everything else in Localify works without one. Hosting your own copy? See [docs/ACCOUNTS.md](docs/ACCOUNTS.md) to switch accounts on.
+
+---
+
 ## Install it as an app
 
 If Localify is published at a web address, you can install it so it opens like a normal app, even offline.
@@ -181,7 +194,8 @@ When you pick more than one song, a bar at the bottom lets you play them, queue 
 
 ## Privacy
 
-- 🎧 **Your music never leaves your device.** Nothing is uploaded, ever.
+- 🎧 **Your music never leaves your device** unless you send it. Without an account nothing is uploaded, ever.
+- 📲 **Sending songs (optional account)** goes straight from one of your devices to another when both are online. Otherwise the file waits in your account's private inbox (Supabase) until your other device collects it, and is then deleted. Passwords are handled by Supabase and stored only as a hash.
 - 💾 **Your likes, settings and profiles** stay in your browser on this device.
 - 🌐 **Online lookups** send only a song's title and artist text to MusicBrainz and iTunes. No file names, folders or audio are sent. You can turn this off.
 - 🎤 **Lyrics lookups** send only a song's title, artist, album text and length to LRCLIB (lrclib.net), and only when you open the lyrics panel. `.lrc` files and lyrics in your tags are never sent. Turn it off with **Settings → Lyrics → Find Lyrics Online**.

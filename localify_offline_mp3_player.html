@@ -7,11 +7,11 @@
   <!-- [PWA] Installable-app metadata. The manifest <link> is added by the [PWA] script only on
        http(s), so opening this file straight from disk (file://) doesn't log a CORS error. -->
   <!-- [Launch] Link previews when the site address is shared (chat apps, social posts). -->
-  <meta name="description" content="A music player for the songs already on your device. No account, no uploads. Works offline.">
+  <meta name="description" content="A music player for the songs already on your device. No account needed. Works offline.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Localify">
   <meta property="og:title" content="Localify — Offline Music Player">
-  <meta property="og:description" content="A music player for the songs already on your device. No account, no uploads. Works offline.">
+  <meta property="og:description" content="A music player for the songs already on your device. No account needed. Works offline.">
   <meta property="og:url" content="https://spikemendan.github.io/localify/">
   <meta property="og:image" content="https://spikemendan.github.io/localify/icons/icon-512.png">
   <meta property="og:image:width" content="512">
@@ -48,7 +48,8 @@
       var REMEMBER_KEY = 'localify_remember_profile_v1';    // profile id picked with "remember me"
       var SESSION_KEY = 'localify_session_profile_v1';      // sessionStorage: this tab's choice
       var GLOBAL_KEYS = [PROFILES_KEY, REMEMBER_KEY];
-      var ACCENTS = ['green', 'blue', 'purple', 'pink', 'orange', 'teal'];
+      var ACCENTS = ['orange', 'sky', 'green', 'yellow', 'blue', 'vermillion', 'purple', 'silver'];
+      var ACCENT_ALIAS = { pink: 'purple', teal: 'sky' };   // older accents -> nearest Okabe-Ito one
       var LEGACY_FOLDER_DB = 'localify_folders';
 
       var ls = null;
@@ -66,7 +67,7 @@
         return out;
       }
       function newId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-      function cleanAccent(a) { return ACCENTS.indexOf(a) >= 0 ? a : 'green'; }
+      function cleanAccent(a) { a = ACCENT_ALIAS[a] || a; return ACCENTS.indexOf(a) >= 0 ? a : 'green'; }
 
       function loadRegistry() {
         var r = read(PROFILES_KEY);
@@ -115,6 +116,7 @@
 
       var api = {
         ACCENTS: ACCENTS,
+        cleanAccent: cleanAccent,
         storageAvailable: !!ls,
         migrated: migrated,
         needsPicker: needsPicker,
@@ -224,9 +226,10 @@
         var s = JSON.parse(localStorage.getItem(K('localify_appearance_v1')));
         if (s && typeof s === 'object') {
           mode = s.mode || mode; accent = s.accent || accent; density = s.density || density;
+          accent = { pink: 'purple', teal: 'sky' }[accent] || accent;   // older accents
         } else {
           var legacy = { emerald: ['dark', 'green'], light: ['light', 'green'], ocean: ['dark', 'blue'],
-            sunset: ['dark', 'orange'], violet: ['dark', 'purple'], rose: ['dark', 'pink'] }[JSON.parse(localStorage.getItem(K('localify_theme_v1')))];
+            sunset: ['dark', 'orange'], violet: ['dark', 'purple'], rose: ['dark', 'purple'] }[JSON.parse(localStorage.getItem(K('localify_theme_v1')))];
           if (legacy) { mode = legacy[0]; accent = legacy[1]; }
         }
       } catch (e) { /* no storage */ }
@@ -246,10 +249,10 @@
       --bg-elevated: #181818;
       --bg-highlight: #282828;
       --bg-press: #333333;
-      --accent: #1DB954;
-      --accent-hover: #1ed760;
-      --accent-deep: #0b5c28;
-      --accent-rgb: 29, 185, 84;
+      --accent: #009E73;
+      --accent-hover: #2eaf8c;
+      --accent-deep: #003c2c;
+      --accent-rgb: 0, 158, 115;
       --on-accent: #000000;
       --accent-dim: rgba(var(--accent-rgb), 0.16);
       --text-primary: #ffffff;
@@ -301,7 +304,7 @@
 
     /* ==========================================================================
        [Settings] Appearance: Mode × Accent
-       <html data-mode="dark|light" data-accent="green|blue|purple|pink|orange|teal">
+       <html data-mode="dark|light" data-accent="orange|sky|green|yellow|blue|vermillion|purple|silver">
        :root above is the dark base (with green as a no-JS fallback). Accent
        blocks are plain [data-accent] selectors so a swatch element can carry
        its own data-accent and preview that accent in the current mode.
@@ -330,21 +333,27 @@
       color-scheme: light;
     }
 
-    /* Dark-mode accents: bright, black text on top */
-    [data-accent="green"]  { --accent: #1DB954; --accent-hover: #1ed760; --accent-deep: #0b5c28; --accent-rgb: 29, 185, 84;   --on-accent: #000000; }
-    [data-accent="blue"]   { --accent: #4aa8ff; --accent-hover: #6cb9ff; --accent-deep: #0f3a6b; --accent-rgb: 74, 168, 255;  --on-accent: #000000; }
-    [data-accent="purple"] { --accent: #b18cff; --accent-hover: #c3a6ff; --accent-deep: #45238f; --accent-rgb: 177, 140, 255; --on-accent: #000000; }
-    [data-accent="pink"]   { --accent: #ff5c8a; --accent-hover: #ff7da1; --accent-deep: #7a1035; --accent-rgb: 255, 92, 138;  --on-accent: #000000; }
-    [data-accent="orange"] { --accent: #ff8a4c; --accent-hover: #ffa06b; --accent-deep: #7a2e10; --accent-rgb: 255, 138, 76;  --on-accent: #000000; }
-    [data-accent="teal"]   { --accent: #2dd4bf; --accent-hover: #5eead4; --accent-deep: #0f5c55; --accent-rgb: 45, 212, 191;  --on-accent: #000000; }
+    /* Dark-mode accents: the Okabe-Ito palette (easy to tell apart with any kind of
+       color blindness), black swapped for silver. Black text on top. "pink" and "teal"
+       are older accents, kept as aliases so saved choices still work. */
+    [data-accent="orange"] { --accent: #E69F00; --accent-hover: #eab02e; --accent-deep: #573c00; --accent-rgb: 230, 159, 0; --on-accent: #000000; }
+    [data-accent="sky"], [data-accent="teal"] { --accent: #56B4E9; --accent-hover: #74c2ed; --accent-deep: #214459; --accent-rgb: 86, 180, 233; --on-accent: #000000; }
+    [data-accent="green"] { --accent: #009E73; --accent-hover: #2eaf8c; --accent-deep: #003c2c; --accent-rgb: 0, 158, 115; --on-accent: #000000; }
+    [data-accent="yellow"] { --accent: #F0E442; --accent-hover: #f3e964; --accent-deep: #5b5719; --accent-rgb: 240, 228, 66; --on-accent: #000000; }
+    [data-accent="blue"] { --accent: #1A86C7; --accent-hover: #439cd1; --accent-deep: #0a334c; --accent-rgb: 26, 134, 199; --on-accent: #000000; }
+    [data-accent="vermillion"] { --accent: #D55E00; --accent-hover: #dd7b2e; --accent-deep: #512400; --accent-rgb: 213, 94, 0; --on-accent: #000000; }
+    [data-accent="purple"], [data-accent="pink"] { --accent: #CC79A7; --accent-hover: #d591b7; --accent-deep: #4e2e3f; --accent-rgb: 204, 121, 167; --on-accent: #000000; }
+    [data-accent="silver"] { --accent: #C4C4CC; --accent-hover: #cfcfd5; --accent-deep: #4a4a4e; --accent-rgb: 196, 196, 204; --on-accent: #000000; }
 
-    /* Light-mode accents: darker for contrast on white (all >= 4.5:1), white text on top */
-    [data-mode="light"][data-accent="green"],  [data-mode="light"] [data-accent="green"]  { --accent: #15803d; --accent-hover: #166534; --accent-deep: #0b4d24; --accent-rgb: 21, 128, 61;  --on-accent: #ffffff; }
-    [data-mode="light"][data-accent="blue"],   [data-mode="light"] [data-accent="blue"]   { --accent: #2563eb; --accent-hover: #1d4ed8; --accent-deep: #1e3a8a; --accent-rgb: 37, 99, 235;  --on-accent: #ffffff; }
-    [data-mode="light"][data-accent="purple"], [data-mode="light"] [data-accent="purple"] { --accent: #7c3aed; --accent-hover: #6d28d9; --accent-deep: #4c1d95; --accent-rgb: 124, 58, 237; --on-accent: #ffffff; }
-    [data-mode="light"][data-accent="pink"],   [data-mode="light"] [data-accent="pink"]   { --accent: #db2777; --accent-hover: #be185d; --accent-deep: #831843; --accent-rgb: 219, 39, 119; --on-accent: #ffffff; }
-    [data-mode="light"][data-accent="orange"], [data-mode="light"] [data-accent="orange"] { --accent: #c2410c; --accent-hover: #9a3412; --accent-deep: #7c2d12; --accent-rgb: 194, 65, 12;  --on-accent: #ffffff; }
-    [data-mode="light"][data-accent="teal"],   [data-mode="light"] [data-accent="teal"]   { --accent: #0f766e; --accent-hover: #115e59; --accent-deep: #134e4a; --accent-rgb: 15, 118, 110; --on-accent: #ffffff; }
+    /* Light-mode accents: the same hues deepened for contrast on white (all >= 4.5:1), white text on top */
+    [data-mode="light"][data-accent="orange"], [data-mode="light"] [data-accent="orange"] { --accent: #A36600; --accent-hover: #8b5700; --accent-deep: #5a3800; --accent-rgb: 163, 102, 0; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="sky"], [data-mode="light"] [data-accent="sky"], [data-mode="light"][data-accent="teal"], [data-mode="light"] [data-accent="teal"] { --accent: #1C7DB0; --accent-hover: #186a96; --accent-deep: #0f4561; --accent-rgb: 28, 125, 176; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="green"], [data-mode="light"] [data-accent="green"] { --accent: #007A59; --accent-hover: #00684c; --accent-deep: #004331; --accent-rgb: 0, 122, 89; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="yellow"], [data-mode="light"] [data-accent="yellow"] { --accent: #827200; --accent-hover: #6e6100; --accent-deep: #483f00; --accent-rgb: 130, 114, 0; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="blue"], [data-mode="light"] [data-accent="blue"] { --accent: #005A9C; --accent-hover: #004c85; --accent-deep: #003256; --accent-rgb: 0, 90, 156; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="vermillion"], [data-mode="light"] [data-accent="vermillion"] { --accent: #B84F00; --accent-hover: #9c4300; --accent-deep: #652b00; --accent-rgb: 184, 79, 0; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="purple"], [data-mode="light"] [data-accent="purple"], [data-mode="light"][data-accent="pink"], [data-mode="light"] [data-accent="pink"] { --accent: #A3507F; --accent-hover: #8b446c; --accent-deep: #5a2c46; --accent-rgb: 163, 80, 127; --on-accent: #ffffff; }
+    [data-mode="light"][data-accent="silver"], [data-mode="light"] [data-accent="silver"] { --accent: #5C5C66; --accent-hover: #4e4e57; --accent-deep: #333338; --accent-rgb: 92, 92, 102; --on-accent: #ffffff; }
 
     /* --accent-dim is derived, so re-derive it wherever the accent changes */
     [data-accent] { --accent-dim: rgba(var(--accent-rgb), 0.16); }
@@ -1230,7 +1239,7 @@
     .lp-emoji-row button.lp-img-remove { width: 28px; font-size: 12px; color: var(--text-secondary); background: transparent; border-color: transparent; }
     .lp-emoji-row button.lp-img-remove:hover { color: var(--text-primary); background: var(--bg-highlight); }
     .lp-swatches button.fd-auto {
-      background: conic-gradient(#1DB954, #4aa8ff, #a855f7, #ec4899, #f97316, #14b8a6, #1DB954);
+      background: conic-gradient(#E69F00, #56B4E9, #009E73, #F0E442, #1A86C7, #D55E00, #CC79A7, #C4C4CC, #E69F00);
     }
 
     .recent-folder-name {
@@ -3175,7 +3184,7 @@
       box-shadow: var(--seg-well-shade);
     }
 
-    /* Many choices (EQ presets, sleep timer): options flow onto rows of up to three
+    /* Many choices (sleep timer): options flow onto rows of up to three
        (at least 30% wide each), grow from their label's width so longer labels get
        more room, and stretch so every row is full: 5 choices make 3 + 2, never a
        lone option or an empty cell. Corners stay concentric with the pill options. */
@@ -3213,11 +3222,6 @@
 
     .segmented button:active:not([aria-checked="true"]) {
       background: var(--btn-wash-press);
-    }
-
-    /* "Custom" only shows up once the sliders no longer match a preset */
-    .segmented button:disabled:not([aria-checked="true"]) {
-      display: none;
     }
 
     .segmented button:disabled {
@@ -3407,6 +3411,18 @@
       width: auto;
       padding: 0 10px;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    /* Reverb on: a small echo icon after the rate instead of "+rev" */
+    .speed-rev-ico {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      opacity: 0.9;
     }
 
     @media (max-width: 768px) {
@@ -5492,7 +5508,7 @@
     .settings-panel .settings-hint {
       display: block;
       margin-top: 4px;
-      max-width: 44ch;
+      max-width: 60ch;   /* fills up to the control instead of a narrow column */
       font-size: 12.5px;
       font-weight: 400;
       line-height: 1.5;
@@ -5562,6 +5578,39 @@
         --set-pad: 14px;
       }
     }
+
+    /* Phones: a touch smaller and tighter so hints stay two or three short lines */
+    @media (max-width: 480px) {
+      .settings-panel .settings-row { gap: 12px; }
+      .settings-panel .settings-label { font-size: 13.5px; }
+      .settings-panel .settings-hint {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.42;
+        letter-spacing: 0;
+      }
+      /* A label + one control: the hint drops under both and uses the full
+         row width, instead of a thin column beside the button. */
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 12px;
+      }
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) > .settings-label {
+        display: contents;
+      }
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) > .settings-label > .settings-hint {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) > :last-child {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 0;
+      }
+    }
+    .settings-panel .set-head-sub { text-wrap: balance; }
 
     @media (pointer: coarse) {
       .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > .switch {
@@ -6201,6 +6250,319 @@
         margin: 12px 0;
       }
     }
+
+    /* ==========================================================================
+       [Lively sliders] Speed and Sound + Settings sliders share one look:
+       a slim track with an accent fill up to the thumb, a ruler of thin tick
+       lines (short every step, taller at useful values, a round dot at the
+       default) and a plain accent thumb that grows and glows on hover and drag.
+       The input box is taller than the track: the track and each tick are
+       background layers centred in it, sized by background-size.
+       --fill-from / --fill-to come from paintRange(); --notches and
+       --notch-sizes from paintNotches() (data-notch-every / data-notches).
+       ========================================================================== */
+    :is(.speed-popover, .settings-panel) .speed-range-slider,
+    .settings-panel .eq-band .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.14);
+      --sl-fill-a: color-mix(in srgb, var(--accent) 70%, var(--accent-deep));
+      --sl-fill-b: var(--accent);
+      --sl-thumb: 12px;
+      --sl-bar: 3px;
+      --sl-key-dot: rgba(var(--fg-rgb), 0.75);
+      --sl-key-r: 3.5px;
+      --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.3);
+      --sl-tick-m: rgba(var(--fg-rgb), 0.55);
+      --sl-tick-w-s: 1px;
+      --sl-tick-w-m: 2px;
+      --sl-tick-h-s: 6px;
+      --sl-tick-h-m: calc(var(--sl-thumb) - 4px);
+      --sl-tick-xs: rgba(var(--fg-rgb), 0.14);
+      --sl-tick-w-xs: 1px;
+      --sl-tick-h-xs: 4px;
+      --sl-tick-xxs: rgba(var(--fg-rgb), 0.09);
+      --sl-tick-w-xxs: 1px;
+      --sl-tick-h-xxs: 3px;
+      /* the default on a 0-and-up slider (1x, 50%): the tallest, brightest notch */
+      --sl-tick-k: rgba(var(--fg-rgb), 0.85);
+      --sl-tick-w-k: 2px;
+      --sl-tick-h-k: calc(var(--sl-thumb) - 2px);
+      /* the two ends: firm caps that close the ruler */
+      --sl-tick-e: rgba(var(--fg-rgb), 0.45);
+      --sl-tick-w-e: 2px;
+      --sl-tick-h-e: calc(var(--sl-thumb) - 4px);
+      /* exactly as tall as the thumb, so the thumb sits centred on the bar,
+         and every tick is shorter than the thumb: it hides any tick it rests on */
+      height: var(--sl-thumb);
+      margin: 5px 0;
+      border-radius: 0;
+      box-shadow: none;
+      /* top to bottom: default dot, ticks, the bar itself (flat ends, so
+         they read like the tick lines rather than fighting them) */
+      background:
+        var(--key-dots, linear-gradient(transparent, transparent)),
+        var(--notches, linear-gradient(transparent, transparent)),
+        linear-gradient(to right,
+          var(--sl-track) var(--fill-from, 0%),
+          var(--sl-fill-a) var(--fill-from, 0%),
+          var(--sl-fill-b) var(--fill-to, 0%),
+          var(--sl-track) var(--fill-to, 0%));
+      /* The bar spans only the thumb's travel (thumb/2 .. 100% - thumb/2), so it
+         starts and stops exactly at the end ticks, and the fill's % lands on
+         the thumb's centre. */
+      background-size: 100% 100%, var(--notch-sizes, 100% 100%), calc(100% - var(--sl-thumb)) var(--sl-bar);
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-track {
+      background: transparent;
+      height: var(--sl-bar);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      width: var(--sl-thumb);
+      height: var(--sl-thumb);
+      border: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(var(--accent-rgb), 0.2);
+      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease;
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--sl-thumb);
+      height: var(--sl-thumb);
+      border: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(var(--accent-rgb), 0.2);
+      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease;
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-webkit-slider-thumb {
+      transform: scale(1.25);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-moz-range-thumb {
+      transform: scale(1.25);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-webkit-slider-thumb {
+      transform: scale(1.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-moz-range-thumb {
+      transform: scale(1.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible {
+      outline: none;
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible::-moz-range-thumb {
+      box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+    }
+
+    :is(.speed-popover, .settings-panel) .speed-range-slider:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .speed-popover .speed-range-labels { --thumb: 12px; }
+
+    /* Speed and Sound popover: no ruler, just a few soft marks (1x and 2x,
+       50% reverb) so the small sliders stay calm. */
+    .speed-popover .speed-range-slider {
+      --sl-bar: 4px;
+      --sl-tick-m: rgba(var(--fg-rgb), 0.28);
+      --sl-tick-w-m: 2px;
+      --sl-tick-h-m: calc(var(--sl-thumb) - 6px);
+      --sl-tick-k: rgba(var(--fg-rgb), 0.5);
+      --sl-tick-w-k: 2px;
+      --sl-tick-h-k: calc(var(--sl-thumb) - 4px);
+    }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.12);
+      --sl-fill-a: var(--accent);
+      --sl-fill-b: color-mix(in srgb, var(--accent) 85%, #ffffff);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.28);
+      --sl-tick-m: rgba(var(--fg-rgb), 0.5);
+      --sl-tick-k: rgba(var(--fg-rgb), 0.75);
+      --sl-tick-e: rgba(var(--fg-rgb), 0.4);
+      --sl-key-dot: rgba(var(--fg-rgb), 0.6);
+    }
+
+    [data-mode="light"] .speed-popover .speed-range-slider {
+      --sl-tick-m: rgba(var(--fg-rgb), 0.25);
+      --sl-tick-k: rgba(var(--fg-rgb), 0.45);
+    }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
+      box-shadow: 0 1px 3px rgba(var(--fg-rgb), 0.3);
+    }
+
+    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
+      box-shadow: 0 1px 3px rgba(var(--fg-rgb), 0.3);
+    }
+
+    /* Sleep timer: an even 3 x 2 grid so every option sits centred in its cell */
+    .segmented.wrap#setSleep {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .segmented.wrap#setSleep button {
+      min-width: 0;
+      justify-content: center;
+      text-align: center;
+    }
+
+    @media (pointer: coarse) {
+      :is(.speed-popover, .settings-panel) .speed-range-slider {
+        --sl-thumb: 18px;
+        margin: 10px 0;
+      }
+      .speed-popover .speed-range-labels { --thumb: 18px; }
+    }
+
+    /* Reverb: switch beside the label, amount slider folds open underneath */
+    .speed-popover .reverb-row { gap: 0; }
+    .reverb-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .reverb-value {
+      transition: opacity 200ms ease, transform 280ms var(--sl-spring, ease);
+    }
+    .reverb-value:not(.on) {
+      opacity: 0;
+      transform: translateX(6px);
+    }
+    .reverb-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+    }
+    .reverb-row.rev-on .reverb-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    /* Overflow is clipped for the fold; the side padding (pulled back by the
+       margin) leaves room for the thumb's glow. */
+    .reverb-body-inner {
+      min-height: 0;
+      overflow: hidden;
+      margin: 0 -14px;
+      padding: 0 14px;
+      transition: padding 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .reverb-row.rev-on .reverb-body-inner {
+      padding: 8px 14px 6px;
+    }
+    .reverb-body-inner .speed-range-slider {
+      display: block;
+      width: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :is(.speed-popover, .settings-panel) .speed-range-slider,
+      .reverb-value,
+      .reverb-body,
+      .reverb-body-inner {
+        transition: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
+        transition: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
+        transition: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active)::-webkit-slider-thumb {
+        transform: none;
+      }
+      :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active)::-moz-range-thumb {
+        transform: none;
+      }
+    }
+
+    /* [Slider values] the editable number on each slider's right. It reads as a plain
+       accent number; a box and the text cursor show only once you click it. */
+    .sl-shadowed { display: none !important; }
+    .sl-row { display: flex; align-items: center; gap: 10px; }
+    .reverb-side { display: inline-flex; align-items: center; gap: 6px; }
+    .reverb-side input.sl-chip { height: 26px; }
+    .reverb-row:not(.rev-on) .reverb-side input.sl-chip { display: none; }
+    .sl-row > .speed-range-slider { flex: 1 1 auto; min-width: 0; width: auto; }
+    .focus-alarm .focus-vol-row .speed-range-slider + .sl-chip { margin-left: 2px; }
+    input.sl-chip {
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      width: 58px;
+      height: 28px;
+      margin: 0;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      text-align: center;
+      caret-color: var(--accent);
+      transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+    }
+    .eq-band input.sl-chip { justify-self: end; }
+    input.sl-chip:hover { background: rgba(var(--fg-rgb), 0.06); }
+    input.sl-chip:focus, input.sl-chip:focus-visible {
+      outline: none;
+      text-align: center;
+      background: rgba(var(--fg-rgb), 0.08);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      color: var(--text-primary);
+    }
+    input.sl-chip::selection { background: rgba(var(--accent-rgb), 0.35); }
+    [data-mode="light"] input.sl-chip:focus { color: var(--text-primary); }
+    /* The big speed number in Speed and Sound keeps its badge look */
+    .speed-popover .speed-stepper input.sl-chip-badge {
+      width: auto;
+      height: auto;
+      align-self: stretch;
+      padding: 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      background: rgba(var(--fg-rgb), 0.05);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(var(--fg-rgb), 0.05);
+    }
+    .speed-popover .speed-stepper input.sl-chip-badge:hover { background: rgba(var(--fg-rgb), 0.08); }
+    .speed-popover .speed-stepper input.sl-chip-badge:focus {
+      background: rgba(var(--fg-rgb), 0.08);
+      box-shadow: inset 0 0 0 2px var(--accent);
+      color: var(--text-primary);
+    }
+    @media (prefers-reduced-motion: reduce) { input.sl-chip { transition: none; } }
+    /* [/Lively sliders] */
 
     /* --- Footer note --- */
     .settings-panel .settings-footer-note {
@@ -8048,6 +8410,166 @@
     /* [/Lively] */
 
     /* ==========================================================================
+       [Add to playlist] the + on each song and its menu
+       ========================================================================== */
+    .btn-addpl {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      opacity: 0;
+      transition: opacity 140ms ease, color 160ms ease, background-color 160ms ease,
+                  transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
+    }
+    .btn-addpl svg { grid-area: 1 / 1; transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 160ms ease; }
+    .btn-addpl .apl-ic-in { opacity: 0; transform: scale(0.4) rotate(-90deg); }
+    .track-row:hover .btn-addpl, .track-row.kbd-focus .btn-addpl,
+    .btn-addpl:focus-visible, .btn-addpl.is-in, .btn-addpl.is-active { opacity: 1; }
+    .btn-addpl:hover, .btn-addpl.is-active {
+      color: var(--text-primary);
+      background: rgba(var(--fg-rgb), 0.08);
+      transform: scale(1.1);
+    }
+    .btn-addpl:hover .apl-ic-add, .btn-addpl.is-active .apl-ic-add { transform: rotate(90deg); }
+    .btn-addpl:active { transform: scale(0.88); transition-duration: 80ms; }
+    .btn-addpl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-addpl.is-in { color: var(--accent); }
+    .btn-addpl.is-in .apl-ic-add { opacity: 0; transform: scale(0.4) rotate(90deg); }
+    .btn-addpl.is-in .apl-ic-in { opacity: 1; transform: none; }
+    .btn-addpl.is-in:hover { background: rgba(var(--accent-rgb), 0.14); box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35); }
+    .btn-addpl.is-in .apl-ic-in { filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.45)); }
+    @media (max-width: 768px) { .row-actions .btn-addpl { width: 44px; height: 44px; opacity: 1; } }
+    @media (hover: none) { .btn-addpl { opacity: 1; } }
+
+    .apl-menu {
+      position: fixed;
+      z-index: 400;
+      width: 264px;
+      max-width: calc(100vw - 16px);
+      padding: 6px;
+      border-radius: 16px;
+      background:
+        radial-gradient(120% 70% at 100% 0%, rgba(var(--accent-rgb), 0.16), transparent 60%),
+        var(--bg-elevated);
+      border: 1px solid rgba(var(--fg-rgb), 0.1);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top right;
+    }
+    .apl-menu[data-side="up"] { transform-origin: bottom right; transform: translateY(6px) scale(0.96); }
+    .apl-menu.is-open {
+      opacity: 1;
+      transform: none;
+      transition: opacity 140ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apl-head { padding: 8px 10px 10px; }
+    .apl-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .apl-song {
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: min(300px, 50vh);
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
+    }
+    .apl-empty { padding: 6px 10px 10px; font-size: 12.5px; color: var(--text-secondary); }
+    .apl-item, .apl-new {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      text-align: left;
+      color: var(--text-primary);
+      transition: background-color 140ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apl-item:hover, .apl-item:focus-visible, .apl-new:hover, .apl-new:focus-visible {
+      background: rgba(var(--fg-rgb), 0.08);
+      outline: none;
+    }
+    .apl-item:hover { transform: translateX(2px); }
+    .apl-item .pl-icon { width: 34px; height: 34px; transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .apl-item:hover .pl-icon { transform: scale(1.08) rotate(-4deg); }
+    .apl-item .pl-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .apl-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .apl-name > span {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apl-name small { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; }
+    .apl-tick {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1.5px solid rgba(var(--fg-rgb), 0.28);
+      color: transparent;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 200ms ease;
+    }
+    .apl-item:hover .apl-tick { border-color: rgba(var(--fg-rgb), 0.5); }
+    .apl-item.is-on .apl-tick {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent, #000);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.5);
+    }
+    .apl-item.is-on .apl-name > span { color: var(--accent); }
+    .apl-item.pop .apl-tick { animation: htPop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .apl-new { margin-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--text-secondary); }
+    .apl-new:hover, .apl-new:focus-visible { color: var(--text-primary); }
+    .apl-new-ic {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed rgba(var(--fg-rgb), 0.3);
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apl-new:hover .apl-new-ic, .apl-new:focus-visible .apl-new-ic {
+      border-style: solid;
+      border-color: var(--accent);
+      color: var(--on-accent, #000);
+      background: var(--accent);
+      transform: rotate(90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-addpl, .btn-addpl svg, .apl-menu.is-open, .apl-item, .apl-item .pl-icon, .apl-new-ic { transition: none; }
+      .btn-addpl:hover, .btn-addpl:hover svg, .apl-item:hover, .apl-item:hover .pl-icon, .apl-new:hover .apl-new-ic { transform: none; }
+      .apl-item.pop .apl-tick { animation: none; }
+    }
+    /* [/Add to playlist] */
+
+    /* ==========================================================================
        [Tagger look] "Tidy Names & Tags": cleaner cards, icon actions, a little life
        ========================================================================== */
     #taggerDialog {
@@ -8461,6 +8983,207 @@
       .tg-grant:hover, .tg-grant:hover svg, .sort-opt:hover .sort-opt-ic, #tgApply:not(:disabled):hover { transform: none; }
     }
     /* [/Tagger look] */
+
+    /* [Song Lab] top-bar button + popover (Tidy + Lyrics with their settings) */
+    .lab-btn { gap: 7px; padding: 0 13px 0 11px; }
+    .lab-btn-text { font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; }
+    .lab-btn svg { color: var(--accent); transform-origin: 50% 50%; }
+    .lab-btn:hover svg, .lab-btn[aria-expanded="true"] svg { animation: labTwinkle 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes labTwinkle {
+      0% { transform: scale(1) rotate(0); }
+      40% { transform: scale(1.22) rotate(-14deg); }
+      70% { transform: scale(0.94) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .lab-pop { width: 340px; }
+    .lab-actions { display: grid; gap: 8px; }
+    .lab-act {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; min-height: 58px; padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(var(--fg-rgb), 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font: inherit; text-align: left; white-space: normal; cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform 180ms ease;
+    }
+    .lab-act:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.1); border-color: rgba(var(--accent-rgb), 0.45); }
+    .lab-act:active:not(:disabled) { transform: scale(0.98); }
+    .lab-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lab-act:disabled { opacity: 0.5; cursor: default; }
+    .lab-act-ico {
+      flex: 0 0 36px; width: 36px; height: 36px;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent);
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lab-act:hover:not(:disabled) .lab-act-ico { transform: scale(1.08) rotate(-6deg); }
+    .lab-act-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .lab-act-text b { font-size: 13.5px; font-weight: 700; }
+    .lab-act-text small { font-size: 12px; color: var(--fp-hint); line-height: 1.3; }
+    .lab-act .kbd { flex-shrink: 0; }
+    /* [Song Lab] questions waiting: card at the top + a light on the button */
+    .lab-btn { position: relative; }
+    .lab-ping {
+      position: absolute; top: -3px; right: -3px;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-base, #121212);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8);
+      pointer-events: none;
+    }
+    .lab-ping::after {
+      content: ""; position: absolute; inset: -2px; border-radius: 50%;
+      background: var(--accent);
+      animation: labPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .lab-ping[hidden] { display: none; }
+    @keyframes labPing { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+    .lab-q {
+      background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.06));
+      border-color: rgba(var(--accent-rgb), 0.45);
+    }
+    .lab-q[hidden] { display: none; }
+    .lab-q .lab-act-ico { background: var(--accent); color: var(--on-accent, #000); }
+    .lab-q-count {
+      flex-shrink: 0; min-width: 26px; height: 26px; padding: 0 8px;
+      display: grid; place-items: center; border-radius: 13px;
+      background: var(--accent); color: var(--on-accent, #000);
+      font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-reduced-motion: reduce) { .lab-ping::after { animation: none; } }
+    .lab-pop .lab-set { margin: 0 -14px; }
+    .lab-pop .lab-set + .lab-set { margin-top: -12px; }
+    .lab-pop .lab-set:last-child { margin-bottom: -14px; }
+    .lab-pop .lab-set:not(:last-child) > .focus-alarm-sum { border-radius: 0; }
+    .lab-pop .segmented { width: 100%; }
+    .lab-pop .segmented button { flex: 1; }
+    .lab-pop .tg-model-row [hidden] { display: none !important; }
+    .lab-pop .settings-row:not(.stacked) > .btn-secondary { flex-shrink: 0; }
+    @media (max-width: 1100px) {
+      .lab-btn { padding: 0; width: 38px; }
+      .lab-btn-text { display: none; }
+    }
+    @media (max-width: 768px) {
+      .lab-btn { margin-left: auto; }
+      .lab-btn + .focus-btn { margin-left: 0; }
+      .sleep-indicator:not([hidden]) ~ .lab-btn { margin-left: 0; }
+      .lab-pop { left: auto; width: min(360px, calc(100vw - 24px)); }
+    }
+    /* Phones: five round keys share the bar with search, so tighten them up */
+    @media (max-width: 480px) {
+      .topbar { column-gap: 8px; padding-left: 12px; padding-right: 12px; }
+      .topbar > .lab-btn, .topbar > .focus-btn, .topbar > .settings-btn, .topbar > .lp-chip {
+        width: 36px; min-width: 36px; height: 36px; padding: 0;
+      }
+      .lab-pop .tg-model-row { flex-wrap: wrap; }
+      .lab-pop .tg-model-row .settings-hint { flex: 1 1 100%; }
+    }
+    @media (max-width: 360px) {
+      .topbar { column-gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lab-btn:hover svg, .lab-btn[aria-expanded="true"] svg { animation: none; }
+      .lab-act, .lab-act-ico { transition: none; }
+      .lab-act:hover:not(:disabled) .lab-act-ico { transform: none; }
+    }
+
+    /* [Update check] Settings footer: live "Updated …" stamp + Check for Updates */
+    .set-update {
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; align-items: center; gap: 14px;
+      margin: 20px 0 6px; padding: 14px 14px 14px 14px;
+      border-radius: 16px;
+      background:
+        radial-gradient(120% 140% at 0% 0%, rgba(var(--accent-rgb), 0.22), transparent 55%),
+        radial-gradient(90% 120% at 100% 100%, rgba(var(--accent-rgb), 0.10), transparent 60%),
+        rgba(var(--fg-rgb), 0.03);
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      box-shadow: 0 10px 28px -14px rgba(var(--accent-rgb), 0.55), inset 0 1px 0 rgba(var(--fg-rgb), 0.06);
+      transition: border-color 300ms ease, box-shadow 300ms ease;
+    }
+    /* a slow light sweep so the card never sits still */
+    .set-update::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(105deg, transparent 35%, rgba(var(--fg-rgb), 0.07) 50%, transparent 65%);
+      background-size: 250% 100%;
+      animation: suSheen 6s ease-in-out infinite;
+    }
+    @keyframes suSheen { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
+    .set-update:hover { border-color: rgba(var(--accent-rgb), 0.5); box-shadow: 0 14px 34px -14px rgba(var(--accent-rgb), 0.75), inset 0 1px 0 rgba(var(--fg-rgb), 0.08); }
+
+    /* Art tile: equalizer bars that dance; a tick or alert replaces them after a check */
+    .su-art {
+      position: relative; flex: 0 0 46px; width: 46px; height: 46px;
+      display: grid; place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-deep, var(--accent)));
+      color: var(--on-accent, #000);
+      box-shadow: 0 6px 18px -4px rgba(var(--accent-rgb), 0.6);
+    }
+    .su-art::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 18px;
+      border: 2px solid rgba(var(--accent-rgb), 0.55);
+      animation: suRing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes suRing { 0% { transform: scale(0.92); opacity: 0.9; } 70%, 100% { transform: scale(1.22); opacity: 0; } }
+    .su-eq { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+    .su-eq i {
+      display: block; width: 4px; height: 100%; border-radius: 2px;
+      background: currentColor; transform-origin: 50% 100%;
+      animation: suBar 1.1s ease-in-out infinite;
+    }
+    .su-eq i:nth-child(1) { animation-delay: -0.2s; }
+    .su-eq i:nth-child(2) { animation-delay: -0.65s; animation-duration: 0.9s; }
+    .su-eq i:nth-child(3) { animation-delay: -0.4s; animation-duration: 1.25s; }
+    .su-eq i:nth-child(4) { animation-delay: -0.85s; }
+    @keyframes suBar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+    .su-ico { position: absolute; display: none; }
+
+    .su-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .su-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .su-live { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: suBlink 1.6s ease-in-out infinite; }
+    @keyframes suBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .su-when { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .su-status { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: color 200ms ease; }
+    .su-btn { flex-shrink: 0; gap: 7px; }
+    .su-btn svg { flex-shrink: 0; transition: transform 500ms ease; }
+    .su-btn:hover svg { transform: rotate(180deg); }
+
+    /* States */
+    .set-update[data-state="checking"] .su-btn svg { animation: suSpin 0.8s linear infinite; }
+    .set-update[data-state="checking"] .su-eq i { animation-duration: 0.45s; }
+    .set-update[data-state="checking"] .su-art::after { animation-duration: 1s; }
+    .set-update[data-state="ok"] .su-status, .set-update[data-state="new"] .su-status { color: var(--accent); font-weight: 650; }
+    .set-update[data-state="ok"] .su-eq, .set-update[data-state="error"] .su-eq { display: none; }
+    .set-update[data-state="ok"] .su-ico-ok, .set-update[data-state="error"] .su-ico-err { display: block; animation: suPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes suPop { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .set-update[data-state="new"] { border-color: var(--accent); }
+    .set-update[data-state="new"] .su-art { animation: suBounce 1.2s ease-in-out infinite; }
+    @keyframes suBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .set-update[data-state="error"] { border-color: rgba(233, 20, 41, 0.45); }
+    .set-update[data-state="error"] .su-status { color: var(--danger); }
+    .set-update[data-state="error"] .su-art { background: var(--danger); color: #fff; box-shadow: 0 6px 18px -4px rgba(233, 20, 41, 0.6); }
+    .set-update[data-state="error"] .su-art::after { border-color: rgba(233, 20, 41, 0.5); }
+    @keyframes suSpin { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) {
+      .set-update { flex-wrap: wrap; }
+      .su-btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .set-update::before, .su-art::after, .su-eq i, .su-live,
+      .set-update[data-state="checking"] .su-btn svg, .set-update[data-state="new"] .su-art { animation: none; }
+      .su-eq i:nth-child(odd) { transform: scaleY(0.55); }
+      .su-btn:hover svg { transform: none; }
+    }
+    /* [/Song Lab] [/Update check] */
   </style>
 </head>
 <body>
@@ -8876,6 +9599,12 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           <span id="sleepIndicatorText">30:00</span>
         </button>
+        <!-- [Song Lab] Tidy + Lyrics in one place -->
+        <button type="button" class="focus-btn lab-btn" id="labBtn" title="Song Lab: tidy tags and lyrics" aria-label="Song Lab" aria-haspopup="dialog" aria-expanded="false" aria-controls="labPop">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 11 8l4.5 1.5L11 11l-1.5 4.5L8 11 3.5 9.5 8 8z"></path><path d="M18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z"></path><path d="M17 3.5v3M15.5 5h3"></path></svg>
+          <span class="lab-btn-text">Song Lab</span>
+          <span class="lab-ping" id="labPing" hidden aria-hidden="true"></span>
+        </button>
         <!-- [Focus] Lock-in timer button / countdown chip -->
         <button type="button" class="focus-btn" id="focusBtn" title="Lock-in focus timer (T)" aria-label="Lock-in focus timer" aria-haspopup="dialog" aria-expanded="false" aria-controls="focusPop">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9.5 2.5h5"></path><path d="M12 2.5V5"></path></svg>
@@ -9193,10 +9922,11 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="0.05" value="1" class="speed-range-slider" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notches="1!,2" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
+                  <span class="speed-label-mark" style="--at: 0.6364">2x</span>
                   <span>3x</span>
                 </div>
               </div>
@@ -9223,15 +9953,21 @@
                   </span>
                   <button type="button" class="switch" id="pitchToggle" role="switch" aria-checked="true" aria-labelledby="pitchToggleLabel"></button>
                 </div>
-                <div class="pitch-toggle-row reverb-row">
+                <div class="pitch-toggle-row reverb-row" id="reverbRow">
                   <span class="reverb-head">
                     <span class="sp-row-text">
-                      <label for="reverbSlider">Reverb</label>
-                      <span class="sp-hint">Adds the echo of a big room</span>
+                      <span id="reverbLabel">Reverb</span>
                     </span>
-                    <span class="reverb-value" id="reverbValue" aria-hidden="true">Off</span>
+                    <span class="reverb-side">
+                      <span class="reverb-value" id="reverbValue" aria-hidden="true">Off</span>
+                      <button type="button" class="switch" id="reverbToggle" role="switch" aria-checked="false" aria-labelledby="reverbLabel" aria-controls="reverbBody"></button>
+                    </span>
                   </span>
-                  <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="5" value="0" aria-valuetext="Off">
+                  <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
+                    <div class="reverb-body-inner">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -9457,7 +10193,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setCompactLabel">Compact Rows<span class="settings-hint">Fit more songs.</span></span>
+          <span class="settings-label" id="setCompactLabel">Compact Rows<span class="settings-hint">Fit More Songs</span></span>
           <button type="button" class="switch" id="setCompact" role="switch" aria-checked="false" aria-labelledby="setCompactLabel"></button>
         </div>
       </section>
@@ -9468,23 +10204,15 @@
 
         <div class="settings-row stacked">
           <span class="settings-label" id="setEqLabel">Equalizer</span>
-          <div class="segmented wrap" id="setEqPreset" role="radiogroup" aria-labelledby="setEqLabel">
-            <button type="button" role="radio" data-value="flat">Flat</button>
-            <button type="button" role="radio" data-value="bass">Bass Boost</button>
-            <button type="button" role="radio" data-value="vocal">Vocal</button>
-            <button type="button" role="radio" data-value="treble">Treble Boost</button>
-            <button type="button" role="radio" data-value="loudness">Loudness</button>
-            <button type="button" role="radio" data-value="custom" disabled>Custom</button>
-          </div>
           <div class="eq-bands" id="setEqBands">
-            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" step="0.5" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" step="0.5" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" step="0.5" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
           </div>
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setLevelingLabel">Volume Leveling<span class="settings-hint">Evens out loud and quiet songs.</span></span>
+          <span class="settings-label" id="setLevelingLabel">Volume Leveling<span class="settings-hint">Evens Out Loud and Quiet Songs</span></span>
           <button type="button" class="switch" id="setLeveling" role="switch" aria-checked="false" aria-labelledby="setLevelingLabel"></button>
         </div>
 
@@ -9493,11 +10221,11 @@
             <label class="settings-label" for="setCrossfade">Crossfade</label>
             <span class="settings-value" id="setCrossfadeValue">Off</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="1" value="0">
+          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="any" data-snap="1" data-precision="0" data-unit=" s" data-zero="Off" data-chip="row:setCrossfadeValue" value="0" data-notch-every="1" data-notches="3,6,9">
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="setSleepLabel">Sleep Timer<span class="settings-hint" id="setSleepHint">Fades out at the end.</span></span>
+          <span class="settings-label" id="setSleepLabel">Sleep Timer<span class="settings-hint" id="setSleepHint">Fades Out at the End</span></span>
           <div class="segmented wrap" id="setSleep" role="radiogroup" aria-labelledby="setSleepLabel">
             <button type="button" role="radio" data-value="off">Off</button>
             <button type="button" role="radio" data-value="15">15 min</button>
@@ -9507,19 +10235,60 @@
             <button type="button" role="radio" data-value="track">End of Track</button>
           </div>
         </div>
+      </section>
 
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setSpeed">Default Playback Speed</label>
-            <span class="settings-value" id="setSpeedValue">1x</span>
+      <!-- [Account] Optional account: send songs between your own devices -->
+      <section class="settings-section" id="setAccount" aria-labelledby="setAccountTitle">
+        <h3 class="settings-section-title" id="setAccountTitle" data-chip="Account"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>Account &amp; Transfer</h3>
+
+        <div class="settings-row stacked as-block acct-box" id="acctBox">
+          <span class="settings-label">Send Songs Between Your Devices<span class="settings-hint">Optional. Sign in on your phone and your PC to send MP3s from one to the other. Playing music never needs an account.</span></span>
+
+          <p id="acctOff" hidden>Accounts aren’t switched on in this copy of Localify. <a class="as-link" href="https://github.com/SpikemenDan/localify/blob/main/docs/ACCOUNTS.md" target="_blank" rel="noopener">How to switch them on</a></p>
+
+          <form class="acct-form" id="acctSignedOut" hidden novalidate>
+            <input class="tg-settings-input" type="email" id="acctEmail" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" maxlength="254">
+            <input class="tg-settings-input" type="password" id="acctPassword" autocomplete="current-password" placeholder="Password (at least 8 characters)" aria-label="Password" maxlength="72">
+            <div class="acct-actions">
+              <button type="submit" class="btn-primary" id="acctSignIn">Sign In</button>
+              <button type="button" class="btn-secondary" id="acctSignUp">Create Account</button>
+              <button type="button" class="acct-linkbtn" id="acctForgot">Forgot password?</button>
+            </div>
+          </form>
+
+          <div class="acct-in" id="acctSignedIn" hidden>
+            <div class="acct-line">
+              <span>Signed in as <span class="acct-who" id="acctWho"></span></span>
+              <button type="button" class="btn-ghost" id="acctSignOut">Sign Out</button>
+            </div>
+
+            <label class="settings-label as-sub" for="acctDeviceName">This Device’s Name</label>
+            <input class="tg-settings-input" id="acctDeviceName" maxlength="40" autocomplete="off">
+
+            <span class="settings-label as-sub">Your Devices Online Now</span>
+            <ul class="acct-devices" id="acctDevices"></ul>
+
+            <label class="settings-label as-sub" for="acctTarget">Send To</label>
+            <select class="tg-settings-input" id="acctTarget"></select>
+            <div class="acct-actions">
+              <button type="button" class="btn-primary" id="acctSend">Choose Songs to Send</button>
+              <input type="file" id="acctFiles" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav,.lrc" multiple hidden>
+            </div>
+            <ul class="acct-xfers" id="acctXfers" aria-live="polite"></ul>
+
+            <div class="acct-line">
+              <span id="acctInboxText">Your inbox is empty.</span>
+              <button type="button" class="btn-secondary" id="acctInboxGet" hidden>Get Them</button>
+            </div>
+            <div class="acct-line">
+              <span class="settings-label" id="acctAutoLabel">Collect Inbox Songs Automatically<span class="settings-hint">Turn off on devices that shouldn’t take songs meant for your PC.</span></span>
+              <button type="button" class="switch" id="acctAuto" role="switch" aria-checked="false" aria-labelledby="acctAutoLabel"></button>
+            </div>
+
+            <button type="button" class="acct-linkbtn acct-danger" id="acctDelete">Delete my account</button>
           </div>
-          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="0.05" value="1">
-        </div>
 
-        <!-- [Pitch] mirror of the speed-popover toggle -->
-        <div class="settings-row">
-          <span class="settings-label" id="setPitchLabel">Change Pitch with Speed<span class="settings-hint">On: faster sounds higher (nightcore), slower sounds deeper (daycore). Off: keeps the original key.</span></span>
-          <button type="button" class="switch" id="setPitch" role="switch" aria-checked="true" aria-labelledby="setPitchLabel"></button>
+          <p class="acct-status" id="acctStatus" role="status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -9528,17 +10297,12 @@
         <h3 class="settings-section-title" id="setGeneralTitle" data-chip="General"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"></rect><circle cx="16" cy="12" r="2.5"></circle></svg></span>General</h3>
 
         <div class="settings-row">
-          <span class="settings-label" id="setResumeLabel">Resume Last Track on Startup<span class="settings-hint">Pick up where you left off.</span></span>
+          <span class="settings-label" id="setResumeLabel">Resume Last Track on Startup<span class="settings-hint">Pick Up Where You Left Off</span></span>
           <button type="button" class="switch" id="setResume" role="switch" aria-checked="true" aria-labelledby="setResumeLabel"></button>
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setConfirmClearLabel">Confirm Before Clearing Folder History</span>
-          <button type="button" class="switch" id="setConfirmClear" role="switch" aria-checked="true" aria-labelledby="setConfirmClearLabel"></button>
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps your library and likes.</span></span>
+          <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps Your Library and Likes</span></span>
           <button type="button" class="btn-secondary settings-danger" id="btnResetSettings">Reset</button>
         </div>
       </section>
@@ -9548,7 +10312,7 @@
         <h3 class="settings-section-title" id="setDataTitle" data-chip="Data"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg></span>Your Data</h3>
 
         <div class="settings-row">
-          <span class="settings-label">Profile<span class="settings-hint" id="bkProfileHint">Likes, settings and history are kept per profile.</span></span>
+          <span class="settings-label">Profile<span class="settings-hint" id="bkProfileHint">Each profile has its own likes, settings and history.</span></span>
           <button type="button" class="btn-secondary" id="bkSwitchProfile">Switch</button>
         </div>
 
@@ -9558,7 +10322,7 @@
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label">Export Backup<span class="settings-hint">Saves likes, settings and history to a <b>.localify.json</b> file you can move to another device. Songs are never included.</span></span>
+          <span class="settings-label">Export Backup<span class="settings-hint">Likes, settings and history in a <b>.localify.json</b> file for another device. Never your songs.</span></span>
           <div class="bk-actions">
             <button type="button" class="btn-secondary" id="bkExportCurrent">This Profile</button>
             <button type="button" class="btn-secondary" id="bkExportAll">All Profiles</button>
@@ -9566,7 +10330,7 @@
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="bkImportLabel">Import Backup<span class="settings-hint">Preview first, then add it as a new profile, merge it into this one, or replace this one.</span></span>
+          <span class="settings-label" id="bkImportLabel">Import Backup<span class="settings-hint">Preview it, then add it as a new profile, merge it, or replace this one.</span></span>
           <label class="bk-drop" id="bkDrop" for="bkFile">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Drop a <b>.localify.json</b> file here, or <u>choose a file</u></span>
@@ -9575,54 +10339,77 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label">Export to SD Card<span class="settings-hint">Copies your playlists, and the songs in them, to a microSD card for the ESP32 breadboard player.</span></span>
+          <span class="settings-label">Export to SD Card<span class="settings-hint">Copies playlists and their songs to a microSD card for the ESP32 player.</span></span>
           <button type="button" class="btn-secondary" id="sdOpen">Export…</button>
         </div>
       </section>
       <!-- [/Backup] -->
 
-      <!-- [PWA] Install as an app -->
-      <section class="settings-section" aria-labelledby="setAppTitle">
-        <h3 class="settings-section-title" id="setAppTitle" data-chip="App"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="11" y1="18" x2="13" y2="18"></line></svg></span>App</h3>
-        <div class="settings-row">
-          <span class="settings-label">Install Localify<span class="settings-hint" id="pwaInstallHint">Open Localify from its web address to install it as an app.</span></span>
-          <button type="button" class="btn-primary" id="pwaInstallBtn" hidden>Install App</button>
-        </div>
-        <!-- [Update check] -->
-        <div class="settings-row">
-          <span class="settings-label" id="setUpdateCheckLabel">Check for Updates<span class="settings-hint" id="setUpdateCheckHint">Downloaded copies check once a day whether a newer Localify is out. Nothing about you or your music is sent.</span></span>
-          <button type="button" class="switch" id="setUpdateCheck" role="switch" aria-checked="true" aria-labelledby="setUpdateCheckLabel"></button>
-        </div>
-      </section>
-      <!-- [/PWA] -->
 
-      <!-- [Lyrics] settings -->
-      <section class="settings-section" id="setLyrics" aria-labelledby="setLyricsTitle">
-        <h3 class="settings-section-title" id="setLyricsTitle" data-chip="Lyrics"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg></span>Lyrics</h3>
-        <div class="settings-row">
-          <span class="settings-label" id="setLyOnlineLabel">Find Lyrics Online<span class="settings-hint">When you open Lyrics (press Y), asks LRCLIB (lrclib.net) for the song's words. Only the song's title, artist, album and length are sent. No file names, folders or audio. Also needs Look up songs online below.</span></span>
-          <button type="button" class="switch" id="setLyOnline" role="switch" aria-checked="true" aria-labelledby="setLyOnlineLabel"></button>
-        </div>
-        <div class="settings-row">
-          <span class="settings-label" id="setLyCacheLabel">Saved Lyrics<span class="settings-hint" id="setLyCacheHint">Lyrics are saved on this device so they work offline. A .lrc file next to a song, or lyrics in its tags, are used first and never sent anywhere.</span></span>
-          <button type="button" class="btn-secondary" id="setLyClear">Clear</button>
-        </div>
-      </section>
-      <!-- [/Lyrics] settings -->
 
-      <!-- [AI Tagger] Tidy names & tags -->
-      <section class="settings-section" aria-labelledby="setTaggerTitle">
-        <h3 class="settings-section-title" id="setTaggerTitle" data-chip="Tidy"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6-4.6-1.9 4.6-1.9z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>Tidy Names &amp; Tags</h3>
 
+      <!-- [Update check] Last updated stamp + Check for Updates -->
+      <div class="set-update" id="setUpdate">
+        <span class="su-art" aria-hidden="true">
+          <span class="su-eq"><i></i><i></i><i></i><i></i></span>
+          <svg class="su-ico su-ico-ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+          <svg class="su-ico su-ico-err" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6"></path><path d="M12 17h.01"></path></svg>
+        </span>
+        <span class="su-text">
+          <span class="su-eyebrow"><span class="su-live" aria-hidden="true"></span><span id="suBuild">Localify</span></span>
+          <span class="su-when" id="suWhen">Localify</span>
+          <span class="su-status" id="suStatus" aria-live="polite">Not Checked Yet</span>
+        </span>
+        <button type="button" class="btn-secondary su-btn" id="suCheck">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+          <span>Check for Updates</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+  <!-- [/Settings] panel -->
+
+  <!-- [Song Lab] popover: Tidy and Lyrics, with their settings -->
+  <div class="focus-pop lab-pop" id="labPop" role="dialog" aria-label="Song Lab" hidden>
+    <div class="focus-pop-head">
+      <span class="focus-pop-title">Song Lab</span>
+      <button type="button" class="focus-pop-close" id="labPopClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="lab-actions">
+      <button type="button" class="lab-act lab-q" id="labQuestions" hidden>
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"></path><path d="M12 17.6h.01"></path></svg></span>
+        <span class="lab-act-text"><b id="labQText">Questions About Your Songs</b><small>Answer a few so Localify can finish their details</small></span>
+        <span class="lab-q-count" id="labQCount" aria-hidden="true">0</span>
+      </button>
+      <button type="button" class="lab-act" id="labTidy">
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
+        <span class="lab-act-text"><b>Tidy Names &amp; Tags</b><small id="labTidyHint">Fix titles, artists and covers for the songs shown</small></span>
+      </button>
+      <button type="button" class="lab-act" id="labLyrics">
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
+        <span class="lab-act-text"><b>Lyrics</b><small id="labLyricsHint">Words for the song that's playing</small></span>
+        <span class="kbd" aria-hidden="true">Y</span>
+      </button>
+    </div>
+
+    <details class="focus-alarm lab-set" id="labTidySet">
+      <summary class="focus-alarm-sum">
+        <span class="focus-alarm-title">Tidy Settings</span>
+        <span class="focus-alarm-name">Names, AI, lookups</span>
+        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <div class="focus-alarm-body">
         <div class="settings-row stacked">
-          <label class="settings-label" for="setTgTemplate">File Name Template<span class="settings-hint">Use {artist}, {title}, {album}, {year}, {genre} and {track}. The extension is kept.</span></label>
+          <label class="settings-label" for="setTgTemplate">File Name Template<span class="settings-hint">Use {artist}, {title}, {album}, {year}, {genre}, {track}. The extension is kept.</span></label>
           <input type="text" class="tg-settings-input" id="setTgTemplate" spellcheck="false" autocomplete="off" maxlength="120" aria-describedby="setTgExample">
           <div class="tg-chips" id="setTgPresets" aria-label="Template Presets"></div>
           <div class="tg-example" id="setTgExample" aria-live="polite"></div>
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="setTgOrderLabel">Names Like “A - B” Are Usually<span class="settings-hint">Used when the tags don't say which part is the artist.</span></span>
+          <span class="settings-label" id="setTgOrderLabel">Names Like “A - B” Are Usually<span class="settings-hint">Used when tags don't say which part is the artist.</span></span>
           <div class="segmented" id="setTgOrder" role="radiogroup" aria-labelledby="setTgOrderLabel">
             <button type="button" role="radio" data-value="title-artist">Title - Artist</button>
             <button type="button" role="radio" data-value="artist-title">Artist - Title</button>
@@ -9630,7 +10417,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setTgAiLabel">AI Suggestions<span class="settings-hint" id="setTgAiHint">A small model that runs in this browser. It sees only names and tags, never the audio. Downloads once when you first use it.</span></span>
+          <span class="settings-label" id="setTgAiLabel">AI Suggestions<span class="settings-hint" id="setTgAiHint">A small model in this browser. Sees only names and tags, never audio. Downloads once.</span></span>
           <button type="button" class="switch" id="setTgAi" role="switch" aria-checked="false" aria-labelledby="setTgAiLabel"></button>
         </div>
 
@@ -9640,20 +10427,20 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setAfAutoLabel">Fill in Song Details Automatically<span class="settings-hint">New songs get a title, artist, album and more in your library. Your files aren't changed until you press Apply in Tidy.</span></span>
+          <span class="settings-label" id="setAfAutoLabel">Fill in Song Details Automatically<span class="settings-hint">New songs get a title, artist, album and more. Files change only when you press Apply in Tidy.</span></span>
           <button type="button" class="switch" id="setAfAuto" role="switch" aria-checked="true" aria-labelledby="setAfAutoLabel"></button>
         </div>
         <div class="settings-row">
-          <span class="settings-label" id="setAfOnlineLabel">Only Run When Online<span class="settings-hint">Songs added while offline are marked Unsorted and filled in once you're back online.</span></span>
+          <span class="settings-label" id="setAfOnlineLabel">Only Run When Online<span class="settings-hint">Songs added offline are marked Unsorted and filled in later.</span></span>
           <button type="button" class="switch" id="setAfOnline" role="switch" aria-checked="true" aria-labelledby="setAfOnlineLabel"></button>
         </div>
         <div class="settings-row">
-          <span class="settings-label" id="setAfMbLabel">Look Up Songs Online<span class="settings-hint">Asks MusicBrainz and iTunes for missing details, genres and album covers. Only the song's title and artist text are sent (to musicbrainz.org and itunes.apple.com). No file names, folders or audio are sent. Covers come from coverartarchive.org or Apple and are shown in your library only. With an AcoustID key, songs can also be identified by a fingerprint of their sound.</span></span>
+          <span class="settings-label" id="setAfMbLabel">Look Up Songs Online<span class="settings-hint">Asks MusicBrainz and iTunes for details, genres and covers. Only title and artist are sent, never files or audio. Covers come from coverartarchive.org or Apple. An AcoustID key adds matching by sound.</span></span>
           <button type="button" class="switch" id="setAfMb" role="switch" aria-checked="true" aria-labelledby="setAfMbLabel"></button>
         </div>
         <!-- [AcoustID] -->
         <div class="settings-row stacked">
-          <label class="settings-label" for="setAidKey">AcoustID Key<span class="settings-hint" id="setAidHint">Identifies songs by their sound when the name and tags don't say. <a href="https://acoustid.org/new-application" target="_blank" rel="noopener noreferrer">Get a Free Key</a>, then paste it here. Only a fingerprint and the song's length go to api.acoustid.org, never the audio. The key stays in this profile and its backups.</span></label>
+          <label class="settings-label" for="setAidKey">AcoustID Key<span class="settings-hint" id="setAidHint">Matches songs by sound when names and tags don't say. <a href="https://acoustid.org/new-application" target="_blank" rel="noopener noreferrer">Get a Free Key</a> and paste it here. Only a fingerprint and length go to api.acoustid.org, never audio. Kept in this profile and its backups.</span></label>
           <div class="aid-key-row">
             <input type="text" class="tg-settings-input" id="setAidKey" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="64" placeholder="Paste your application key" aria-describedby="setAidHint setAidStatus">
             <button type="button" class="btn-secondary" id="setAidCheck" disabled>Check</button>
@@ -9662,16 +10449,33 @@
         </div>
         <!-- [/AcoustID] -->
         <div class="settings-row">
-          <span class="settings-label" id="setAfApplyLabel">Auto-Apply to Files<span class="settings-hint">Writes filled-in details straight into the files, only in folders you've already allowed Localify to edit. Undo from Tidy names &amp; tags.</span></span>
+          <span class="settings-label" id="setAfApplyLabel">Auto-Apply to Files<span class="settings-hint">Writes details into the files, only in folders you've allowed. Undo from Tidy Names &amp; Tags.</span></span>
           <button type="button" class="switch" id="setAfApply" role="switch" aria-checked="false" aria-labelledby="setAfApplyLabel"></button>
         </div>
-      </section>
-      <!-- [/AI Tagger] -->
+      
+      </div>
+    </details>
 
-      <p class="settings-footer-note">Settings are saved on this device.</p>
-    </div>
-  </aside>
-  <!-- [/Settings] panel -->
+    <details class="focus-alarm lab-set" id="labLyricsSet">
+      <summary class="focus-alarm-sum">
+        <span class="focus-alarm-title">Lyrics Settings</span>
+        <span class="focus-alarm-name">Online, saved</span>
+        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <div class="focus-alarm-body" id="setLyrics">
+        <div class="settings-row">
+          <span class="settings-label" id="setLyOnlineLabel">Find Lyrics Online<span class="settings-hint">Lyrics (Y) come from lrclib.net. Only title, artist, album and length are sent, never files or audio. Also needs Look Up Songs Online.</span></span>
+          <button type="button" class="switch" id="setLyOnline" role="switch" aria-checked="true" aria-labelledby="setLyOnlineLabel"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label" id="setLyCacheLabel">Saved Lyrics<span class="settings-hint" id="setLyCacheHint">Kept on this device for offline use. A .lrc file or tagged lyrics come first and are never sent.</span></span>
+          <button type="button" class="btn-secondary" id="setLyClear">Clear</button>
+        </div>
+      
+      </div>
+    </details>
+  </div>
+  <!-- [/Song Lab] -->
 
   <!-- [Focus] Lock-in timer popover + time's-up alert -->
   <div class="focus-pop" id="focusPop" role="dialog" aria-label="Lock-in focus timer" hidden>
@@ -9736,13 +10540,13 @@
 
         <div class="settings-row focus-vol-row">
           <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80">
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="80" data-notch-every="5" data-notches="25,50,75">
           <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
         </div>
 
         <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
           <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15">
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="15" data-notch-every="5" data-notches="25,50,75">
           <span class="settings-value" id="setFocusDuckValue">15%</span>
         </div>
 
@@ -10302,7 +11106,7 @@
         THEME: 'localify_theme_v1',                     // legacy (pre-Settings), migrated then removed
         // [Settings]
         APPEARANCE: 'localify_appearance_v1',           // { mode, accent, density }
-        AUDIO_FX: 'localify_audio_fx_v1',               // { eqPreset, eq:[low,mid,high], leveling, crossfade }
+        AUDIO_FX: 'localify_audio_fx_v1',               // { eq:[low,mid,high], leveling, crossfade }
         PREFS: 'localify_prefs_v1',                     // { resumeOnStartup, confirmClearHistory }
         // [Pitch] / [Focus]
         PITCH: 'localify_pitch_v1',                     // { pitchWithSpeed, reverb }
@@ -10331,6 +11135,7 @@
         const at = pct(val);
         el.style.setProperty('--fill-from', Math.min(origin, at) + '%');
         el.style.setProperty('--fill-to', Math.max(origin, at) + '%');
+        if (el._chip) syncSliderChip(el);
       }
       (() => {
         const isPainted = el => el && el.type === 'range' && el.classList.contains('speed-range-slider');
@@ -10343,7 +11148,229 @@
         }
         document.addEventListener('input', e => { if (isPainted(e.target)) paintRange(e.target); }, true);
         document.querySelectorAll('input.speed-range-slider').forEach(paintRange);
+        document.querySelectorAll('input.speed-range-slider[data-notches]').forEach(paintNotches);
       })();
+
+      // [Slider values] Dragging and arrow keys move in steps (data-snap); the box on the
+      // right takes any value you type, clamped to the slider's min and max.
+      //   data-precision="2"  decimals kept   data-unit="x"  suffix   data-zero="Off"  label for 0
+      //   data-chip="badge:id" | "row:id" | "sibling"  where the box goes; that old readout is hidden
+      function sliderRound(el, v) {
+        return +Number(v).toFixed(Number(el.dataset.precision || 0));
+      }
+      function syncSliderChip(el) {
+        const chip = el._chip;
+        if (!chip || document.activeElement === chip) return;
+        const v = sliderRound(el, el.value);
+        chip.value = (v === 0 && el.dataset.zero) ? el.dataset.zero
+          : (v > 0 && parseFloat(el.min) < 0 ? '+' : '') + String(v).replace('-', '\u2212') + (el.dataset.unit || '');
+      }
+      (() => {
+        const bounds = el => [parseFloat(el.min), parseFloat(el.max), parseFloat(el.dataset.snap)];
+        const clamp = (el, v) => { const [min, max] = bounds(el); return Math.min(max, Math.max(min, parseFloat(el.dataset.floor) || min, v)); };
+        const snapTo = (el, v) => { const [min, , s] = bounds(el); return clamp(el, +(Math.round((v - min) / s) * s + min).toFixed(6)); };
+        // Next grid point up or down from v, even when v sits between grid points
+        const stepFrom = (el, v, dir, n = 1) => {
+          const [min, , s] = bounds(el);
+          const i = (v - min) / s;
+          const k = dir > 0 ? Math.floor(i + 1e-9) + n : Math.ceil(i - 1e-9) - n;
+          return clamp(el, +(min + k * s).toFixed(6));
+        };
+        const fire = el => {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        const isSnapped = el => el && el.type === 'range' && el.dataset.snap;
+
+        // A real drag lands on the grid; values set by code or typed in the box are left as they are
+        document.addEventListener('input', e => {
+          const el = e.target;
+          if (!e.isTrusted || !isSnapped(el)) return;
+          const v = snapTo(el, parseFloat(el.value));
+          if (parseFloat(el.value) !== v) el.value = v;
+        }, true);
+        const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 1, PageDown: -1 };
+        document.addEventListener('keydown', e => {
+          const el = e.target, dir = KEYS[e.key];
+          if (!dir || !isSnapped(el)) return;
+          e.preventDefault();
+          const cur = parseFloat(el.value);
+          const next = stepFrom(el, cur, dir, e.key.startsWith('Page') ? 4 : 1);
+          if (next !== cur) { el.value = next; fire(el); }
+        }, true);
+
+        document.querySelectorAll('input.speed-range-slider[data-chip]').forEach(el => {
+          const chip = document.createElement('input');
+          chip.type = 'text';
+          chip.className = 'sl-chip';
+          chip.inputMode = 'decimal';
+          chip.autocomplete = 'off';
+          chip.spellcheck = false;
+          const name = el.getAttribute('aria-label') || (el.labels && el.labels[0] ? el.labels[0].textContent.trim() : 'Value');
+          chip.setAttribute('aria-label', `${name}, type a value`);
+          const [kind, id] = el.dataset.chip.split(':');
+          const old = kind === 'sibling' ? el.nextElementSibling : document.getElementById(id);
+          if (old) old.classList.add('sl-shadowed');
+          if (kind === 'badge' && old) {
+            chip.classList.add('speed-val-badge', 'sl-chip-badge');
+            old.after(chip);
+          } else if (kind === 'sibling') {
+            el.after(chip);
+          } else if (kind === 'swap' && old) {
+            old.after(chip);   // takes the old readout's place (reverb: in the header, by the switch)
+          } else {
+            const row = document.createElement('div');
+            row.className = 'sl-row';
+            el.before(row);
+            row.append(el, chip);
+          }
+          el._chip = chip;
+          // Box only as wide as the longest value it can show (e.g. "100%", "+11.5 dB")
+          if (kind !== 'badge') {
+            const p = Number(el.dataset.precision || 0), step = parseFloat(el.dataset.snap) || 1;
+            const mn = parseFloat(el.min), mx = parseFloat(el.max);
+            const label = v => {
+              const r = +Number(v).toFixed(p);
+              return (r === 0 && el.dataset.zero) ? el.dataset.zero : (r > 0 && mn < 0 ? '+' : '') + String(r) + (el.dataset.unit || '');
+            };
+            const samples = [mn, mx];
+            for (let v = mn; v <= mx + 1e-9; v += step) samples.push(v);
+            if (p > 0) samples.push(mx - step / 2, mn + step / 2);
+            const ctx = (sliderRound.ctx ||= document.createElement('canvas').getContext('2d'));
+            const cs = getComputedStyle(chip);
+            ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const w = Math.max(...samples.map(v => ctx.measureText(label(v).replace('-', '−')).width));
+            chip.style.width = Math.ceil(w + 16) + 'px';
+          }
+
+          const commit = () => {
+            const raw = chip.value.replace(/[\u2212\u2013]/g, '-').replace(',', '.').trim();
+            const m = raw.match(/-?\d*\.?\d+/);
+            let v;
+            if (m) v = parseFloat(m[0]);
+            else if (el.dataset.zero && raw.toLowerCase() === el.dataset.zero.toLowerCase()) v = 0;
+            if (v !== undefined && Number.isFinite(v)) {
+              v = sliderRound(el, clamp(el, v));
+              if (v !== parseFloat(el.value)) { el.value = v; fire(el); }
+            }
+          };
+          chip.addEventListener('focus', () => {
+            chip.value = String(sliderRound(el, el.value));
+            requestAnimationFrame(() => { if (document.activeElement === chip) chip.select(); });
+          });
+          chip.addEventListener('blur', () => {
+            if (chip.dataset.cancel) delete chip.dataset.cancel;
+            else commit();
+            syncSliderChip(el);
+          });
+          chip.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); chip.blur(); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chip.dataset.cancel = '1'; chip.blur(); }
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              commit();
+              const cur = parseFloat(el.value);
+              const next = stepFrom(el, cur, e.key === 'ArrowUp' ? 1 : -1);
+              if (next !== cur) { el.value = next; fire(el); }
+              chip.value = String(sliderRound(el, el.value));
+              chip.select();
+            }
+          });
+          syncSliderChip(el);
+        });
+      })();
+
+      // [Lively sliders] A ruler of tick lines across the track, plus a dot at the default:
+      //   data-notch-every="0.25"      short tick at every multiple (the fine scale)
+      //   data-notches="0.5,1!,2"      taller tick at these values; "!" = key value (the default: a dot)
+      // Each sits where the thumb's centre is at that value (the thumb travels
+      // thumb/2 .. 100% - thumb/2) as one gradient layer. Rulers get a tick at each end.
+      // On narrow tracks (phones) the ruler thins itself so ticks stay at least
+      // a few pixels apart, and every tick is snapped to whole pixels so none
+      // blur across two pixels or vanish between them.
+      function paintNotches(el) {
+        const NOTCH_MIN_GAP = 9;    // px between ruler ticks
+        const NOTCH_MIN_FINE = 5;   // px between tiny / tinier ticks
+        const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
+        if (!(max > min)) return;
+        const eps = (max - min) / 1e6;
+        const cs = getComputedStyle(el);
+        const thumb = parseFloat(cs.getPropertyValue('--sl-thumb')) || 14;
+        const w = el.clientWidth;                 // 0 while hidden: use % until it shows
+        const span = w > thumb ? w - thumb : 0;
+        const gap = (step) => span ? span * step / (max - min) : Infinity;
+        const marks = new Map();   // value -> 0 small, 1 big, 2 key dot, 3 tiny, 4 tinier, 5 key notch, 6 end
+        // data-notch-half="0.1,0.05": tiny ticks at the first step, even tinier at
+        // the second. Finer steps go in first so coarser ones win where they meet.
+        String(el.dataset.notchHalf || '').split(',').map(parseFloat)
+          .map((step, i) => [step, 3 + i]).filter(([step, kind]) => step > 0 && kind <= 4 && (max - min) / step <= 120 && gap(step) >= NOTCH_MIN_FINE)
+          .reverse().forEach(([step, kind]) => {
+            for (let n = Math.ceil((min - eps) / step); n * step < max - eps; n++) {
+              const v = +(n * step).toFixed(6);
+              if (v > min + eps) marks.set(v, kind);
+            }
+          });
+        let every = parseFloat(el.dataset.notchEvery);
+        if (every > 0 && (max - min) / every <= 40) {
+          while (gap(every) < NOTCH_MIN_GAP) every *= 2;   // thin the ruler to fit
+          for (let n = Math.ceil((min - eps) / every); n * every < max - eps; n++) {
+            const v = +(n * every).toFixed(6);
+            if (v > min + eps) marks.set(v, 0);
+          }
+          // Close the ruler: a firmer cap at each end.
+          marks.set(+min.toFixed(6), 6);
+          marks.set(+max.toFixed(6), 6);
+        }
+        // A dot marks the default only on sliders that go both ways from zero
+        // (EQ); on 0-and-up sliders (speed, reverb) the default is the tallest notch.
+        const bipolar = min < 0 && max > 0;
+        String(el.dataset.notches || '').split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
+          const key = s.endsWith('!');
+          const v = parseFloat(key ? s.slice(0, -1) : s);
+          if (v > min + eps && v < max - eps) {
+            [...marks.keys()].forEach(k => { if (Math.abs(k - v) < eps * 10) marks.delete(k); });
+            marks.set(+v.toFixed(6), key ? (bipolar ? 2 : 5) : 1);
+          }
+        });
+        // Each tick is a thin vertical line; its height comes from a matching
+        // background-size entry (--notch-sizes), centred on the track.
+        // The key value (the default) gets a round dot on the track instead.
+        const kinds = ['s', 'm', null, 'xs', 'xxs', 'k', 'e'];
+        const rank = [2, 3, 0, 1, 0, 5, 4];   // bigger ticks paint above smaller ones
+        const centre = (f) => span ? `${Math.round(thumb / 2 + span * f)}px`
+          : `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f.toFixed(4)})`;
+        const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => (v - min) / (max - min));
+        const ticks = [...marks].filter(([, kind]) => kind !== 2).sort((a, b) => rank[b[1]] - rank[a[1]]);
+        const dots = keyAt.map(f => `radial-gradient(circle at ${centre(f)} 50%, var(--sl-key-dot) calc(var(--sl-key-r) - 0.6px), transparent var(--sl-key-r))`);
+        if (dots.length) el.style.setProperty('--key-dots', dots.join(', '));
+        const layers = ticks.map(([v, kind]) => {
+          const f = (v - min) / (max - min);
+          const k = kinds[kind];
+          let from, to;
+          if (span) {
+            // Whole-pixel band: starts on a pixel edge, at least 1px wide.
+            const tw = Math.max(1, Math.round(parseFloat(cs.getPropertyValue(`--sl-tick-w-${k}`)) || 1));
+            const left = Math.round(thumb / 2 + span * f - tw / 2);
+            from = `${left}px`; to = `${left + tw}px`;
+          } else {
+            from = `calc(${centre(f)} - var(--sl-tick-w-${k}) / 2)`;
+            to = `calc(${centre(f)} + var(--sl-tick-w-${k}) / 2)`;
+          }
+          return `linear-gradient(to right, transparent ${from}, var(--sl-tick-${k}) ${from}, var(--sl-tick-${k}) ${to}, transparent ${to})`;
+        });
+        if (layers.length) {
+          el.style.setProperty('--notches', layers.join(', '));
+          el.style.setProperty('--notch-sizes', ticks.map(([, kind]) => `100% var(--sl-tick-h-${kinds[kind]})`).join(', '));
+        }
+        // Repaint when the track changes width (rotate, resize, a panel opening).
+        if (!el._notchRO && typeof ResizeObserver === 'function') {
+          let lastW = w;
+          el._notchRO = new ResizeObserver(() => {
+            if (el.clientWidth !== lastW) { lastW = el.clientWidth; paintNotches(el); }
+          });
+          el._notchRO.observe(el);
+        }
+      }
 
       const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'webm']);
       const MAX_RECENT_FOLDERS = 20;
@@ -10493,6 +11520,8 @@
       }
 
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      // Names sort by their letters: a leading ' or ( or # doesn't move a song to the top
+      const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base', ignorePunctuation: true });
 
       /* ========================================================================
          Application State
@@ -11937,9 +12966,10 @@
           changed(p);
         }
 
-        function removeMany(tracks) {
+        async function removeMany(tracks) {
           const p = fromView(state.activeView);
           if (!p || !tracks.length) return;
+          if (!await askConfirm({ title: 'Remove from playlist?', body: `${tracks.length === 1 ? '“' + tracks[0].title + '”' : tracks.length + ' songs'} will be removed from “${p.name}”. Your music files aren’t touched.`, ok: 'Remove' })) return;
           const drop = new Set(tracks.map(t => t.likeKey));
           const before = p.keys.length;
           p.keys = p.keys.filter(k => !drop.has(k));
@@ -11948,9 +12978,10 @@
           changed(p);
         }
 
-        function removeFromCurrent(track) {
+        async function removeFromCurrent(track) {
           const p = fromView(state.activeView);
           if (!p || !track) return;
+          if (!await askConfirm({ title: 'Remove from playlist?', body: `“${track.title}” will be removed from “${p.name}”. Your music files aren’t touched.`, ok: 'Remove' })) return;
           p.keys = p.keys.filter(k => k !== track.likeKey);
           showToast(`Removed from “${p.name}”`);
           changed(p);
@@ -12114,6 +13145,161 @@
           create: (track) => openDialog(null, track),
           isView: (view) => !!fromView(view)
         };
+      })();
+
+      /* ========================================================================
+         [Add to playlist] the + button on each song: Liked Songs, your
+         playlists (tick to add, tick again to take out) and New Playlist.
+         ======================================================================== */
+      const AddPl = (() => {
+        const IC = {
+          add: '<svg class="apl-ic-add" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 8v8M8 12h8"/></svg>',
+          inn: '<svg class="apl-ic-in" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="var(--on-accent, #000)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          tick: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+          plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+        };
+        let menu = null, track = null, anchor = null, lastTrackId = null;
+
+        const inPlaylists = (t) => Playlists.all().filter(p => Playlists.has(p, t));
+        function isIn(t, liked) {
+          const l = liked !== undefined ? liked : state.likedKeys.has(t.likeKey);
+          return (l && !state.likedOff) || inPlaylists(t).length > 0;
+        }
+        function buttonHTML(t, liked) {
+          const on = isIn(t, liked);
+          return `<button class="btn-addpl${on ? ' is-in' : ''}" data-addpl-id="${t.id}" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-label="Add to Playlist" title="${on ? 'In your playlists. Change' : 'Add to playlist'}">${IC.add}${IC.inn}</button>`;
+        }
+
+        function rowsHTML() {
+          const rows = [];
+          if (!state.likedOff) {
+            rows.push({ kind: 'liked', id: 'liked', name: 'Liked Songs', on: state.likedKeys.has(track.likeKey),
+              icon: `<span class="pl-icon pl-liked">${SVG.heart}</span>`, meta: songsText(state.likedKeys.size) });
+          }
+          Playlists.all().forEach(p => rows.push({ kind: 'pl', id: p.id, name: p.name, on: Playlists.has(p, track),
+            icon: `<span class="pl-icon">${Playlists.iconHTML(p)}</span>`, meta: songsText(p.keys.length) }));
+          if (!rows.length) return '<div class="apl-empty">No playlists yet. Make your first one below.</div>';
+          return rows.map(r => `<button type="button" class="apl-item${r.on ? ' is-on' : ''}" role="menuitemcheckbox" aria-checked="${r.on}" data-kind="${r.kind}" data-id="${escapeHtml(r.id)}">
+              ${r.icon}<span class="apl-name"><span>${escapeHtml(r.name)}</span><small>${r.meta}</small></span><span class="apl-tick">${IC.tick}</span></button>`).join('');
+        }
+
+        function build() {
+          menu = document.createElement('div');
+          menu.className = 'apl-menu';
+          menu.setAttribute('role', 'menu');
+          menu.hidden = true;
+          menu.addEventListener('click', onPick);
+          menu.addEventListener('keydown', onKey);
+          document.body.appendChild(menu);
+          document.addEventListener('pointerdown', (e) => {
+            if (!menu.hidden && !menu.contains(e.target) && !(anchor && anchor.contains(e.target))) close();
+          }, true);
+          window.addEventListener('resize', () => close());
+          // The list scrolls (a click can nudge it too): keep the menu with its button, close once it's off screen
+          document.addEventListener('scroll', (e) => {
+            if (menu.hidden || menu.contains(e.target)) return;
+            const r = anchor && anchor.isConnected ? anchor.getBoundingClientRect() : null;
+            if (!r || r.bottom < 0 || r.top > window.innerHeight || r.width === 0) close();
+            else place();
+          }, true);
+          // A new playlist made from here: show the song's + as ticked
+          $('plDialog').addEventListener('close', () => {
+            const t = lastTrackId && state.trackMap.get(lastTrackId);
+            lastTrackId = null;
+            if (t) patchTrackEverywhere(t);
+          });
+        }
+
+        function render() {
+          menu.innerHTML = `<div class="apl-head"><div class="apl-kicker">Add to playlist</div><div class="apl-song" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</div></div>
+            <div class="apl-list">${rowsHTML()}</div>
+            <button type="button" class="apl-new" role="menuitem"><span class="apl-new-ic">${IC.plus}</span>New Playlist</button>`;
+        }
+
+        function place() {
+          const r = anchor.getBoundingClientRect();
+          const w = menu.offsetWidth, h = menu.offsetHeight;
+          const vw = window.innerWidth, vh = window.innerHeight;
+          let left = Math.min(Math.max(8, r.right - w), vw - w - 8);
+          const below = r.bottom + 8;
+          const up = vh - below < h + 8 && r.top - 8 - h > 8;
+          menu.style.left = left + 'px';
+          menu.style.top = (up ? r.top - 8 - h : Math.min(below, vh - h - 8)) + 'px';
+          menu.dataset.side = up ? 'up' : 'down';
+        }
+
+        function open(id, btn) {
+          if (!menu) build();
+          const t = state.trackMap.get(id);
+          if (!t) return;
+          if (anchor) anchor.setAttribute('aria-expanded', 'false');
+          track = t; anchor = btn;
+          render();
+          menu.hidden = false;
+          menu.classList.remove('is-open');
+          place();
+          void menu.offsetWidth;
+          menu.classList.add('is-open');
+          anchor.setAttribute('aria-expanded', 'true');
+          anchor.classList.add('is-active');
+          const first = menu.querySelector('.apl-item, .apl-new');
+          if (first) first.focus({ preventScroll: true });
+        }
+
+        function close(refocus) {
+          if (!menu || menu.hidden) return;
+          menu.hidden = true;
+          menu.classList.remove('is-open');
+          if (anchor) {
+            anchor.setAttribute('aria-expanded', 'false');
+            anchor.classList.remove('is-active');
+            if (refocus && anchor.isConnected) anchor.focus({ preventScroll: true });
+          }
+          anchor = null; track = null;
+        }
+
+        function toggle(id, btn) {
+          if (menu && !menu.hidden && anchor === btn) { close(); return; }
+          open(id, btn);
+        }
+
+        function onPick(e) {
+          if (e.target.closest('.apl-new')) {
+            const t = track;
+            close();
+            lastTrackId = t.id;
+            Playlists.create(t);
+            return;
+          }
+          const item = e.target.closest('.apl-item');
+          if (!item || !track) return;
+          if (item.dataset.kind === 'liked') toggleLikeTrack(track.id);
+          else Playlists.toggle(item.dataset.id, track);
+          const on = item.dataset.kind === 'liked' ? state.likedKeys.has(track.likeKey)
+            : Playlists.has(Playlists.byId(item.dataset.id), track);
+          item.classList.toggle('is-on', on);
+          item.setAttribute('aria-checked', String(on));
+          item.classList.remove('pop'); void item.offsetWidth; item.classList.add('pop');
+          const list = item.dataset.kind === 'liked' ? state.likedKeys.size : Playlists.byId(item.dataset.id).keys.length;
+          const small = item.querySelector('small'); if (small) small.textContent = songsText(list);
+          // The row may have been redrawn; find its button again and show the new state
+          patchTrackEverywhere(track);
+          const fresh = document.querySelector(`.btn-addpl[data-addpl-id="${CSS.escape(track.id)}"]`);
+          if (fresh) { anchor = fresh; fresh.setAttribute('aria-expanded', 'true'); fresh.classList.add('is-active'); }
+        }
+
+        function onKey(e) {
+          const items = [...menu.querySelectorAll('.apl-item, .apl-new')];
+          const i = items.indexOf(document.activeElement);
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+          else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+          else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+          else if (e.key === 'Tab') close();
+        }
+
+        return { buttonHTML, toggle, close };
       })();
 
       /* ---- [SD export] playlists (and their songs) onto a microSD card for the ESP32 player ---- */
@@ -12323,8 +13509,8 @@
           let kept = false;
           try { kept = await st.persisted(); } catch (e) { /* treat as not kept */ }
           hint.textContent = kept
-            ? "Kept: the browser won't clear Localify's data to free up space."
-            : 'May be cleared if the device runs low on space. Keep a backup too.';
+            ? "Kept: the browser won't clear it to free up space."
+            : 'May be cleared if space runs low. Keep a backup too.';
           btn.hidden = kept;
           return kept;
         }
@@ -12371,6 +13557,7 @@
         state.pendingReconnect = state.pendingReconnect.filter(p => p.name !== name);
         removeFolderHandle(name);
         LibraryCopy.remove(name);
+        FolderWatch.unwatch(name);   // [Folder watch]
         dropFolderTracks(name);
         updateReconnectUI();
         renderRecentFolders();
@@ -12384,7 +13571,11 @@
 
       /** Take a removed folder's songs out of the library (the files stay on disk). */
       function dropFolderTracks(name) {
-        const gone = new Set(state.tracks.filter(t => t.rootName === name).map(t => t.id));
+        return dropTracks(new Set(state.tracks.filter(t => t.rootName === name).map(t => t.id)));
+      }
+
+      /** Take these songs (a Set of ids) out of the library. */
+      function dropTracks(gone) {
         if (!gone.size) return 0;
         if (gone.has(state.currentTrackId)) {
           settingsOnTrackChange();
@@ -12415,6 +13606,122 @@
         renderAll();
         return gone.size;
       }
+
+      /* ---- [Folder watch] songs added to or deleted from a folder show up by themselves ----
+         Folders opened with the folder picker (Chrome, Edge) are read again when you come
+         back to Localify, every 45 s while it's open, and straight away where the browser
+         can report changes (FileSystemObserver). Only folders already allowed are read:
+         this never asks for permission. */
+      const FolderWatch = (() => {
+        const EVERY = 45000;
+        const keyOf = (root, rel) => (root + '/' + rel).toLowerCase();
+        let busy = false, again = false, lastRun = 0, timer = 0;
+        const observers = new Map();   // folder name -> FileSystemObserver
+        const debounce = new Map();
+
+        /** Read one folder and bring the library in line. Returns { added, removed }. */
+        async function scanOne(name) {
+          const handle = await getFolderHandle(name);
+          if (!handle || !(await ensureReadPermission(handle, false))) return { added: 0, removed: 0 };
+          let entries;
+          try { entries = await readAudioFilesFromHandle(handle, handle.name); }
+          catch (e) { return { added: 0, removed: 0 }; }   // unplugged drive, renamed folder: leave it be
+          watch(name, handle);
+
+          const onDisk = new Set();
+          const known = new Map();
+          for (const t of state.tracks) if (t.rootName === name && t.relPath) known.set(keyOf(t.rootName, t.relPath), t);
+          const fresh = [];
+          for (const e of entries) {
+            if (Lyrics.isLrcName(e.file.name)) continue;
+            const k = keyOf(name, e.path.slice(e.path.indexOf('/') + 1));
+            onDisk.add(k);
+            const t = known.get(k);
+            if (!t || t.size !== e.file.size || t.file.lastModified !== e.file.lastModified) fresh.push(e);
+          }
+          // Gone from disk. The song playing now stays until it's done.
+          const gone = new Set();
+          for (const [k, t] of known) {
+            if (onDisk.has(k)) continue;
+            if (t.id === state.currentTrackId && state.isPlaying) continue;
+            gone.add(t.id);
+          }
+          let added = 0;
+          if (fresh.length) {
+            const before = state.tracks.length;
+            ingestFiles(fresh.concat(entries.filter(e => Lyrics.isLrcName(e.file.name))), { folderName: name, quiet: true });
+            added = state.tracks.length - before;
+          }
+          const removed = gone.size ? dropTracks(gone) : 0;
+          if (removed) saveFolderCount(name);
+          return { added, removed };
+        }
+
+        /** Update a folder's song count in the list without moving it to the top. */
+        function saveFolderCount(name) {
+          const f = state.recentFolders.find(x => x.name === name);
+          if (!f) return;
+          f.trackCount = folderSongCount(name, 0);
+          saveJSON(STORAGE_KEYS.FOLDERS, state.recentFolders);
+          renderRecentFolders();
+        }
+
+        const tell = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+        async function scan(only) {
+          if (!supportsDirectoryPicker || startupLoading) return;
+          if (busy) { again = true; return; }
+          busy = true;
+          lastRun = Date.now();
+          try {
+            const names = only ? [only] : state.sessionFolders.slice();
+            const news = [];
+            for (const name of names) {
+              if (!state.sessionFolders.includes(name)) continue;
+              const r = await scanOne(name);
+              if (r.added || r.removed) news.push([name, r]);
+            }
+            if (news.length) {
+              const a = news.reduce((n, [, r]) => n + r.added, 0), d = news.reduce((n, [, r]) => n + r.removed, 0);
+              const bits = [];
+              if (a) bits.push(tell(a, 'new song', 'new songs'));
+              if (d) bits.push(tell(d, 'song removed', 'songs removed'));
+              showToast(`${bits.join(', ')} ${news.length === 1 ? `in “${folderLabel(news[0][0])}”` : `across ${news.length} folders`}`);
+            }
+          } finally {
+            busy = false;
+            if (again) { again = false; scan(); }
+          }
+        }
+
+        /** Instant updates where the browser offers them. */
+        function watch(name, handle) {
+          if (observers.has(name) || typeof window.FileSystemObserver !== 'function') return;
+          try {
+            const obs = new window.FileSystemObserver(() => {
+              clearTimeout(debounce.get(name));
+              debounce.set(name, setTimeout(() => scan(name), 800));
+            });
+            observers.set(name, obs);
+            Promise.resolve(obs.observe(handle, { recursive: true })).catch(() => observers.delete(name));
+          } catch (e) { /* not supported for this folder */ }
+        }
+
+        function unwatch(name) {
+          const obs = observers.get(name);
+          if (obs) { try { obs.disconnect(); } catch (e) {} observers.delete(name); }
+        }
+
+        function start() {
+          if (!supportsDirectoryPicker || timer) return;
+          const soon = () => { if (!document.hidden && Date.now() - lastRun > 3000) scan(); };
+          document.addEventListener('visibilitychange', soon);
+          window.addEventListener('focus', soon);
+          timer = setInterval(() => { if (!document.hidden) scan(); }, EVERY);
+          scan();
+        }
+
+        return { start, scan, unwatch };
+      })();
 
       function clearFolderHistory() {
         state.recentFolders = [];
@@ -12701,6 +14008,17 @@
         return addedCount;
       }
 
+      // [Account] Songs sent from another of your devices join the library like added files
+      // (kept between visits where the browser allows). Returns how many were new.
+      window.LocalifyLibrary = {
+        addReceived(files) {
+          const added = ingestFiles(files.map(f => ({ file: f, folderName: 'Received' })), { keepCopy: true, quiet: true });
+          noteNotKept(added);
+          return added;
+        },
+        toast: (message, opts) => showToast(message, opts)
+      };
+
       function pumpEnrichment() {
         while (enrichWorkers < ENRICH_WORKERS && enrichQueue.length > 0) {
           const track = enrichQueue.shift();
@@ -12807,11 +14125,11 @@
       let looksVisibleVersion = 0;   // [Looks]
 
       const SORTERS = {
-        title: (a, b) => collator.compare(a.title, b.title),
-        artist: (a, b) => collator.compare(a.artist, b.artist) || collator.compare(a.album, b.album) || albumOrder(a, b),
-        album: (a, b) => collator.compare(a.album, b.album) || albumOrder(a, b),
-        year: (a, b) => (+b.year || 0) - (+a.year || 0) || collator.compare(a.album, b.album) || albumOrder(a, b),
-        track: (a, b) => (a.trackNo || 9999) - (b.trackNo || 9999) || collator.compare(a.title, b.title),
+        title: (a, b) => nameCollator.compare(a.title, b.title),
+        artist: (a, b) => nameCollator.compare(a.artist, b.artist) || nameCollator.compare(a.album, b.album) || albumOrder(a, b),
+        album: (a, b) => nameCollator.compare(a.album, b.album) || albumOrder(a, b),
+        year: (a, b) => (+b.year || 0) - (+a.year || 0) || nameCollator.compare(a.album, b.album) || albumOrder(a, b),
+        track: (a, b) => (a.trackNo || 9999) - (b.trackNo || 9999) || nameCollator.compare(a.title, b.title),
         duration: (a, b) => (b.duration || 0) - (a.duration || 0)
       };
       function albumOrder(a, b) {
@@ -13207,7 +14525,7 @@
         if (!Number.isFinite(val)) return;
         state.playbackRate = val;
         applyPitchToPlayers();   // [Pitch] rate + preservesPitch on both players
-        // [Settings] The popover changes this session only; the saved default lives in Settings
+        saveJSON(STORAGE_KEYS.SPEED, val);   // the popover's speed carries over to next time
         updateSpeedUI();
         if (showNotification) showToast(`Speed: ${val}x`);
       }
@@ -13858,7 +15176,8 @@
         if (Playlists.isView(state.activeView)) { Playlists.removeMany(list); return true; }
         if (state.activeView === 'liked') {
           const liked = list.filter(t => state.likedKeys.has(t.likeKey));
-          if (liked.length) likeTracks(liked);
+          if (liked.length) askConfirm({ title: 'Remove from Liked Songs?', body: `${liked.length === 1 ? '“' + liked[0].title + '”' : liked.length + ' songs'} will be unliked. Your music files aren’t touched.`, ok: 'Remove' })
+            .then(ok => { if (ok) likeTracks(liked); });
           return true;
         }
         return false;
@@ -14026,7 +15345,7 @@
               <button class="row-action row-edit" data-edit-id="${track.id}" tabindex="-1" aria-label="Edit Audio" title="Edit audio (E)">${SVG.edit}</button>
               <button class="row-action row-more" data-more-id="${track.id}" tabindex="-1" aria-label="More Actions" aria-haspopup="menu" title="More Actions">${LOOKS_SVG.more}</button>
               <button class="row-action row-tidy" data-tidy-id="${track.id}" tabindex="-1" aria-label="Tidy Name and Tags" title="Tidy name &amp; tags (I)">${SVG.tag}</button>
-              <button class="btn-like${isLiked ? ' liked' : ''}" data-like-id="${track.id}" tabindex="-1" aria-pressed="${isLiked}" aria-label="${isLiked ? 'Remove from' : 'Add to'} Liked Songs">${SVG.heart}</button>
+              ${AddPl.buttonHTML(track, isLiked)}
             </div>
             <div class="track-dur">${track.duration ? formatTime(track.duration) : '--:--'}</div>`;
       }
@@ -14371,7 +15690,10 @@
       dom.btnAddMoreHero.addEventListener('click', openFolderPicker);
       dom.btnAddFilesSide.addEventListener('click', openFilePicker);
       dom.btnAddFilesEmpty.addEventListener('click', openFilePicker);
-      dom.btnClearLibrary.addEventListener('click', clearLibrary);
+      dom.btnClearLibrary.addEventListener('click', async () => {
+        if (!state.tracks.length) return;
+        if (await askConfirm({ title: 'Clear library?', body: 'All loaded songs are removed from Localify and playback stops. Your music files aren’t touched, and you can open the folder again.', ok: 'Clear' })) clearLibrary();
+      });
 
       /* [Library] Playlists / Folders switch. The choice is remembered on this device. */
       const LIB_TAB_KEY = 'localify-lib-tab';
@@ -14720,6 +16042,8 @@
         if (editBtn) { e.stopPropagation(); Editor.open(editBtn.dataset.editId, editBtn); return; }
         const tidyBtn = e.target.closest('.row-tidy');   // [AI Tagger]
         if (tidyBtn) { e.stopPropagation(); Tagger.openForTrack(tidyBtn.dataset.tidyId, tidyBtn); return; }
+        const addBtn = e.target.closest('.btn-addpl');   // [Add to playlist]
+        if (addBtn) { e.stopPropagation(); AddPl.toggle(addBtn.dataset.addplId, addBtn); return; }
         const likeBtn = e.target.closest('.btn-like');
         if (likeBtn) {
           e.stopPropagation();
@@ -14885,7 +16209,7 @@
           if (!Number.isNaN(d)) stepPlaybackSpeed(d);
         });
       }
-      if (dom.btnSpeedReset) dom.btnSpeedReset.addEventListener('click', () => { setPitchReverb(0); setPlaybackSpeed(1, true); });
+      if (dom.btnSpeedReset) dom.btnSpeedReset.addEventListener('click', () => { setReverbOn(false); setPlaybackSpeed(1, true); });
       window.addEventListener('click', (e) => {
         if (dom.speedPopover && dom.speedPopover.classList.contains('visible') &&
             (!dom.speedControlWrap || !dom.speedControlWrap.contains(e.target))) {
@@ -15102,26 +16426,22 @@
          Everything for the Settings feature lives in this block, plus small
          hooks in the code above marked with "[Settings]".
          ======================================================================== */
-      const ACCENTS = [
-        { id: 'green', name: 'Green' },
-        { id: 'blue', name: 'Blue' },
-        { id: 'purple', name: 'Purple' },
-        { id: 'pink', name: 'Pink' },
+      const ACCENTS = [   // Okabe-Ito, black swapped for silver
         { id: 'orange', name: 'Orange' },
-        { id: 'teal', name: 'Teal' }
+        { id: 'sky', name: 'Sky Blue' },
+        { id: 'green', name: 'Bluish Green' },
+        { id: 'yellow', name: 'Yellow' },
+        { id: 'blue', name: 'Blue' },
+        { id: 'vermillion', name: 'Vermillion' },
+        { id: 'purple', name: 'Reddish Purple' },
+        { id: 'silver', name: 'Silver' }
       ];
+      const ACCENT_ALIAS = { pink: 'purple', teal: 'sky' };   // older accents -> nearest new one
       const MODES = ['dark', 'light', 'system'];
       // Old single-choice themes -> [mode, accent]. Keep in sync with the <head> script.
       const LEGACY_THEME_MAP = {
         emerald: ['dark', 'green'], light: ['light', 'green'], ocean: ['dark', 'blue'],
-        sunset: ['dark', 'orange'], violet: ['dark', 'purple'], rose: ['dark', 'pink']
-      };
-      const EQ_PRESETS = {           // dB for [bass, mid, treble]
-        flat: [0, 0, 0],
-        bass: [6, 0, 0],
-        vocal: [-2, 4, 1],
-        treble: [0, 0, 6],
-        loudness: [5, -1, 4]
+        sunset: ['dark', 'orange'], violet: ['dark', 'purple'], rose: ['dark', 'purple']
       };
       const EQ_BANDS = [               // [type, frequency Hz]
         ['lowshelf', 120],
@@ -15132,7 +16452,7 @@
       const SLEEP_FADE_SECONDS = 10;
 
       const DEFAULT_APPEARANCE = { mode: 'dark', accent: 'green', density: 'comfortable' };
-      const DEFAULT_FX = { eqPreset: 'flat', eq: [0, 0, 0], leveling: false, crossfade: 0 };
+      const DEFAULT_FX = { eq: [0, 0, 0], leveling: false, crossfade: 0 };
       const DEFAULT_PREFS = { resumeOnStartup: true, confirmClearHistory: true };
 
       function loadAppearance() {
@@ -15148,7 +16468,7 @@
         }
         return {
           mode: MODES.includes(a.mode) ? a.mode : DEFAULT_APPEARANCE.mode,
-          accent: ACCENTS.some(x => x.id === a.accent) ? a.accent : DEFAULT_APPEARANCE.accent,
+          accent: ACCENTS.some(x => x.id === (ACCENT_ALIAS[a.accent] || a.accent)) ? (ACCENT_ALIAS[a.accent] || a.accent) : DEFAULT_APPEARANCE.accent,
           density: a.density === 'compact' ? 'compact' : 'comfortable'
         };
       }
@@ -15158,7 +16478,6 @@
         const eq = Array.isArray(f.eq) && f.eq.length === 3
           ? f.eq.map(v => clampNum(v, -12, 12, 0)) : DEFAULT_FX.eq.slice();
         return {
-          eqPreset: f.eqPreset === 'custom' || EQ_PRESETS[f.eqPreset] ? f.eqPreset : 'flat',
           eq,
           leveling: f.leveling === true,
           crossfade: Math.round(clampNum(f.crossfade, 0, 12, 0))
@@ -15192,17 +16511,13 @@
         mode: $('setMode'),
         accent: $('setAccent'),
         compact: $('setCompact'),
-        eqPreset: $('setEqPreset'),
         eqBands: $('setEqBands'),
         leveling: $('setLeveling'),
         crossfade: $('setCrossfade'),
         crossfadeValue: $('setCrossfadeValue'),
         sleep: $('setSleep'),
         sleepHint: $('setSleepHint'),
-        speed: $('setSpeed'),
-        speedValue: $('setSpeedValue'),
         resume: $('setResume'),
-        confirmClear: $('setConfirmClear'),
         reset: $('btnResetSettings'),
         sleepIndicator: $('sleepIndicator'),
         sleepIndicatorText: $('sleepIndicatorText'),
@@ -15507,16 +16822,8 @@
 
       /* ---- General ---- */
       function clearFolderHistoryWithConfirm() {
-        if (settings.prefs.confirmClearHistory &&
-            !window.confirm('Clear your folder history? The folders themselves are not touched.')) return;
-        clearFolderHistory();
-      }
-
-      function setDefaultSpeed(val) {
-        const v = Math.round(clampNum(val, 0.25, 3, 1) * 100) / 100;
-        saveJSON(STORAGE_KEYS.SPEED, v);
-        setPlaybackSpeed(v);
-        syncSettingsUI();
+        askConfirm({ title: 'Clear folder history?', body: 'Your recent folders list is emptied. The folders themselves are not touched.', ok: 'Clear' })
+          .then(ok => { if (ok) clearFolderHistory(); });
       }
 
       function saveFx() {
@@ -15529,8 +16836,8 @@
         syncSettingsUI();
       }
 
-      function resetAllSettings() {
-        if (!window.confirm('Reset all settings to their defaults? Your library and liked songs are kept.')) return;
+      async function resetAllSettings() {
+        if (!await askConfirm({ title: 'Reset all settings?', body: 'Every setting goes back to its default. Your library and liked songs are kept.', ok: 'Reset' })) return;
         settings.appearance = { ...DEFAULT_APPEARANCE };
         settings.fx = { ...DEFAULT_FX, eq: DEFAULT_FX.eq.slice() };
         settings.prefs = { ...DEFAULT_PREFS };
@@ -15573,9 +16880,8 @@
         setRadioGroup(setDom.mode, appearance.mode);
         setRadioGroup(setDom.accent, appearance.accent);
         setSwitch(setDom.compact, appearance.density === 'compact');
-        setRadioGroup(setDom.eqPreset, fx.eqPreset);
         Tagger.syncSettings();   // [AI Tagger]
-        setDom.eqBands.querySelectorAll('input').forEach(input => {
+        setDom.eqBands.querySelectorAll('input[data-band]').forEach(input => {
           const v = fx.eq[Number(input.dataset.band)];
           input.value = v;
           input.nextElementSibling.textContent = formatDb(v);
@@ -15584,11 +16890,7 @@
         setDom.crossfade.value = fx.crossfade;
         setDom.crossfadeValue.textContent = fx.crossfade ? `${fx.crossfade} s` : 'Off';
         setRadioGroup(setDom.sleep, sleep.mode);
-        const def = loadJSON(STORAGE_KEYS.SPEED, 1);
-        setDom.speed.value = def;
-        setDom.speedValue.textContent = `${+Number(def).toFixed(2)}x`;
         setSwitch(setDom.resume, prefs.resumeOnStartup);
-        setSwitch(setDom.confirmClear, prefs.confirmClearHistory);
         syncPitchFocusSettingsUI();   // [Pitch]/[Focus]
       }
 
@@ -15772,19 +17074,10 @@
         });
 
         // Audio
-        wireRadioGroup(setDom.eqPreset, (v) => {
-          if (!EQ_PRESETS[v]) return;
-          settings.fx.eqPreset = v;
-          settings.fx.eq = EQ_PRESETS[v].slice();
-          applyEq();
-          saveFx();
-        });
         setDom.eqBands.addEventListener('input', (e) => {
           const input = e.target.closest('input[data-band]');
           if (!input) return;
           settings.fx.eq[Number(input.dataset.band)] = parseFloat(input.value);
-          const match = Object.keys(EQ_PRESETS).find(k => EQ_PRESETS[k].every((v, i) => v === settings.fx.eq[i]));
-          settings.fx.eqPreset = match || 'custom';
           applyEq();
           saveFx();
         });
@@ -15799,15 +17092,10 @@
           saveFx();
         });
         wireRadioGroup(setDom.sleep, setSleepTimer);
-        setDom.speed.addEventListener('input', () => setDefaultSpeed(setDom.speed.value));
 
         // General
         setDom.resume.addEventListener('click', () => {
           settings.prefs.resumeOnStartup = !settings.prefs.resumeOnStartup;
-          savePrefs();
-        });
-        setDom.confirmClear.addEventListener('click', () => {
-          settings.prefs.confirmClearHistory = !settings.prefs.confirmClearHistory;
           savePrefs();
         });
         setDom.reset.addEventListener('click', resetAllSettings);
@@ -15830,7 +17118,8 @@
       var PITCH_REV_WET_MAX = 0.84;
       var PITCH_REV_DRY_DROP = 0.44;
       var PITCH_REV_OLD_ON = 50;   // what a saved "reverb: true" becomes
-      var pitchCfg = null;   // { pitchWithSpeed, reverb: 0-100 }
+      var PITCH_REV_MIN = 0;       // lowest amount while the switch is on (slider min)
+      var pitchCfg = null;   // { pitchWithSpeed, reverbOn, reverb: 0-100 (kept while off) }
       var pitchFx = null;    // { ctx, revIn, dry, wet, duck, conv, convTimer }
       var pitchIR = null;    // cached impulse response { rate, buffer }
       var pitchDom = null;
@@ -15839,7 +17128,21 @@
         const s = loadJSON(STORAGE_KEYS.PITCH, null) || {};
         let rev = s.reverb === true ? PITCH_REV_OLD_ON : Number(s.reverb);
         if (!Number.isFinite(rev)) rev = 0;
-        return { pitchWithSpeed: s.pitchWithSpeed !== false, reverb: Math.min(100, Math.max(0, Math.round(rev))) };
+        // Older saves had no switch: any amount above 0 meant on.
+        const on = typeof s.reverbOn === 'boolean' ? s.reverbOn : rev > 0;
+        // An old save with no switch and no amount: switching on later starts from a useful amount.
+        if (typeof s.reverbOn !== 'boolean' && rev <= 0) rev = PITCH_REV_OLD_ON;
+        return {
+          pitchWithSpeed: s.pitchWithSpeed !== false,
+          reverbOn: on,
+          reverb: Math.min(100, Math.max(PITCH_REV_MIN, Math.round(rev)))
+        };
+      }
+
+      /** The amount actually heard: 0 while the switch is off. */
+      function pitchReverbAmount() {
+        const cfg = pitchSettings();
+        return cfg.reverbOn ? cfg.reverb : 0;
       }
 
       function pitchReverbMix(amount) {
@@ -15885,22 +17188,27 @@
         const rate = state.playbackRate;
         const st = pitchSemitones(rate);
         let readout;
-        if (!cfg.pitchWithSpeed) readout = 'Off: songs keep their key';
+        if (!cfg.pitchWithSpeed) readout = 'Off: Songs Keep Their Key';
         else if (Math.abs(st) < 0.05) readout = 'Original Pitch';
-        else readout = `${st > 0 ? '+' : '−'}${Math.abs(st).toFixed(1)} semitones ${st > 0 ? 'higher' : 'lower'}`;
+        else readout = `${st > 0 ? '+' : '−'}${Math.abs(st).toFixed(1)} Semitones ${st > 0 ? 'Higher' : 'Lower'}`;
         pitchDom.readout.textContent = readout;
 
         setSwitch(pitchDom.toggle, cfg.pitchWithSpeed);
-        const revText = cfg.reverb > 0 ? `${cfg.reverb}%` : 'Off';
+        const rev = cfg.reverbOn;
+        setSwitch(pitchDom.reverbToggle, rev);
+        pitchDom.reverbRow.classList.toggle('rev-on', rev);
+        pitchDom.reverbBody.inert = !rev;
+        pitchDom.reverbBody.setAttribute('aria-hidden', rev ? 'false' : 'true');
+        const revText = `${cfg.reverb}%`;
         if (+pitchDom.reverb.value !== cfg.reverb) pitchDom.reverb.value = cfg.reverb;
         pitchDom.reverb.setAttribute('aria-valuetext', revText);
-        pitchDom.reverbValue.textContent = revText;
-        pitchDom.reverbValue.classList.toggle('on', cfg.reverb > 0);
+        pitchDom.reverbValue.textContent = rev ? revText : 'Off';
+        pitchDom.reverbValue.classList.toggle('on', rev);
+        paintRange(pitchDom.reverb);
 
-        // Speed button shows "+rev" when reverb is on
+        // Speed button: the rate, plus a small echo icon when reverb is on
         const btn = dom.btnSpeed;
-        const rev = cfg.reverb > 0;
-        if (rev) btn.textContent = `${+rate.toFixed(2)}x+rev`;
+        if (rev) btn.innerHTML = `${+rate.toFixed(2)}x<svg class="speed-rev-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="8" r="1.7" fill="currentColor"/><path d="M7.2 5a4.2 4.2 0 0 1 0 6M10 3a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
         btn.classList.toggle('pitch-named', rev);
         btn.classList.toggle('modified', rate !== 1 || rev);
         btn.setAttribute('aria-label', `Playback speed ${+rate.toFixed(2)}x${rev ? `, reverb ${cfg.reverb}%` : ''}`);
@@ -15915,8 +17223,15 @@
       }
 
       function setPitchReverb(amount) {
-        const v = Math.min(100, Math.max(0, Math.round(Number(amount) || 0)));
+        const v = Math.min(100, Math.max(PITCH_REV_MIN, Math.round(Number(amount) || 0)));
         pitchSettings().reverb = v;
+        savePitchSettings();
+        applyPitchReverb();
+        updateSpeedUI();
+      }
+
+      function setReverbOn(on) {
+        pitchSettings().reverbOn = !!on;
         savePitchSettings();
         applyPitchReverb();
         updateSpeedUI();
@@ -15945,7 +17260,7 @@
         fx.revIn = revIn;
         fx.duck = duck;
 
-        const amount = pitchSettings().reverb;
+        const amount = pitchReverbAmount();
         const mix = pitchReverbMix(amount);
         dry.gain.value = mix.dry;
         wet.gain.value = mix.wet;
@@ -15991,7 +17306,7 @@
       function applyPitchReverb() {
         if (!pitchFx) return;   // graph not built yet: buildPitchFocusChain reads the setting
         const { ctx, dry, wet } = pitchFx;
-        const amount = pitchSettings().reverb;
+        const amount = pitchReverbAmount();
         if (amount > 0) {
           const mix = pitchReverbMix(amount);
           pitchEnsureConvolver();
@@ -16002,7 +17317,7 @@
           pfRamp(ctx, dry.gain, 1, 0.25);
           clearTimeout(pitchFx.convTimer);
           pitchFx.convTimer = setTimeout(() => {   // let the tail ring out, then free the convolver
-            if (!pitchFx.conv || pitchSettings().reverb > 0) return;
+            if (!pitchFx.conv || pitchReverbAmount() > 0) return;
             try { pitchFx.revIn.disconnect(pitchFx.conv); pitchFx.conv.disconnect(); } catch (e) {}
             pitchFx.conv = null;
           }, 4000);
@@ -16516,6 +17831,7 @@
       }
 
       async function clearCustomAlarm() {
+        if (!await askConfirm({ title: 'Remove alarm sound?', body: 'Your custom alarm sound is deleted from this device. The alarm goes back to Chime.', ok: 'Remove' })) return;
         try { await focusIdb('readwrite', s => s.delete('alarm')); } catch (e) {}
         alarmCustom = null;
         if (focusSettings().sound === 'custom') { focusCfg.sound = 'chime'; saveFocusSettings(); }
@@ -16574,6 +17890,7 @@
         if (!focusDom || isFocusPopOpen()) return;
         if (focusRun && focusRun.ringing) { showFocusAlert(); return; }
         toggleSpeedPopover(false);
+        if (window.SongLab) SongLab.close(false);
         focusReturnFocus = document.activeElement;
         focusDom.custom.value = focusSettings().minutes;
         updateFocusUI();
@@ -16624,7 +17941,6 @@
 
       function syncPitchFocusSettingsUI() {
         if (!pitchDom || !focusDom) return;   // before initPitchFocus
-        setSwitch(pitchDom.setPitch, pitchSettings().pitchWithSpeed);
         const cfg = focusSettings();
         const d = focusDom;
         setRadioGroup(d.sound, cfg.sound);
@@ -16638,8 +17954,8 @@
         setSwitch(d.notify, cfg.notify);
         setSwitch(d.vibrate, cfg.vibrate);
         const blocked = 'Notification' in window && Notification.permission === 'denied';
-        d.notifyHint.textContent = !('Notification' in window) ? 'Not supported in this browser.'
-          : blocked ? 'Blocked for this page in your browser settings.'
+        d.notifyHint.textContent = !('Notification' in window) ? 'Not Supported in This Browser'
+          : blocked ? 'Blocked in Your Browser Settings'
           : '';
       }
 
@@ -16660,7 +17976,9 @@
           toggle: g('pitchToggle'),
           reverb: g('reverbSlider'),
           reverbValue: g('reverbValue'),
-          setPitch: g('setPitch')
+          reverbToggle: g('reverbToggle'),
+          reverbRow: g('reverbRow'),
+          reverbBody: g('reverbBody')
         };
         focusDom = {
           btn: g('focusBtn'), btnText: g('focusBtnText'),
@@ -16681,10 +17999,10 @@
         };
         const d = focusDom;
 
-        /* Pitch controls (speed popover + Settings mirror) */
+        /* Pitch controls (speed popover) */
         pitchDom.toggle.addEventListener('click', () => setPitchWithSpeed(!pitchSettings().pitchWithSpeed));
         pitchDom.reverb.addEventListener('input', () => setPitchReverb(pitchDom.reverb.value));
-        pitchDom.setPitch.addEventListener('click', () => setPitchWithSpeed(!pitchSettings().pitchWithSpeed));
+        pitchDom.reverbToggle.addEventListener('click', () => setReverbOn(!pitchSettings().reverbOn));
 
         /* Focus popover */
         d.btn.addEventListener('click', toggleFocusPop);
@@ -19722,9 +21040,7 @@
         });
         el.templateBtn.addEventListener('click', () => {
           el.dialog.close();
-          openSettings();
-          const input = $('setTgTemplate');
-          if (input) { input.scrollIntoView({ block: 'center' }); input.focus(); }
+          SongLab.open({ section: 'tidy', focus: '#setTgTemplate' });
         });
 
         /* ---------------- Used by auto-fill ---------------- */
@@ -19833,7 +21149,7 @@
             if (hooks.prefsChanged) hooks.prefsChanged(k);
           }));
           set.remove.addEventListener('click', async () => {
-            if (!confirm('Remove the downloaded AI model from this browser? You can download it again later.')) return;
+            if (!await askConfirm({ title: 'Remove the AI model?', body: 'The downloaded model is deleted from this browser. You can download it again later.', ok: 'Remove' })) return;
             try { await caches.delete(AI_MODEL_CACHE); await caches.delete(AI_RUNTIME_CACHE); } catch (e) { /* ignore */ }
             ai.generator = null; ai.loading = null; ai.plan = null;
             setAI('off', '');
@@ -21240,6 +22556,7 @@ self.onmessage = async (e) => {
             const qs = questionCount();
             const parts = [];
             let mode = 'idle';
+            syncLab(pref().autoFill ? qs : 0);
             if (!pref().autoFill) { chip.el.hidden = true; syncNav(0); return; }
             if (pumping && progress.total) { parts.push(`Sorting ${Math.min(progress.done + 1, progress.total)}/${progress.total}…`); mode = 'busy'; }
             else if (unsorted) { parts.push(`AI: ${navigator.onLine === false || reach.ok === false ? 'Offline' : 'Waiting'} · ${unsorted} unsorted`); mode = 'offline'; }
@@ -21250,6 +22567,20 @@ self.onmessage = async (e) => {
             chip.el.title = qs ? 'Answer Localify\'s questions about your songs' : unsorted ? 'Show songs waiting to be sorted' : 'Filling in song details';
             syncNav(unsorted);
           });
+        }
+
+        // [Song Lab] mirror the questions into the Lab menu and light up its button
+        function syncLab(qs) {
+          const ping = $('labPing'), card = $('labQuestions');
+          if (!ping || !card) return;
+          const label = `${qs} ${qs === 1 ? 'Question' : 'Questions'} About Your Songs`;
+          ping.hidden = !qs;
+          card.hidden = !qs;
+          $('labQCount').textContent = qs;
+          $('labQText').textContent = label;
+          const btn = $('labBtn');
+          btn.setAttribute('aria-label', qs ? `Song Lab, ${label}` : 'Song Lab');
+          btn.title = qs ? `Song Lab: ${label}` : 'Song Lab: tidy tags and lyrics';
         }
 
         function syncNav(unsorted) {
@@ -21373,6 +22704,79 @@ self.onmessage = async (e) => {
         if (state.currentTrackId) Tagger.openForTrack(state.currentTrackId, e.currentTarget);
       });
       $('btnTidyHero').addEventListener('click', (e) => Tagger.openForShown(e.currentTarget));
+
+      /* [Song Lab] One top-bar popover for changing songs: Tidy names & tags and
+         Lyrics, with both their settings folded in underneath (like the alarm's). */
+      const SongLab = (() => {
+        const btn = $('labBtn'), pop = $('labPop');
+        const tidySet = $('labTidySet'), lySet = $('labLyricsSet');
+        const lyBtn = $('labLyrics'), lyHint = $('labLyricsHint');
+        let returnFocus = null, modelChecked = false;
+        $('labQuestions').addEventListener('click', () => { close(false); AutoFill.openQuestions(); });
+        const isOpen = () => !pop.hidden;
+        function place() {
+          const r = btn.getBoundingClientRect();
+          const top = Math.round(r.bottom + 8);
+          pop.style.top = `${top}px`;
+          pop.style.maxHeight = `${Math.max(160, window.innerHeight - top - 12)}px`;
+          pop.style.right = window.innerWidth <= 768 ? '' : `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
+        }
+        function syncAll() {
+          try { Lyrics.syncSettings(); } catch (e) { /* not set up yet */ }
+          try { Tagger.syncSettings(); } catch (e) {}
+          try { AcoustID.syncSettings(); } catch (e) {}
+          const off = $('btnLyrics').disabled;
+          lyBtn.disabled = off;
+          lyHint.textContent = off ? 'Play a song first' : 'Words for the song that’s playing';
+        }
+        function open(opts) {
+          opts = opts || {};
+          if (!isOpen()) {
+            if (typeof closeFocusPop === 'function') closeFocusPop(false);
+            toggleSpeedPopover(false);
+            returnFocus = document.activeElement;
+            syncAll();
+            tidySet.open = opts.section === 'tidy';
+            lySet.open = opts.section === 'lyrics';
+            pop.scrollTop = 0;
+            pop.hidden = false;
+            place();
+            btn.setAttribute('aria-expanded', 'true');
+          } else {
+            if (opts.section === 'tidy') tidySet.open = true;
+            if (opts.section === 'lyrics') lySet.open = true;
+          }
+          const sec = opts.section === 'tidy' ? tidySet : opts.section === 'lyrics' ? lySet : null;
+          const f = opts.focus ? pop.querySelector(opts.focus) : null;
+          if (sec) sec.scrollIntoView({ block: 'nearest' });
+          if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+          else (sec ? sec.querySelector('summary') : $('labTidy')).focus();
+        }
+        function close(restore) {
+          if (!isOpen()) return;
+          pop.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+          if (restore !== false && pop.contains(document.activeElement)) {
+            const r = returnFocus;
+            (r && r !== document.body && document.contains(r) ? r : btn).focus();
+          }
+          returnFocus = null;
+        }
+        btn.addEventListener('click', () => (isOpen() ? close() : open()));
+        $('labPopClose').addEventListener('click', () => close());
+        $('labTidy').addEventListener('click', () => { close(false); Tagger.openForShown(btn); });
+        lyBtn.addEventListener('click', () => { close(false); Lyrics.open(); });
+        tidySet.addEventListener('toggle', () => {
+          if (tidySet.open && !modelChecked) { modelChecked = true; try { Tagger.syncModelInfo(); } catch (e) {} }
+        });
+        pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+        document.addEventListener('pointerdown', (e) => {
+          if (isOpen() && !pop.contains(e.target) && !btn.contains(e.target) && !e.target.closest('.ask-confirm, dialog')) close(false);
+        });
+        window.addEventListener('resize', () => { if (isOpen()) place(); });
+        return { open, close, isOpen };
+      })();
+      window.SongLab = SongLab;
 
 
       /* ========================================================================
@@ -21675,7 +23079,7 @@ self.onmessage = async (e) => {
         const albumName = (t) => albumKey(t) === SINGLES ? 'Singles' : (t.album || 'Unknown Album');
         const artistName = (t) => index().artistNames.get(artistKey(t)) || 'Unknown Artist';
         const sortGroup = (m, list, key) => m === 'albums' && key !== SINGLES ? albumSort(list)
-          : m === 'albums' ? list.sort((a, b) => collator.compare(artistName(a), artistName(b)) || collator.compare(a.title, b.title))
+          : m === 'albums' ? list.sort((a, b) => nameCollator.compare(artistName(a), artistName(b)) || nameCollator.compare(a.title, b.title))
           : artistSort(list);
         /** An artist's songs: album by album (by the album they are grouped under, so a remix sits right after
             its original instead of under its own single's name), then their singles */
@@ -21688,8 +23092,8 @@ self.onmessage = async (e) => {
           }
           const nameOf = (ts) => (ts.find(t => !idx.isVer.get(t.id)) || ts[0]).album || '';
           return [...buckets]
-            .sort(([a, at], [b, bt]) => (a === SINGLES) - (b === SINGLES) || collator.compare(nameOf(at), nameOf(bt)))
-            .flatMap(([k, ts]) => k === SINGLES ? ts.sort((a, b) => collator.compare(a.title, b.title)) : albumSort(ts));
+            .sort(([a, at], [b, bt]) => (a === SINGLES) - (b === SINGLES) || nameCollator.compare(nameOf(at), nameOf(bt)))
+            .flatMap(([k, ts]) => k === SINGLES ? ts.sort((a, b) => nameCollator.compare(a.title, b.title)) : albumSort(ts));
         }
         /** Album order, with each remix or edit right after the song it is a version of */
         function albumSort(list) {
@@ -21746,7 +23150,7 @@ self.onmessage = async (e) => {
             // the long tail of one-song artists (and "Unknown Artist") goes in a compact list under the cards
             g.tail = m === 'artists' && (g.tracks.length < 2 || g.key === 'ar:');
           }
-          if (m === 'albums') return out.sort((a, b) => (a.key === SINGLES) - (b.key === SINGLES) || collator.compare(a.name, b.name));
+          if (m === 'albums') return out.sort((a, b) => (a.key === SINGLES) - (b.key === SINGLES) || nameCollator.compare(a.name, b.name));
           return out.sort((a, b) => a.tail - b.tail || (a.key === 'ar:') - (b.key === 'ar:') || b.tracks.length - a.tracks.length || collator.compare(a.name, b.name));
         }
 
@@ -21792,7 +23196,7 @@ self.onmessage = async (e) => {
         function singlesPicks(g) {
           const picks = [], seen = new Set();
           // in the order the Singles list shows them, so the byline names its first artists
-          const list = g.tracks.slice().sort((a, b) => !!b.cover - !!a.cover || collator.compare(artistName(a), artistName(b)));
+          const list = g.tracks.slice().sort((a, b) => !!b.cover - !!a.cover || nameCollator.compare(artistName(a), artistName(b)));
           for (const t of list) {
             const a = fold(artistName(t));
             if (seen.has(a)) continue;
@@ -23133,7 +24537,7 @@ self.onmessage = async (e) => {
           const a = e.target.closest('[data-ly]');
           if (!a) return;
           if (a.dataset.ly === 'retry') scheduleLoad(true);
-          if (a.dataset.ly === 'settings') { close(false); openSettings({ section: 'setLyrics' }); }
+          if (a.dataset.ly === 'settings') { close(false); SongLab.open({ section: 'lyrics' }); }
         });
 
         /* ---------------- Open / close ---------------- */
@@ -23229,6 +24633,7 @@ self.onmessage = async (e) => {
           if (prefs.online && isOpen && view && ['off', 'none', 'error'].includes(view.kind)) scheduleLoad(true);
         });
         ui.setClear.addEventListener('click', async () => {
+          if (!await askConfirm({ title: 'Clear saved lyrics?', body: 'Lyrics saved on this device are deleted. They are fetched again when you open Lyrics online.', ok: 'Clear' })) return;
           try { await cacheClear(); showToast('Saved Lyrics Cleared'); } catch (e) { showToast("Couldn't Clear Saved Lyrics"); }
           stale = true;
           syncSettings();
@@ -23786,6 +25191,7 @@ self.onmessage = async (e) => {
       }).finally(() => {
         startupLoading = false;
         maybeCueResumeTrack();
+        FolderWatch.start();   // [Folder watch]
       });
     })();
   </script>
@@ -23900,7 +25306,7 @@ self.onmessage = async (e) => {
         chip.title = 'Profile: ' + p.name;
         chip.setAttribute('aria-label', 'Profile: ' + p.name + ' (open profile menu)');
         var hint = $('bkProfileHint');
-        if (hint) hint.textContent = 'Using “' + p.name + '”. Likes, settings and history are kept per profile.';
+        if (hint) hint.textContent = 'Using “' + p.name + '”. Each profile has its own likes, settings and history.';
         document.querySelectorAll('.bk-current-name').forEach(function (e) { e.textContent = '“' + p.name + '”'; });
       }
 
@@ -24267,7 +25673,7 @@ self.onmessage = async (e) => {
             profile: {
               name: cleanName(info.name) || 'Imported',
               avatar: typeof info.avatar === 'string' ? info.avatar.slice(0, 8) : '',
-              accent: LP.ACCENTS.indexOf(info.accent) >= 0 ? info.accent : 'green'
+              accent: LP.cleanAccent(info.accent)
             },
             data: data,
             skipped: skipped
@@ -24404,7 +25810,7 @@ self.onmessage = async (e) => {
         return cur;
       }
 
-      function doImport(mode) {
+      async function doImport(mode) {
         var entries = selectedEntries();
         if (mode === 'new') {
           var created = entries.map(function (x) {
@@ -24419,7 +25825,7 @@ self.onmessage = async (e) => {
         }
         var active = LP.active, data = entries[0].data;
         if (mode === 'replace') {
-          if (!window.confirm('Replace “' + active.name + '” with this backup?\n\nIts current liked songs, settings and history are overwritten. This can\'t be undone.')) return;
+          if (!await askConfirm({ title: 'Replace “' + active.name + '”?', body: 'Its current liked songs, settings and history are overwritten by this backup. This can’t be undone.', ok: 'Replace' })) return;
           pausePlayers();
           if (!LP.writeData(active.id, data, true)) throw new Error('Not enough storage space to import everything.');
           reloadWith('Backup restored into ' + active.name);
@@ -24439,7 +25845,7 @@ self.onmessage = async (e) => {
         var mode = (document.querySelector('input[name="bkMode"]:checked') || {}).value || 'new';
         try {
           importDialog.close();
-          doImport(mode);
+          doImport(mode).catch(function (err) { toast(err.message || 'Import failed.'); });
         } catch (err) {
           toast(err.message || 'Import failed.');
         }
@@ -24518,13 +25924,15 @@ self.onmessage = async (e) => {
           document.head.appendChild(link);
         }
 
+        function installHint() {
+          if (standalone) return 'Installed. You\'re using it as an app.';
+          if (!isHttp) return 'Open it from its web address (your GitHub Pages link) to install it.';
+          if (isIOS) return 'In Safari, tap Share, then “Add to Home Screen”.';
+          return 'Use your browser\'s menu: “Install App” or “Add to Home Screen”.';
+        }
         function updateUI() {
-          btn.hidden = !deferredPrompt;
-          if (standalone) hint.textContent = 'Installed. You\'re using Localify as an app.';
-          else if (deferredPrompt) hint.textContent = 'Add Localify to your home screen or desktop. It works offline, and your songs stay on your device.';
-          else if (!isHttp) hint.textContent = 'Open Localify from its web address (your GitHub Pages link) to install it as an app.';
-          else if (isIOS) hint.textContent = 'On iPhone or iPad: open this page in Safari, tap Share, then “Add to Home Screen”.';
-          else hint.textContent = 'Use your browser\'s menu: “Install app” or “Add to Home screen”.';
+          if (btn) btn.hidden = !deferredPrompt;
+          if (hint) hint.textContent = deferredPrompt ? 'Add it to your home screen or desktop. Works offline; songs stay on your device.' : installHint();
         }
 
         window.addEventListener('beforeinstallprompt', function (e) {
@@ -24546,17 +25954,19 @@ self.onmessage = async (e) => {
             p.prompt();
             p.userChoice.then(updateUI, updateUI);
           } else {
-            openSettingsAt('setAppTitle');
+            toast(installHint());
           }
         }
-        btn.addEventListener('click', install);
+        if (btn) btn.addEventListener('click', install);
         updateUI();
 
         // Service worker + update flow: a new deploy installs a new worker that waits;
         // we show "A new version is ready → Reload", and reload once it takes over.
+        var swApi = null;   // [Update check] lets Check for Updates ask the worker
         if (isHttp && 'serviceWorker' in navigator) {
           var bar = $('pwaUpdate'), wantReload = false, reloading = false, reg = null;
           var showUpdate = function () { bar.hidden = false; };
+          swApi = { reg: function () { return reg; }, show: showUpdate };
           $('pwaUpdateReload').addEventListener('click', function () {
             wantReload = true;
             if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -24597,26 +26007,91 @@ self.onmessage = async (e) => {
           var K_SEEN = 'localify_update_latest_v1';        // last version.json we got
           var K_HIDE = 'localify_update_dismissed_v1';     // version the user closed
           var DAY = 24 * 60 * 60 * 1000;
-          var bar = $('appUpdate'), sw = $('setUpdateCheck'), hintEl = $('setUpdateCheckHint');
+          var bar = $('appUpdate');
           var build = typeof LOCALIFY_BUILD === 'string' ? LOCALIFY_BUILD : 'dev';
           var buildDate = typeof LOCALIFY_BUILD_DATE === 'string' ? Date.parse(LOCALIFY_BUILD_DATE) : NaN;
           var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
           var set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
-          var isOn = function () { return get(K_ON) !== 'off'; };
+          var isOn = function () { return true; };   // the old on/off switch is gone; K_ON is no longer read
+          void K_ON;
+
+          /* ---- Settings footer: a live "Updated …" stamp + Check for Updates ---- */
+          var su = { wrap: $('setUpdate'), when: $('suWhen'), status: $('suStatus'), btn: $('suCheck'), build: $('suBuild') };
+          var stamp = !isNaN(buildDate) ? buildDate : Date.parse(document.lastModified);
+          var isDev = build === 'dev';
+          function ago(t) {
+            var s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+            var n = function (v, unit) { return v + ' ' + unit + (v === 1 ? '' : 's') + ' Ago'; };
+            if (s < 5) return 'Just Now';
+            if (s < 60) return n(s, 'Second');
+            if (s < 3600) return n(Math.floor(s / 60), 'Minute');
+            if (s < 86400) return n(Math.floor(s / 3600), 'Hour');
+            var d = Math.floor(s / 86400);
+            if (d === 1) return 'Yesterday';
+            if (d < 30) return n(d, 'Day');
+            return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+          }
+          var note = '';   // the last check's result, until the next render tick replaces "Checked …"
+          function renderStamp() {
+            if (!su.wrap) return;
+            if (su.build) su.build.textContent = isDev ? 'Localify · Dev Build' : 'Localify · Build ' + build.slice(0, 7);
+            if (isNaN(stamp)) su.when.textContent = isDev ? 'Development Copy' : 'Localify';
+            else su.when.textContent = (isDev ? 'Edited ' : 'Updated ') + ago(stamp);
+            if (!isNaN(stamp)) su.when.title = new Date(stamp).toLocaleString();
+            if (su.wrap.dataset.state === 'checking') return;
+            var last = Number(get(K_LAST)) || 0;
+            su.status.textContent = note || (last ? 'Last Checked ' + ago(last) : 'Not Checked Yet');
+          }
+          function finish(state, text) {
+            su.wrap.dataset.state = state;
+            su.btn.disabled = false;
+            note = text;
+            renderStamp();
+            setTimeout(function () { if (su.wrap.dataset.state === state) { su.wrap.dataset.state = ''; note = ''; renderStamp(); } }, 8000);
+          }
+          function checkNow() {
+            if (su.wrap.dataset.state === 'checking') return;
+            if (!navigator.onLine) { finish('error', 'You\'re Offline · Try Again Once Connected'); return; }
+            su.wrap.dataset.state = 'checking';
+            su.btn.disabled = true;
+            su.status.textContent = 'Checking for Updates…';
+            var t0 = Date.now();
+            var done = function (state, text) {   // keep the spinner up long enough to see
+              setTimeout(function () { set(K_LAST, String(Date.now())); finish(state, text); }, Math.max(0, 700 - (Date.now() - t0)));
+            };
+            var r = swApi && swApi.reg();
+            if (r) {
+              r.update().then(function () {
+                if (r.waiting && navigator.serviceWorker.controller) { swApi.show(); done('new', 'A New Version Is Ready · Reload from the Bar Below'); }
+                else if (r.installing) done('new', 'A New Version Is Downloading · A Bar Will Offer to Reload');
+                else done('ok', 'You\'re on the Latest Version');
+              }).catch(function () { done('error', 'Couldn\'t Reach the Update Server'); });
+              return;
+            }
+            if (isDev && !isHttp) { done('ok', 'Dev Copy · Nothing to Update'); return; }
+            fetch((isHttp ? '' : SITE) + 'version.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (res) { return res.ok ? res.json() : null; })
+              .then(function (data) {
+                var info = parse(data);
+                if (!info) { done('error', 'Couldn\'t Read the Latest Version'); return; }
+                set(K_SEEN, JSON.stringify(info));
+                set(K_HIDE, null);   // asking again brings back a bar you closed
+                if (isHttp) {
+                  if (isDev || info.version === build) done('ok', 'You\'re on the Latest Version');
+                  else done('new', 'A New Version Is Out · Reload to Get It');
+                } else if (isNewer(info)) { show(info); done('new', 'A New Version Is Out · Get It from the Bar Below'); }
+                else done('ok', 'You\'re on the Latest Version');
+              })
+              .catch(function () { done('error', 'Couldn\'t Reach the Update Server'); });
+          }
+          if (su.wrap) {
+            su.btn.addEventListener('click', checkNow);
+            renderStamp();
+            setInterval(renderStamp, 1000);   // ticks live: "12 Seconds Ago" → "13 …"
+          }
 
           // Installed / web copies update through the service worker instead.
-          if (isHttp) {
-            sw.hidden = true;
-            hintEl.textContent = 'Updates arrive automatically here: when a new version is out, a bar offers to reload.';
-            return;
-          }
-          sw.setAttribute('aria-checked', String(isOn()));
-          sw.addEventListener('click', function () {
-            var on = !isOn();
-            set(K_ON, on ? null : 'off');
-            sw.setAttribute('aria-checked', String(on));
-            if (on) check(); else bar.hidden = true;
-          });
+          if (isHttp) return;
 
           function isNewer(info) {
             if (!info || info.version === build || info.version === get(K_HIDE)) return false;
@@ -24703,5 +26178,578 @@ self.onmessage = async (e) => {
     })();
   </script>
   <!-- [/Profiles] [/Backup] [/PWA] -->
+
+  <!-- [Account] Optional accounts + sending songs between your own devices -->
+  <style>
+    .acct-box { gap: 10px; }
+    .acct-form, .acct-in { display: flex; flex-direction: column; gap: 8px; }
+    #setAccount [hidden] { display: none !important; }
+    .acct-form .tg-settings-input, .acct-in .tg-settings-input { width: 100%; box-sizing: border-box; }
+    .acct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .acct-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .acct-who { color: var(--text-primary); font-weight: 650; word-break: break-all; }
+    .acct-linkbtn { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+    .acct-linkbtn:hover { text-decoration: underline; }
+    .acct-danger { color: #ff6b6b; margin-top: 6px; }
+    .acct-status { margin: 0; min-height: 1.2em; font-size: 12.5px; }
+    .acct-status[data-kind="err"] { color: #ff6b6b; }
+    .acct-status[data-kind="ok"] { color: var(--accent); }
+    .acct-devices, .acct-xfers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .acct-devices li { display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+    .acct-devices li.none { color: var(--text-secondary); }
+    .acct-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+    .acct-xfer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 12.5px; }
+    .acct-xfer-name { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acct-xfer[data-kind="err"] .acct-xfer-state { color: #ff6b6b; }
+    .acct-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.12); overflow: hidden; }
+    .acct-bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+    .acct-bar.busy > i { width: 35%; animation: acct-busy 1.1s ease-in-out infinite; }
+    @keyframes acct-busy { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+    @media (prefers-reduced-motion: reduce) { .acct-bar.busy > i { animation: none; width: 100%; opacity: 0.5; } }
+  </style>
+  <script>
+    /*
+      [Account] Optional accounts (Supabase) and sending songs between your own devices.
+
+      - Nothing here runs or downloads anything until someone signs in: signed-out players stay
+        fully offline. The Supabase library is fetched (pinned version + integrity hash) on the
+        first sign-in, and again on later visits only while a session is saved.
+      - Passwords go straight to Supabase Auth, which stores only a bcrypt hash. Localify never
+        keeps the password.
+      - Sending: DIRECT first. The two devices meet on a private Realtime channel that only this
+        account can join (see the SQL in docs/ACCOUNTS.md), set up a WebRTC link and the file
+        travels device to device. If no other device is online, or the link can't be made, the
+        file goes to the account's CLOUD INBOX instead; the next device that opens Localify
+        collects it and deletes the cloud copy.
+      - Setup for whoever hosts Localify: docs/ACCOUNTS.md. Leave the two values below empty and
+        the Account section just says accounts aren't switched on.
+    */
+    (function () {
+      'use strict';
+      // Supabase → Project Settings → API. The anon key is meant to be public: Row Level
+      // Security policies (docs/ACCOUNTS.md) are what keep every account's songs private.
+      var SUPABASE_URL = '';
+      var SUPABASE_ANON_KEY = '';
+
+      var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+      var SDK_SRI = 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';
+      var SESSION_KEY = 'localify.account.session';
+      var BUCKET = 'inbox';
+      var CHUNK = 64 * 1024;
+      var MAX_CLOUD = 50 * 1024 * 1024;     // Supabase free plan: 50 MB per file
+      var LINK_TIMEOUT = 15000;            // give up on a direct link after this and use the inbox
+      var ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+      var AUDIO_RE = /\.(mp3|m4a|aac|flac|ogg|oga|opus|wav|lrc)$/i;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var el = {
+        box: $('acctBox'), off: $('acctOff'), out: $('acctSignedOut'), inn: $('acctSignedIn'),
+        email: $('acctEmail'), pass: $('acctPassword'), signIn: $('acctSignIn'), signUp: $('acctSignUp'),
+        forgot: $('acctForgot'), who: $('acctWho'), signOut: $('acctSignOut'), name: $('acctDeviceName'),
+        devices: $('acctDevices'), target: $('acctTarget'), send: $('acctSend'), files: $('acctFiles'),
+        xfers: $('acctXfers'), inboxText: $('acctInboxText'), inboxGet: $('acctInboxGet'),
+        auto: $('acctAuto'), del: $('acctDelete'), status: $('acctStatus')
+      };
+      if (!el.box) return;
+
+      /* ---- small helpers ---- */
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem('localify.account.' + k); localStorage.setItem('localify.account.' + k, v); } catch (e) { return null; } }
+      function uuid() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+        var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+        return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      }
+      function toast(msg, kind) { if (window.LocalifyLibrary) window.LocalifyLibrary.toast(msg, kind ? { kind: kind } : undefined); }
+      function setStatus(msg, kind) { el.status.textContent = msg || ''; if (kind) el.status.dataset.kind = kind; else delete el.status.dataset.kind; }
+      function mb(n) { return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
+      function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+      function defaultDeviceName() {
+        var ua = navigator.userAgent || '';
+        if (/iPhone/.test(ua)) return 'iPhone';
+        if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+        if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'Android Phone' : 'Android Tablet';
+        if (/Windows/.test(ua)) return 'Windows PC';
+        if (/Macintosh/.test(ua)) return 'Mac';
+        if (/CrOS/.test(ua)) return 'Chromebook';
+        return 'This Device';
+      }
+      var isPhone = /iPhone|iPad|Android/.test(navigator.userAgent || '') || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+
+      // Each browser gets its own device id (not per profile: it names the device, not the listener).
+      var deviceId = store('device') || (function () { var id = uuid(); store('device', id); return id; })();
+      var shortId = deviceId.replace(/-/g, '').slice(0, 10);
+      function deviceName() { return (store('name') || defaultDeviceName()).slice(0, 40); }
+      function autoCollect() { var v = store('auto'); return v === null ? !isPhone : v === '1'; }
+
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { el.off.hidden = false; return; }
+
+      /* ---- Supabase client (loaded on demand) ---- */
+      var sb = null, sbLoading = null, user = null, session = null;
+      function loadSupabase() {
+        if (sb) return Promise.resolve(sb);
+        if (sbLoading) return sbLoading;
+        sbLoading = new Promise(function (resolve, reject) {
+          if (window.supabase && window.supabase.createClient) return resolve();
+          var s = document.createElement('script');
+          s.src = SDK_URL; s.integrity = SDK_SRI; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+          s.onload = function () { resolve(); };
+          s.onerror = function () { s.remove(); reject(new Error('Couldn’t reach the account service. Check your internet connection.')); };
+          document.head.appendChild(s);
+        }).then(function () {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: SESSION_KEY }
+          });
+          // Supabase asks that other calls don't run inside this callback, hence the timeout.
+          sb.auth.onAuthStateChange(function (event, s) { setTimeout(function () { onAuth(event, s); }, 0); });
+          return sb;
+        });
+        sbLoading.catch(function () { sbLoading = null; });
+        return sbLoading;
+      }
+
+      /* ---- rendering ---- */
+      var recovering = false, busy = false;
+      function render() {
+        el.out.hidden = !!user && !recovering;
+        el.inn.hidden = !user || recovering;
+        el.email.hidden = recovering;
+        el.signUp.hidden = el.forgot.hidden = recovering;
+        el.signIn.textContent = recovering ? 'Set New Password' : 'Sign In';
+        el.pass.placeholder = recovering ? 'New password (at least 8 characters)' : 'Password (at least 8 characters)';
+        el.pass.autocomplete = recovering ? 'new-password' : 'current-password';
+        if (user) el.who.textContent = user.email || 'your account';
+        el.name.value = deviceName();
+        el.auto.setAttribute('aria-checked', autoCollect() ? 'true' : 'false');
+        [el.signIn, el.signUp, el.forgot, el.send].forEach(function (b) { b.disabled = busy; });
+        renderDevices();
+      }
+
+      function onlineDevices() {
+        if (!channel) return [];
+        var state = channel.presenceState(), list = [];
+        Object.keys(state).forEach(function (id) {
+          if (id === deviceId || !state[id] || !state[id][0]) return;
+          list.push({ id: id, name: String(state[id][0].name || 'Device').slice(0, 40) });
+        });
+        return list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      }
+
+      function renderDevices() {
+        var list = onlineDevices();
+        el.devices.textContent = '';
+        if (!list.length) {
+          var li = document.createElement('li'); li.className = 'none';
+          li.textContent = 'None right now. Open Localify and sign in on your other device, or send to your inbox.';
+          el.devices.appendChild(li);
+        }
+        list.forEach(function (d) {
+          var li = document.createElement('li'), dot = document.createElement('span');
+          dot.className = 'acct-dot'; li.appendChild(dot); li.appendChild(document.createTextNode(d.name));
+          el.devices.appendChild(li);
+        });
+        el.target.textContent = '';
+        list.forEach(function (d) { el.target.appendChild(new Option(d.name + ' (now)', d.id)); });
+        el.target.appendChild(new Option('Inbox: the next device that opens Localify', 'inbox'));
+        // Default: the first device online, else the inbox. Keep what the person picked while it's still there.
+        if (picked && Array.prototype.some.call(el.target.options, function (o) { return o.value === picked; })) el.target.value = picked;
+      }
+      var picked = null;
+      el.target.addEventListener('change', function () { picked = el.target.value; });
+
+      /* ---- auth ---- */
+      function friendly(err) {
+        var m = (err && err.message) || String(err || '');
+        if (/invalid login credentials/i.test(m)) return 'That email and password don’t match an account.';
+        if (/email not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent you, then sign in.';
+        if (/already registered|already exists/i.test(m)) return 'There’s already an account with that email. Sign in instead.';
+        if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a few minutes and try again.';
+        if (/failed to fetch|network/i.test(m)) return 'Couldn’t reach the account service. Check your internet connection.';
+        return m || 'Something went wrong. Try again.';
+      }
+      function readForm(needPassword) {
+        var email = el.email.value.trim(), pass = el.pass.value;
+        if (!recovering && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('Enter your email address.', 'err'); el.email.focus(); return null; }
+        if (needPassword && pass.length < 8) { setStatus('Use a password of at least 8 characters.', 'err'); el.pass.focus(); return null; }
+        return { email: email, password: pass };
+      }
+      function run(task) {
+        if (busy) return;
+        busy = true; render();
+        loadSupabase().then(task).catch(function (e) { setStatus(friendly(e), 'err'); })
+          .then(function () { busy = false; render(); });
+      }
+      // Email links come back to this page (online copies only; a file opened from disk can't be a link target).
+      function returnUrl() { return /^https?:$/.test(location.protocol) ? location.href.split('#')[0].split('?')[0] : undefined; }
+
+      el.out.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = readForm(true); if (!f) return;
+        if (recovering) {
+          run(function () {
+            return sb.auth.updateUser({ password: f.password }).then(function (r) {
+              if (r.error) throw r.error;
+              recovering = false; el.pass.value = ''; setStatus('Password changed.', 'ok');
+            });
+          });
+          return;
+        }
+        setStatus('Signing in…');
+        run(function () {
+          return sb.auth.signInWithPassword({ email: f.email, password: f.password }).then(function (r) {
+            if (r.error) throw r.error;
+            el.pass.value = ''; setStatus('');
+          });
+        });
+      });
+      el.signUp.addEventListener('click', function () {
+        var f = readForm(true); if (!f) return;
+        setStatus('Creating your account…');
+        run(function () {
+          return sb.auth.signUp({ email: f.email, password: f.password, options: { emailRedirectTo: returnUrl() } }).then(function (r) {
+            if (r.error) throw r.error;
+            el.pass.value = '';
+            // With "Confirm email" on (recommended), there's no session until the link is opened.
+            if (!r.data.session) setStatus('Almost done: open the link we emailed to ' + f.email + ', then sign in here.', 'ok');
+            else setStatus('Account created. You’re signed in.', 'ok');
+          });
+        });
+      });
+      el.forgot.addEventListener('click', function () {
+        var f = readForm(false); if (!f) return;
+        run(function () {
+          return sb.auth.resetPasswordForEmail(f.email, { redirectTo: returnUrl() }).then(function (r) {
+            if (r.error) throw r.error;
+            setStatus('If there’s an account for ' + f.email + ', a link to set a new password is on its way.', 'ok');
+          });
+        });
+      });
+      el.signOut.addEventListener('click', function () {
+        run(function () { return sb.auth.signOut().then(function () { setStatus('Signed out.'); }); });
+      });
+      el.del.addEventListener('click', function () {
+        if (!user) return;
+        if (!confirm('Delete your Localify account (' + (user.email || '') + ')?\n\nSongs waiting in your inbox are deleted too. Songs already in your library on each device stay. This can’t be undone.')) return;
+        run(function () {
+          return listInbox(true).then(function (items) {
+            var paths = items.map(function (it) { return user.id + '/' + it.name; });
+            return paths.length ? sb.storage.from(BUCKET).remove(paths) : null;
+          }).then(function () { return sb.rpc('delete_my_account'); }).then(function (r) {
+            if (r && r.error) throw r.error;
+            return sb.auth.signOut({ scope: 'local' });
+          }).then(function () { setStatus('Your account is deleted.', 'ok'); });
+        });
+      });
+
+      el.name.addEventListener('change', function () {
+        var v = el.name.value.trim().slice(0, 40);
+        store('name', v || defaultDeviceName());
+        el.name.value = deviceName();
+        if (channel) channel.track({ name: deviceName() });
+      });
+      el.auto.addEventListener('click', function () {
+        store('auto', autoCollect() ? '0' : '1'); render();
+        if (autoCollect()) checkInbox();
+      });
+
+      function onAuth(event, s) {
+        session = s || null;
+        var was = user && user.id;
+        user = s ? s.user : null;
+        if (event === 'PASSWORD_RECOVERY') { recovering = true; setStatus('Choose a new password.'); }
+        if (event === 'SIGNED_OUT') recovering = false;
+        if (/[#&](access_token|error)=/.test(location.hash)) {   // tidy the email-link tokens out of the address bar
+          try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+        }
+        if (user && user.id !== was) startLink();
+        if (!user) stopLink();
+        render();
+      }
+
+      /* ---- the private channel: who's online + signalling for direct links ---- */
+      var channel = null;
+      function startLink() {
+        stopLink();
+        if (session) sb.realtime.setAuth(session.access_token);
+        channel = sb.channel('user:' + user.id, { config: { private: true, presence: { key: deviceId }, broadcast: { self: false } } });
+        channel.on('presence', { event: 'sync' }, renderDevices);
+        channel.on('broadcast', { event: 'sig' }, function (m) { onSignal(m.payload || {}); });
+        channel.on('broadcast', { event: 'inbox' }, function () { checkInbox(); });
+        channel.subscribe(function (status) {
+          if (status === 'SUBSCRIBED') channel.track({ name: deviceName() });
+          else if (status === 'CHANNEL_ERROR') setStatus('Can’t see your other devices right now. Songs you send will wait in your inbox.', 'err');
+        });
+        checkInbox();
+      }
+      function stopLink() {
+        Object.keys(links).forEach(closeLink);
+        if (channel && sb) sb.removeChannel(channel);
+        channel = null;
+        el.inboxText.textContent = 'Your inbox is empty.'; el.inboxGet.hidden = true;
+      }
+      function signal(to, kind, xfer, data) {
+        if (!channel) return;
+        channel.send({ type: 'broadcast', event: 'sig', payload: { to: to, from: deviceId, fromName: deviceName(), kind: kind, xfer: xfer, data: data } });
+      }
+
+      /* ---- direct links (WebRTC data channel) ---- */
+      var links = {};   // xfer id → { pc, pendingIce, peer }
+      function closeLink(id) {
+        var l = links[id]; if (!l) return;
+        delete links[id];
+        try { l.pc.close(); } catch (e) {}
+      }
+      function newLink(id, peer) {
+        var pc = new RTCPeerConnection({ iceServers: ICE });
+        var l = links[id] = { pc: pc, pendingIce: [], peer: peer };
+        pc.onicecandidate = function (e) { if (e.candidate) signal(peer, 'ice', id, e.candidate.toJSON()); };
+        return l;
+      }
+      function onSignal(p) {
+        if (p.to !== deviceId || !p.xfer) return;
+        var l = links[p.xfer];
+        if (p.kind === 'offer' && !l) {
+          l = newLink(p.xfer, p.from);
+          l.pc.ondatachannel = function (e) { receive(e.channel, p.xfer, p.fromName || 'your other device'); };
+          l.pc.setRemoteDescription(p.data)
+            .then(function () { l.pendingIce.splice(0).forEach(function (c) { l.pc.addIceCandidate(c).catch(function () {}); }); return l.pc.createAnswer(); })
+            .then(function (a) { return l.pc.setLocalDescription(a).then(function () { signal(p.from, 'answer', p.xfer, { type: a.type, sdp: a.sdp }); }); })
+            .catch(function () { closeLink(p.xfer); });
+        } else if (p.kind === 'answer' && l) {
+          l.pc.setRemoteDescription(p.data).then(function () {
+            l.pendingIce.splice(0).forEach(function (c) { l.pc.addIceCandidate(c).catch(function () {}); });
+          }).catch(function () {});
+        } else if (p.kind === 'ice' && l) {
+          if (l.pc.remoteDescription) l.pc.addIceCandidate(p.data).catch(function () {});
+          else l.pendingIce.push(p.data);
+        }
+      }
+
+      // Receiving: {t:'file'} header, binary chunks, {t:'end'}; each finished file is acked.
+      function receive(dc, id, fromName) {
+        dc.binaryType = 'arraybuffer';
+        var cur = null, got = [];
+        dc.onmessage = function (e) {
+          if (typeof e.data === 'string') {
+            var m; try { m = JSON.parse(e.data); } catch (err) { return; }
+            if (m.t === 'file') {
+              cur = { i: m.i, name: String(m.name || 'song.mp3').slice(0, 200), size: +m.size || 0, type: m.type || '', mod: +m.mod || Date.now(), parts: [], have: 0, row: xferRow('From ' + fromName + ': ' + m.name) };
+            } else if (m.t === 'end' && cur) {
+              if (cur.have !== cur.size) { xferState(cur.row, 'Incomplete', 'err'); cur = null; return; }
+              var file = new File(cur.parts, cur.name, { type: cur.type, lastModified: cur.mod });
+              got.push(file);
+              xferState(cur.row, 'Received', 'ok', 1);
+              dc.send(JSON.stringify({ t: 'ack', i: cur.i }));
+              cur = null;
+            } else if (m.t === 'bye') {
+              finish();
+            }
+          } else if (cur) {
+            cur.parts.push(e.data); cur.have += e.data.byteLength;
+            xferState(cur.row, mb(cur.have) + ' of ' + mb(cur.size), null, cur.size ? cur.have / cur.size : 0);
+          }
+        };
+        var done = false;
+        function finish() {
+          if (done) return; done = true;
+          if (cur) xferState(cur.row, 'Stopped', 'err');
+          deliver(got, fromName);
+          setTimeout(function () { closeLink(id); }, 500);
+        }
+        dc.onclose = finish;
+      }
+
+      function deliver(files, fromName) {
+        if (!files.length || !window.LocalifyLibrary) return 0;
+        var added = window.LocalifyLibrary.addReceived(files);
+        toast(added
+          ? 'Got ' + plural(added, 'song', 'songs') + ' from ' + fromName + '. They’re in All Tracks (folder “Received”).'
+          : 'Got ' + plural(files.length, 'song', 'songs') + ' from ' + fromName + ', already in your library.', 'ok');
+        return added;
+      }
+
+      // Sending directly. Resolves with the files the other device confirmed; the rest go to the inbox.
+      function sendDirect(peer, files) {
+        var id = uuid(), l = newLink(id, peer), pc = l.pc, sent = [];
+        var dc = pc.createDataChannel('songs', { ordered: true });
+        dc.binaryType = 'arraybuffer';
+        dc.bufferedAmountLowThreshold = 1 << 20;
+        var acks = {}, broken = null, onBreak = [];
+        function fail(why) { if (broken) return; broken = new Error(why); onBreak.splice(0).forEach(function (f) { f(broken); }); }
+        dc.onclose = function () { fail('closed'); };
+        pc.onconnectionstatechange = function () { if (/failed|closed/.test(pc.connectionState)) fail('failed'); };
+        dc.onmessage = function (e) { try { var m = JSON.parse(e.data); if (m.t === 'ack' && acks[m.i]) acks[m.i](); } catch (err) {} };
+        function guard(p) { return new Promise(function (res, rej) { if (broken) return rej(broken); onBreak.push(rej); p.then(res, rej); }); }
+
+        var opened = guard(new Promise(function (res, rej) {
+          var t = setTimeout(function () { rej(new Error('timeout')); }, LINK_TIMEOUT);
+          dc.onopen = function () { clearTimeout(t); res(); };
+        }));
+        pc.createOffer().then(function (o) { return pc.setLocalDescription(o).then(function () { signal(peer, 'offer', id, { type: o.type, sdp: o.sdp }); }); }).catch(function () { fail('offer'); });
+
+        function room() {
+          if (dc.bufferedAmount < 4 << 20) return Promise.resolve();
+          return guard(new Promise(function (res) { dc.onbufferedamountlow = function () { dc.onbufferedamountlow = null; res(); }; }));
+        }
+        function one(f, i) {
+          var row = f._row, off = 0;
+          xferState(row, 'Sending…', null, 0);
+          var acked = guard(new Promise(function (res) { acks[i] = res; }));
+          acked.catch(function () {});
+          dc.send(JSON.stringify({ t: 'file', i: i, name: f.name, size: f.size, type: f.type, mod: f.lastModified }));
+          function next() {
+            if (broken) return Promise.reject(broken);
+            if (off >= f.size) { dc.send(JSON.stringify({ t: 'end', i: i })); return acked; }
+            return room().then(function () { return f.slice(off, off + CHUNK).arrayBuffer(); }).then(function (buf) {
+              if (broken) throw broken;
+              dc.send(buf); off += buf.byteLength;
+              xferState(row, mb(off) + ' of ' + mb(f.size), null, f.size ? off / f.size : 1);
+              return next();
+            });
+          }
+          return next().then(function () { sent.push(f); xferState(row, 'Sent', 'ok', 1); });
+        }
+        return opened.then(function () {
+          return files.reduce(function (p, f, i) { return p.then(function () { return one(f, i); }); }, Promise.resolve());
+        }).then(function () {
+          try { dc.send(JSON.stringify({ t: 'bye' })); } catch (e) {}
+        }).catch(function () { /* whatever wasn't confirmed goes to the inbox */ })
+          .then(function () { setTimeout(function () { closeLink(id); }, 1500); return sent; });
+      }
+
+      /* ---- cloud inbox (Supabase Storage, one folder per account) ---- */
+      function safeName(n) {
+        var s = String(n).normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\- ()]+/g, '_').replace(/\s+/g, ' ').trim();
+        return (s || 'song').slice(-120);
+      }
+      function sendToInbox(files) {
+        var up = 0;
+        return files.reduce(function (p, f) {
+          return p.then(function () {
+            if (f.size > MAX_CLOUD) { xferState(f._row, 'Too big for the inbox (' + mb(f.size) + ', max 50 MB)', 'err'); return; }
+            xferState(f._row, 'Uploading to your inbox…', 'busy');
+            var path = user.id + '/' + shortId + '__' + Date.now() + '__' + safeName(f.name);
+            return sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'audio/mpeg', upsert: false }).then(function (r) {
+              if (r.error) throw r.error;
+              up++; xferState(f._row, 'In your inbox', 'ok', 1);
+            }).catch(function (e) { xferState(f._row, 'Upload failed: ' + friendly(e), 'err'); });
+          });
+        }, Promise.resolve()).then(function () {
+          if (up && channel) channel.send({ type: 'broadcast', event: 'inbox', payload: {} });   // devices online but unreachable directly
+          return up;
+        });
+      }
+      function listInbox(all) {
+        return sb.storage.from(BUCKET).list(user.id, { limit: 100, sortBy: { column: 'created_at', order: 'asc' } }).then(function (r) {
+          if (r.error) throw r.error;
+          return (r.data || []).filter(function (it) {
+            return it.id && it.name !== '.emptyFolderPlaceholder' && (all || it.name.indexOf(shortId + '__') !== 0);
+          });
+        });
+      }
+      function showCount(items) {
+        el.inboxText.textContent = items.length ? plural(items.length, 'song is', 'songs are') + ' waiting in your inbox.' : 'Your inbox is empty.';
+        el.inboxGet.hidden = !items.length;
+      }
+      var checking = false;
+      function checkInbox(manual) {
+        if (!user || checking) return;
+        checking = true;
+        listInbox(false).then(function (items) {
+          showCount(items);
+          if (items.length && (manual || autoCollect())) {
+            return collect(items).then(function () { return listInbox(false); }).then(showCount);
+          }
+        }).catch(function (e) { if (manual) setStatus(friendly(e), 'err'); /* else offline: try again when the page is shown */ })
+          .then(function () { checking = false; });
+      }
+      function collect(items) {
+        var files = [];
+        el.inboxGet.disabled = true;
+        return items.reduce(function (p, it) {
+          return p.then(function () {
+            var path = user.id + '/' + it.name;
+            var name = it.name.split('__').slice(2).join('__') || it.name;
+            var row = xferRow('From your inbox: ' + name);
+            xferState(row, 'Downloading…', 'busy');
+            return sb.storage.from(BUCKET).download(path).then(function (r) {
+              if (r.error) throw r.error;
+              files.push(new File([r.data], name, { type: r.data.type || 'audio/mpeg' }));
+              xferState(row, 'Received', 'ok', 1);
+              return sb.storage.from(BUCKET).remove([path]);   // the copy now lives in this library
+            }).catch(function (e) { xferState(row, 'Couldn’t download: ' + friendly(e), 'err'); });
+          });
+        }, Promise.resolve()).then(function () {
+          el.inboxGet.disabled = false;
+          deliver(files, 'your inbox');
+        });
+      }
+      el.inboxGet.addEventListener('click', function () { checkInbox(true); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && user) checkInbox(); });
+
+      /* ---- transfer list ---- */
+      function xferRow(label) {
+        var li = document.createElement('li'), name = document.createElement('span'), st = document.createElement('span'), bar = document.createElement('span');
+        li.className = 'acct-xfer'; name.className = 'acct-xfer-name'; st.className = 'acct-xfer-state'; bar.className = 'acct-bar';
+        name.textContent = label; name.title = label; bar.appendChild(document.createElement('i'));
+        li.appendChild(name); li.appendChild(st); li.appendChild(bar);
+        el.xfers.insertBefore(li, el.xfers.firstChild);
+        while (el.xfers.children.length > 30) el.xfers.lastChild.remove();
+        return li;
+      }
+      function xferState(li, text, kind, ratio) {
+        if (!li) return;
+        li.children[1].textContent = text;
+        if (kind === 'err') li.dataset.kind = 'err'; else delete li.dataset.kind;
+        li.children[2].classList.toggle('busy', kind === 'busy');
+        if (ratio != null) li.children[2].firstChild.style.width = Math.round(ratio * 100) + '%';
+      }
+
+      /* ---- sending ---- */
+      el.send.addEventListener('click', function () { el.files.click(); });
+      el.files.addEventListener('change', function () {
+        var files = Array.prototype.filter.call(el.files.files || [], function (f) { return AUDIO_RE.test(f.name) || /^audio\//.test(f.type); });
+        el.files.value = '';
+        if (!files.length || !user) { if (user) setStatus('Pick MP3s or other audio files.', 'err'); return; }
+        var target = el.target.value || 'inbox';
+        var targetName = target === 'inbox' ? 'your inbox' : (el.target.selectedOptions[0] || {}).text || 'your device';
+        files.forEach(function (f) { f._row = xferRow(f.name + ' → ' + targetName.replace(/ \(now\)$/, '')); xferState(f._row, 'Waiting…', null, 0); });
+        setStatus('');
+        var first = target === 'inbox' ? Promise.resolve([]) : (xferStateAll(files, 'Connecting…'), sendDirect(target, files));
+        first.then(function (sent) {
+          var rest = files.filter(function (f) { return sent.indexOf(f) < 0; });
+          if (target !== 'inbox' && rest.length) setStatus('Couldn’t connect directly, so ' + plural(rest.length, 'song goes', 'songs go') + ' to your inbox instead.');
+          return sendToInbox(rest).then(function (up) {
+            var direct = sent.length;
+            if (direct && up) toast('Sent ' + direct + ' directly and ' + up + ' to your inbox.', 'ok');
+            else if (direct) toast('Sent ' + plural(direct, 'song', 'songs') + ' to ' + targetName.replace(/ \(now\)$/, '') + '.', 'ok');
+            else if (up) toast(plural(up, 'song is', 'songs are') + ' in your inbox. Your other device collects ' + (up === 1 ? 'it' : 'them') + ' when it opens Localify.', 'ok');
+          });
+        });
+      });
+      function xferStateAll(files, text) { files.forEach(function (f) { xferState(f._row, text, 'busy'); }); }
+
+      /* ---- startup: only reconnect if there's a saved session or an email link to finish ---- */
+      var hasSession = (function () { try { return !!localStorage.getItem(SESSION_KEY); } catch (e) { return false; } })();
+      var fromEmail = /[#&](access_token|error_description)=|type=recovery/.test(location.hash);
+      var isRecovery = /type=recovery/.test(location.hash);
+      if (hasSession || fromEmail) {
+        loadSupabase().then(function () { return sb.auth.getSession(); }).then(function (r) {
+          onAuth(isRecovery ? 'PASSWORD_RECOVERY' : 'INITIAL', r.data.session);
+          if (fromEmail) {
+            var gear = $('btnSettings');   // show the Account section, where the link's next step is
+            if (gear && gear.getAttribute('aria-expanded') !== 'true') gear.click();
+            setTimeout(function () { $('setAccount').scrollIntoView({ block: 'start' }); }, 120);
+            if (!isRecovery && r.data.session) toast('Email confirmed. You’re signed in.', 'ok');
+          }
+        }).catch(function () { setStatus('Offline: your account reconnects when you’re back online.'); });
+      }
+      el.out.hidden = false;
+      render();
+      // Signed out: don't load anything until the person types in the form.
+      el.email.addEventListener('focus', function () { loadSupabase().catch(function () {}); }, { once: true });
+    })();
+  </script>
+  <!-- [/Account] -->
 </body>
 </html>

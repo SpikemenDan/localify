@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- **Send songs from your phone to your PC.** Make a free account (email and password) in **Settings → Account & Transfer**, sign in on both, and send MP3s straight across, or to your private inbox when the other device is off. Accounts are optional.
 - **Open in Audacity is gone**, along with **Settings → Integrations** and its Windows helper. To edit a song in Audacity, open the file there directly (File → Open, or drag it in).
 - **Albums and Artists show real albums only.** Songs with no album (or one called Unknown, Local Files or a folder name) and one-song albums now share one **Singles** card. Remixes, edits and extended mixes join the original song's album with a "+1 version" badge instead of making albums of their own. Featured and joint artists (feat., x, &) count toward each artist, Beyonce and Beyoncé are one artist, artists are ranked by song count, and one-song artists sit in a compact **More Artists** list. Your songs' tags are not changed.
 - **Albums and Artists look like your music.** Albums without a cover get a sleeve with their name printed on it, Singles shows a mosaic of the artists inside it, each artist gets their own colour, and More Artists shows each artist's song instead of "1 song". Badges say "+1 remix" or "+1 edit", an album with a remix says "3 songs + 1 remix", and an artist's remixes now sit right after the original. Covers that load late no longer hide behind the placeholder.
