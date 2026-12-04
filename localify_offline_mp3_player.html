@@ -5682,7 +5682,7 @@
     .settings-panel .settings-hint {
       display: block;
       margin-top: 4px;
-      max-width: 44ch;
+      max-width: 60ch;   /* fills up to the control instead of a narrow column */
       font-size: 12.5px;
       font-weight: 400;
       line-height: 1.5;
@@ -5752,6 +5752,39 @@
         --set-pad: 14px;
       }
     }
+
+    /* Phones: a touch smaller and tighter so hints stay two or three short lines */
+    @media (max-width: 480px) {
+      .settings-panel .settings-row { gap: 12px; }
+      .settings-panel .settings-label { font-size: 13.5px; }
+      .settings-panel .settings-hint {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.42;
+        letter-spacing: 0;
+      }
+      /* A label + one control: the hint drops under both and uses the full
+         row width, instead of a thin column beside the button. */
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 12px;
+      }
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) > .settings-label {
+        display: contents;
+      }
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) > .settings-label > .settings-hint {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+      .settings-panel .settings-row:not(.stacked):has(> .settings-label > .settings-hint):has(> :nth-child(2):last-child) > :last-child {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 0;
+      }
+    }
+    .settings-panel .set-head-sub { text-wrap: balance; }
 
     @media (pointer: coarse) {
       .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > .switch {
@@ -9937,7 +9970,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setCompactLabel">Compact Rows<span class="settings-hint">Fit more songs.</span></span>
+          <span class="settings-label" id="setCompactLabel">Compact Rows<span class="settings-hint">Fit More Songs</span></span>
           <button type="button" class="switch" id="setCompact" role="switch" aria-checked="false" aria-labelledby="setCompactLabel"></button>
         </div>
       </section>
@@ -9964,7 +9997,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setLevelingLabel">Volume Leveling<span class="settings-hint">Evens out loud and quiet songs.</span></span>
+          <span class="settings-label" id="setLevelingLabel">Volume Leveling<span class="settings-hint">Evens Out Loud and Quiet Songs</span></span>
           <button type="button" class="switch" id="setLeveling" role="switch" aria-checked="false" aria-labelledby="setLevelingLabel"></button>
         </div>
 
@@ -9977,7 +10010,7 @@
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="setSleepLabel">Sleep Timer<span class="settings-hint" id="setSleepHint">Fades out at the end.</span></span>
+          <span class="settings-label" id="setSleepLabel">Sleep Timer<span class="settings-hint" id="setSleepHint">Fades Out at the End</span></span>
           <div class="segmented wrap" id="setSleep" role="radiogroup" aria-labelledby="setSleepLabel">
             <button type="button" role="radio" data-value="off">Off</button>
             <button type="button" role="radio" data-value="15">15 min</button>
@@ -9998,7 +10031,7 @@
 
         <!-- [Pitch] mirror of the speed-popover toggle -->
         <div class="settings-row">
-          <span class="settings-label" id="setPitchLabel">Change Pitch with Speed<span class="settings-hint">On: faster sounds higher (nightcore), slower sounds deeper (daycore). Off: keeps the original key.</span></span>
+          <span class="settings-label" id="setPitchLabel">Change Pitch with Speed<span class="settings-hint">On: faster is higher, slower is deeper. Off: songs keep their key.</span></span>
           <button type="button" class="switch" id="setPitch" role="switch" aria-checked="true" aria-labelledby="setPitchLabel"></button>
         </div>
       </section>
@@ -10008,7 +10041,7 @@
         <h3 class="settings-section-title" id="setIntegrationsTitle" data-chip="Integrations"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"></path><path d="M6 7h12v4a6 6 0 0 1-12 0z"></path><path d="M12 17v5"></path></svg></span>Integrations</h3>
 
         <div class="settings-row stacked as-block" id="setAudacity" aria-labelledby="setAudacityLabel">
-          <span class="settings-label" id="setAudacityLabel">Open in Audacity<span class="settings-hint">Windows only. Needs the helper below.</span></span>
+          <span class="settings-label" id="setAudacityLabel">Open in Audacity<span class="settings-hint">Windows Only · Needs the Helper Below</span></span>
 
           <div class="as-pending" id="asPending" hidden role="status">
             <span>Enter where <strong id="asPendingRoot"></strong> is on this PC, then open <strong id="asPendingTitle"></strong>.</span>
@@ -10039,7 +10072,7 @@
         <h3 class="settings-section-title" id="setGeneralTitle" data-chip="General"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"></rect><circle cx="16" cy="12" r="2.5"></circle></svg></span>General</h3>
 
         <div class="settings-row">
-          <span class="settings-label" id="setResumeLabel">Resume Last Track on Startup<span class="settings-hint">Pick up where you left off.</span></span>
+          <span class="settings-label" id="setResumeLabel">Resume Last Track on Startup<span class="settings-hint">Pick Up Where You Left Off</span></span>
           <button type="button" class="switch" id="setResume" role="switch" aria-checked="true" aria-labelledby="setResumeLabel"></button>
         </div>
 
@@ -10049,7 +10082,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps your library and likes.</span></span>
+          <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps Your Library and Likes</span></span>
           <button type="button" class="btn-secondary settings-danger" id="btnResetSettings">Reset</button>
         </div>
       </section>
@@ -10059,7 +10092,7 @@
         <h3 class="settings-section-title" id="setDataTitle" data-chip="Data"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg></span>Your Data</h3>
 
         <div class="settings-row">
-          <span class="settings-label">Profile<span class="settings-hint" id="bkProfileHint">Likes, settings and history are kept per profile.</span></span>
+          <span class="settings-label">Profile<span class="settings-hint" id="bkProfileHint">Each profile has its own likes, settings and history.</span></span>
           <button type="button" class="btn-secondary" id="bkSwitchProfile">Switch</button>
         </div>
 
@@ -10069,7 +10102,7 @@
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label">Export Backup<span class="settings-hint">Saves likes, settings and history to a <b>.localify.json</b> file you can move to another device. Songs are never included.</span></span>
+          <span class="settings-label">Export Backup<span class="settings-hint">Likes, settings and history in a <b>.localify.json</b> file for another device. Never your songs.</span></span>
           <div class="bk-actions">
             <button type="button" class="btn-secondary" id="bkExportCurrent">This Profile</button>
             <button type="button" class="btn-secondary" id="bkExportAll">All Profiles</button>
@@ -10077,7 +10110,7 @@
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="bkImportLabel">Import Backup<span class="settings-hint">Preview first, then add it as a new profile, merge it into this one, or replace this one.</span></span>
+          <span class="settings-label" id="bkImportLabel">Import Backup<span class="settings-hint">Preview it, then add it as a new profile, merge it, or replace this one.</span></span>
           <label class="bk-drop" id="bkDrop" for="bkFile">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Drop a <b>.localify.json</b> file here, or <u>choose a file</u></span>
@@ -10086,7 +10119,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label">Export to SD Card<span class="settings-hint">Copies your playlists, and the songs in them, to a microSD card for the ESP32 breadboard player.</span></span>
+          <span class="settings-label">Export to SD Card<span class="settings-hint">Copies playlists and their songs to a microSD card for the ESP32 player.</span></span>
           <button type="button" class="btn-secondary" id="sdOpen">Export…</button>
         </div>
       </section>
@@ -10096,12 +10129,12 @@
       <section class="settings-section" aria-labelledby="setAppTitle">
         <h3 class="settings-section-title" id="setAppTitle" data-chip="App"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="11" y1="18" x2="13" y2="18"></line></svg></span>App</h3>
         <div class="settings-row">
-          <span class="settings-label">Install Localify<span class="settings-hint" id="pwaInstallHint">Open Localify from its web address to install it as an app.</span></span>
+          <span class="settings-label">Install Localify<span class="settings-hint" id="pwaInstallHint">Open Localify from its web address to install it.</span></span>
           <button type="button" class="btn-primary" id="pwaInstallBtn" hidden>Install App</button>
         </div>
         <!-- [Update check] -->
         <div class="settings-row">
-          <span class="settings-label" id="setUpdateCheckLabel">Check for Updates<span class="settings-hint" id="setUpdateCheckHint">Downloaded copies check once a day whether a newer Localify is out. Nothing about you or your music is sent.</span></span>
+          <span class="settings-label" id="setUpdateCheckLabel">Check for Updates<span class="settings-hint" id="setUpdateCheckHint">Downloaded copies check once a day. Nothing about you or your music is sent.</span></span>
           <button type="button" class="switch" id="setUpdateCheck" role="switch" aria-checked="true" aria-labelledby="setUpdateCheckLabel"></button>
         </div>
       </section>
@@ -10111,11 +10144,11 @@
       <section class="settings-section" id="setLyrics" aria-labelledby="setLyricsTitle">
         <h3 class="settings-section-title" id="setLyricsTitle" data-chip="Lyrics"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg></span>Lyrics</h3>
         <div class="settings-row">
-          <span class="settings-label" id="setLyOnlineLabel">Find Lyrics Online<span class="settings-hint">When you open Lyrics (press Y), asks LRCLIB (lrclib.net) for the song's words. Only the song's title, artist, album and length are sent. No file names, folders or audio. Also needs Look up songs online below.</span></span>
+          <span class="settings-label" id="setLyOnlineLabel">Find Lyrics Online<span class="settings-hint">Lyrics (Y) come from lrclib.net. Only title, artist, album and length are sent, never files or audio. Also needs Look Up Songs Online.</span></span>
           <button type="button" class="switch" id="setLyOnline" role="switch" aria-checked="true" aria-labelledby="setLyOnlineLabel"></button>
         </div>
         <div class="settings-row">
-          <span class="settings-label" id="setLyCacheLabel">Saved Lyrics<span class="settings-hint" id="setLyCacheHint">Lyrics are saved on this device so they work offline. A .lrc file next to a song, or lyrics in its tags, are used first and never sent anywhere.</span></span>
+          <span class="settings-label" id="setLyCacheLabel">Saved Lyrics<span class="settings-hint" id="setLyCacheHint">Kept on this device for offline use. A .lrc file or tagged lyrics come first and are never sent.</span></span>
           <button type="button" class="btn-secondary" id="setLyClear">Clear</button>
         </div>
       </section>
@@ -10126,14 +10159,14 @@
         <h3 class="settings-section-title" id="setTaggerTitle" data-chip="Tidy"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6-4.6-1.9 4.6-1.9z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>Tidy Names &amp; Tags</h3>
 
         <div class="settings-row stacked">
-          <label class="settings-label" for="setTgTemplate">File Name Template<span class="settings-hint">Use {artist}, {title}, {album}, {year}, {genre} and {track}. The extension is kept.</span></label>
+          <label class="settings-label" for="setTgTemplate">File Name Template<span class="settings-hint">Use {artist}, {title}, {album}, {year}, {genre}, {track}. The extension is kept.</span></label>
           <input type="text" class="tg-settings-input" id="setTgTemplate" spellcheck="false" autocomplete="off" maxlength="120" aria-describedby="setTgExample">
           <div class="tg-chips" id="setTgPresets" aria-label="Template Presets"></div>
           <div class="tg-example" id="setTgExample" aria-live="polite"></div>
         </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="setTgOrderLabel">Names Like “A - B” Are Usually<span class="settings-hint">Used when the tags don't say which part is the artist.</span></span>
+          <span class="settings-label" id="setTgOrderLabel">Names Like “A - B” Are Usually<span class="settings-hint">Used when tags don't say which part is the artist.</span></span>
           <div class="segmented" id="setTgOrder" role="radiogroup" aria-labelledby="setTgOrderLabel">
             <button type="button" role="radio" data-value="title-artist">Title - Artist</button>
             <button type="button" role="radio" data-value="artist-title">Artist - Title</button>
@@ -10141,7 +10174,7 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setTgAiLabel">AI Suggestions<span class="settings-hint" id="setTgAiHint">A small model that runs in this browser. It sees only names and tags, never the audio. Downloads once when you first use it.</span></span>
+          <span class="settings-label" id="setTgAiLabel">AI Suggestions<span class="settings-hint" id="setTgAiHint">A small model in this browser. Sees only names and tags, never audio. Downloads once.</span></span>
           <button type="button" class="switch" id="setTgAi" role="switch" aria-checked="false" aria-labelledby="setTgAiLabel"></button>
         </div>
 
@@ -10151,20 +10184,20 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setAfAutoLabel">Fill in Song Details Automatically<span class="settings-hint">New songs get a title, artist, album and more in your library. Your files aren't changed until you press Apply in Tidy.</span></span>
+          <span class="settings-label" id="setAfAutoLabel">Fill in Song Details Automatically<span class="settings-hint">New songs get a title, artist, album and more. Files change only when you press Apply in Tidy.</span></span>
           <button type="button" class="switch" id="setAfAuto" role="switch" aria-checked="true" aria-labelledby="setAfAutoLabel"></button>
         </div>
         <div class="settings-row">
-          <span class="settings-label" id="setAfOnlineLabel">Only Run When Online<span class="settings-hint">Songs added while offline are marked Unsorted and filled in once you're back online.</span></span>
+          <span class="settings-label" id="setAfOnlineLabel">Only Run When Online<span class="settings-hint">Songs added offline are marked Unsorted and filled in later.</span></span>
           <button type="button" class="switch" id="setAfOnline" role="switch" aria-checked="true" aria-labelledby="setAfOnlineLabel"></button>
         </div>
         <div class="settings-row">
-          <span class="settings-label" id="setAfMbLabel">Look Up Songs Online<span class="settings-hint">Asks MusicBrainz and iTunes for missing details, genres and album covers. Only the song's title and artist text are sent (to musicbrainz.org and itunes.apple.com). No file names, folders or audio are sent. Covers come from coverartarchive.org or Apple and are shown in your library only. With an AcoustID key, songs can also be identified by a fingerprint of their sound.</span></span>
+          <span class="settings-label" id="setAfMbLabel">Look Up Songs Online<span class="settings-hint">Asks MusicBrainz and iTunes for details, genres and covers. Only title and artist are sent, never files or audio. Covers come from coverartarchive.org or Apple. An AcoustID key adds matching by sound.</span></span>
           <button type="button" class="switch" id="setAfMb" role="switch" aria-checked="true" aria-labelledby="setAfMbLabel"></button>
         </div>
         <!-- [AcoustID] -->
         <div class="settings-row stacked">
-          <label class="settings-label" for="setAidKey">AcoustID Key<span class="settings-hint" id="setAidHint">Identifies songs by their sound when the name and tags don't say. <a href="https://acoustid.org/new-application" target="_blank" rel="noopener noreferrer">Get a Free Key</a>, then paste it here. Only a fingerprint and the song's length go to api.acoustid.org, never the audio. The key stays in this profile and its backups.</span></label>
+          <label class="settings-label" for="setAidKey">AcoustID Key<span class="settings-hint" id="setAidHint">Matches songs by sound when names and tags don't say. <a href="https://acoustid.org/new-application" target="_blank" rel="noopener noreferrer">Get a Free Key</a> and paste it here. Only a fingerprint and length go to api.acoustid.org, never audio. Kept in this profile and its backups.</span></label>
           <div class="aid-key-row">
             <input type="text" class="tg-settings-input" id="setAidKey" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="64" placeholder="Paste your application key" aria-describedby="setAidHint setAidStatus">
             <button type="button" class="btn-secondary" id="setAidCheck" disabled>Check</button>
@@ -10173,7 +10206,7 @@
         </div>
         <!-- [/AcoustID] -->
         <div class="settings-row">
-          <span class="settings-label" id="setAfApplyLabel">Auto-Apply to Files<span class="settings-hint">Writes filled-in details straight into the files, only in folders you've already allowed Localify to edit. Undo from Tidy names &amp; tags.</span></span>
+          <span class="settings-label" id="setAfApplyLabel">Auto-Apply to Files<span class="settings-hint">Writes details into the files, only in folders you've allowed. Undo from Tidy Names &amp; Tags.</span></span>
           <button type="button" class="switch" id="setAfApply" role="switch" aria-checked="false" aria-labelledby="setAfApplyLabel"></button>
         </div>
       </section>
@@ -10991,25 +11024,37 @@
       //   data-notches="0.5,1!,2"      taller tick at these values; "!" = key value (the default: a dot)
       // Each sits where the thumb's centre is at that value (the thumb travels
       // thumb/2 .. 100% - thumb/2) as one gradient layer. Rulers get a tick at each end.
+      // On narrow tracks (phones) the ruler thins itself so ticks stay at least
+      // a few pixels apart, and every tick is snapped to whole pixels so none
+      // blur across two pixels or vanish between them.
       function paintNotches(el) {
+        const NOTCH_MIN_GAP = 9;    // px between ruler ticks
+        const NOTCH_MIN_FINE = 5;   // px between tiny / tinier ticks
         const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
         if (!(max > min)) return;
         const eps = (max - min) / 1e6;
+        const cs = getComputedStyle(el);
+        const thumb = parseFloat(cs.getPropertyValue('--sl-thumb')) || 14;
+        const w = el.clientWidth;                 // 0 while hidden: use % until it shows
+        const span = w > thumb ? w - thumb : 0;
+        const gap = (step) => span ? span * step / (max - min) : Infinity;
         const marks = new Map();   // value -> 0 small, 1 big, 2 key, 3 tiny, 4 tinier
         // data-notch-half="0.1,0.05": tiny ticks at the first step, even tinier at
         // the second. Finer steps go in first so coarser ones win where they meet.
         String(el.dataset.notchHalf || '').split(',').map(parseFloat)
-          .map((step, i) => [step, 3 + i]).filter(([step, kind]) => step > 0 && kind <= 4 && (max - min) / step <= 120)
+          .map((step, i) => [step, 3 + i]).filter(([step, kind]) => step > 0 && kind <= 4 && (max - min) / step <= 120 && gap(step) >= NOTCH_MIN_FINE)
           .reverse().forEach(([step, kind]) => {
             for (let n = Math.ceil((min - eps) / step); n * step < max - eps; n++) {
               const v = +(n * step).toFixed(6);
               if (v > min + eps) marks.set(v, kind);
             }
           });
-        const every = parseFloat(el.dataset.notchEvery);
+        let every = parseFloat(el.dataset.notchEvery);
         if (every > 0 && (max - min) / every <= 40) {
-          for (let v = Math.ceil((min - eps) / every) * every; v < max - eps; v += every) {
-            if (v > min + eps) marks.set(+v.toFixed(6), 0);
+          while (gap(every) < NOTCH_MIN_GAP) every *= 2;   // thin the ruler to fit
+          for (let n = Math.ceil((min - eps) / every); n * every < max - eps; n++) {
+            const v = +(n * every).toFixed(6);
+            if (v > min + eps) marks.set(v, 0);
           }
           // Close the ruler: a tick at each end too.
           marks.set(+min.toFixed(6), 0);
@@ -11028,22 +11073,38 @@
         // The key value (the default) gets a round dot on the track instead.
         const kinds = ['s', 'm', null, 'xs', 'xxs'];
         const rank = [2, 3, 0, 1, 0];   // bigger ticks paint above smaller ones
-        const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => ((v - min) / (max - min)).toFixed(4));
+        const centre = (f) => span ? `${Math.round(thumb / 2 + span * f)}px`
+          : `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f.toFixed(4)})`;
+        const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => (v - min) / (max - min));
         const ticks = [...marks].filter(([, kind]) => kind !== 2).sort((a, b) => rank[b[1]] - rank[a[1]]);
-        const dots = keyAt.map(f => {
-          const x = `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f})`;
-          return `radial-gradient(circle at ${x} 50%, var(--sl-key-dot) calc(var(--sl-key-r) - 0.6px), transparent var(--sl-key-r))`;
-        });
+        const dots = keyAt.map(f => `radial-gradient(circle at ${centre(f)} 50%, var(--sl-key-dot) calc(var(--sl-key-r) - 0.6px), transparent var(--sl-key-r))`);
         if (dots.length) el.style.setProperty('--key-dots', dots.join(', '));
         const layers = ticks.map(([v, kind]) => {
-          const f = ((v - min) / (max - min)).toFixed(4);
+          const f = (v - min) / (max - min);
           const k = kinds[kind];
-          const at = (d) => `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f} ${d} var(--sl-tick-w-${k}) / 2)`;
-          return `linear-gradient(to right, transparent ${at('-')}, var(--sl-tick-${k}) ${at('-')}, var(--sl-tick-${k}) ${at('+')}, transparent ${at('+')})`;
+          let from, to;
+          if (span) {
+            // Whole-pixel band: starts on a pixel edge, at least 1px wide.
+            const tw = Math.max(1, Math.round(parseFloat(cs.getPropertyValue(`--sl-tick-w-${k}`)) || 1));
+            const left = Math.round(thumb / 2 + span * f - tw / 2);
+            from = `${left}px`; to = `${left + tw}px`;
+          } else {
+            from = `calc(${centre(f)} - var(--sl-tick-w-${k}) / 2)`;
+            to = `calc(${centre(f)} + var(--sl-tick-w-${k}) / 2)`;
+          }
+          return `linear-gradient(to right, transparent ${from}, var(--sl-tick-${k}) ${from}, var(--sl-tick-${k}) ${to}, transparent ${to})`;
         });
         if (layers.length) {
           el.style.setProperty('--notches', layers.join(', '));
           el.style.setProperty('--notch-sizes', ticks.map(([, kind]) => `100% var(--sl-tick-h-${kinds[kind]})`).join(', '));
+        }
+        // Repaint when the track changes width (rotate, resize, a panel opening).
+        if (!el._notchRO && typeof ResizeObserver === 'function') {
+          let lastW = w;
+          el._notchRO = new ResizeObserver(() => {
+            if (el.clientWidth !== lastW) { lastW = el.clientWidth; paintNotches(el); }
+          });
+          el._notchRO.observe(el);
         }
       }
 
@@ -13026,8 +13087,8 @@
           let kept = false;
           try { kept = await st.persisted(); } catch (e) { /* treat as not kept */ }
           hint.textContent = kept
-            ? "Kept: the browser won't clear Localify's data to free up space."
-            : 'May be cleared if the device runs low on space. Keep a backup too.';
+            ? "Kept: the browser won't clear it to free up space."
+            : 'May be cleared if space runs low. Keep a backup too.';
           btn.hidden = kept;
           return kept;
         }
@@ -17373,8 +17434,8 @@
         setSwitch(d.notify, cfg.notify);
         setSwitch(d.vibrate, cfg.vibrate);
         const blocked = 'Notification' in window && Notification.permission === 'denied';
-        d.notifyHint.textContent = !('Notification' in window) ? 'Not supported in this browser.'
-          : blocked ? 'Blocked for this page in your browser settings.'
+        d.notifyHint.textContent = !('Notification' in window) ? 'Not Supported in This Browser'
+          : blocked ? 'Blocked in Your Browser Settings'
           : '';
       }
 
@@ -24872,7 +24933,7 @@ self.onmessage = async (e) => {
         chip.title = 'Profile: ' + p.name;
         chip.setAttribute('aria-label', 'Profile: ' + p.name + ' (open profile menu)');
         var hint = $('bkProfileHint');
-        if (hint) hint.textContent = 'Using “' + p.name + '”. Likes, settings and history are kept per profile.';
+        if (hint) hint.textContent = 'Using “' + p.name + '”. Each profile has its own likes, settings and history.';
         document.querySelectorAll('.bk-current-name').forEach(function (e) { e.textContent = '“' + p.name + '”'; });
       }
 
@@ -25492,11 +25553,11 @@ self.onmessage = async (e) => {
 
         function updateUI() {
           btn.hidden = !deferredPrompt;
-          if (standalone) hint.textContent = 'Installed. You\'re using Localify as an app.';
-          else if (deferredPrompt) hint.textContent = 'Add Localify to your home screen or desktop. It works offline, and your songs stay on your device.';
-          else if (!isHttp) hint.textContent = 'Open Localify from its web address (your GitHub Pages link) to install it as an app.';
-          else if (isIOS) hint.textContent = 'On iPhone or iPad: open this page in Safari, tap Share, then “Add to Home Screen”.';
-          else hint.textContent = 'Use your browser\'s menu: “Install app” or “Add to Home screen”.';
+          if (standalone) hint.textContent = 'Installed. You\'re using it as an app.';
+          else if (deferredPrompt) hint.textContent = 'Add it to your home screen or desktop. Works offline; songs stay on your device.';
+          else if (!isHttp) hint.textContent = 'Open it from its web address (your GitHub Pages link) to install it.';
+          else if (isIOS) hint.textContent = 'In Safari, tap Share, then “Add to Home Screen”.';
+          else hint.textContent = 'Use your browser\'s menu: “Install App” or “Add to Home Screen”.';
         }
 
         window.addEventListener('beforeinstallprompt', function (e) {
@@ -25579,7 +25640,7 @@ self.onmessage = async (e) => {
           // Installed / web copies update through the service worker instead.
           if (isHttp) {
             sw.hidden = true;
-            hintEl.textContent = 'Updates arrive automatically here: when a new version is out, a bar offers to reload.';
+            hintEl.textContent = 'Updates arrive automatically. A bar offers to reload when one is out.';
             return;
           }
           sw.setAttribute('aria-checked', String(isOn()));
