@@ -3407,6 +3407,18 @@
       width: auto;
       padding: 0 10px;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    /* Reverb on: a small echo icon after the rate instead of "+rev" */
+    .speed-rev-ico {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      opacity: 0.9;
     }
 
     @media (max-width: 768px) {
@@ -6382,116 +6394,94 @@
 
     /* ==========================================================================
        [Lively sliders] Speed and Sound + Settings sliders share one look:
-       a recessed glass track with a glossy accent fill up to the thumb, a fine
-       scale of dots (small every step, bigger at useful values, biggest at the
-       default), and a jewel-like thumb that grows and glows on hover and drag.
-       --fill-from / --fill-to come from paintRange(), --notches from
-       paintNotches() (data-notch-every / data-notches on the input).
+       a slim track with an accent fill up to the thumb, a ruler of thin tick
+       lines (short every step, taller at useful values, tallest at the
+       default) and a plain accent thumb that grows and glows on hover and drag.
+       The input box is taller than the track: the track and each tick are
+       background layers centred in it, sized by background-size.
+       --fill-from / --fill-to come from paintRange(); --notches and
+       --notch-sizes from paintNotches() (data-notch-every / data-notches).
        ========================================================================== */
-    :is(.speed-popover, .settings-panel) .speed-range-slider {
-      --sl-track: rgba(var(--fg-rgb), 0.1);
-      --sl-fill-a: color-mix(in srgb, var(--accent) 55%, var(--accent-deep));
-      --sl-fill-m: var(--accent);
-      --sl-fill-b: color-mix(in srgb, var(--accent-hover) 80%, #ffffff);
-      --sl-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12));
-      --sl-thumb: 20px;
-      --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --sl-notch: rgba(var(--fg-rgb), 0.38);
-      --sl-notch-major: rgba(var(--fg-rgb), 0.78);
-      --sl-dot-s: 1.4px;
-      --sl-dot-m: 2.3px;
-      --sl-dot-key: 3.2px;
-      height: 10px;
-      margin: 6px 0;
-      border-radius: var(--radius-full);
-      background:
-        var(--sl-sheen),
-        var(--notches, linear-gradient(transparent, transparent)),
-        linear-gradient(to right,
-          var(--sl-track) var(--fill-from, 0%),
-          var(--sl-fill-a) var(--fill-from, 0%),
-          var(--sl-fill-m) calc((var(--fill-from, 0%) + var(--fill-to, 0%)) / 2),
-          var(--sl-fill-b) var(--fill-to, 0%),
-          var(--sl-track) var(--fill-to, 0%));
-      box-shadow:
-        inset 0 1px 3px rgba(0, 0, 0, 0.45),
-        inset 0 0 0 1px rgba(var(--fg-rgb), 0.06),
-        0 1px 0 rgba(255, 255, 255, 0.05),
-        0 0 0 0 rgba(var(--accent-rgb), 0);
-      transition: box-shadow 220ms ease;
-    }
-
-    /* EQ bands: the 0 dB key dot replaces the old centre line */
+    :is(.speed-popover, .settings-panel) .speed-range-slider,
     .settings-panel .eq-band .speed-range-slider {
+      --sl-track: rgba(var(--fg-rgb), 0.14);
+      --sl-fill-a: color-mix(in srgb, var(--accent) 70%, var(--accent-deep));
+      --sl-fill-b: var(--accent);
+      --sl-thumb: 16px;
+      --sl-bar: 4px;
+      --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.22);
+      --sl-tick-m: rgba(var(--fg-rgb), 0.42);
+      --sl-tick-key: rgba(var(--fg-rgb), 0.7);
+      --sl-tick-w-s: 1px;
+      --sl-tick-w-m: 1.5px;
+      --sl-tick-w-key: 2px;
+      --sl-tick-h-s: 6px;
+      --sl-tick-h-m: 10px;
+      --sl-tick-h-key: 14px;
+      height: var(--sl-thumb);
+      margin: 4px 0;
+      border-radius: 0;
+      box-shadow: none;
       background:
-        var(--sl-sheen),
         var(--notches, linear-gradient(transparent, transparent)),
         linear-gradient(to right,
           var(--sl-track) var(--fill-from, 0%),
           var(--sl-fill-a) var(--fill-from, 0%),
-          var(--sl-fill-m) calc((var(--fill-from, 0%) + var(--fill-to, 0%)) / 2),
           var(--sl-fill-b) var(--fill-to, 0%),
           var(--sl-track) var(--fill-to, 0%));
+      background-size: var(--notch-sizes, 100% 100%), 100% var(--sl-bar);
+      background-position: center;
+      background-repeat: no-repeat;
     }
 
-    :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active) {
-      box-shadow:
-        inset 0 1px 3px rgba(0, 0, 0, 0.45),
-        inset 0 0 0 1px rgba(var(--fg-rgb), 0.06),
-        0 1px 0 rgba(255, 255, 255, 0.05),
-        0 0 16px rgba(var(--accent-rgb), 0.32);
+    :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-track {
+      background: transparent;
+      height: var(--sl-bar);
     }
 
-    /* Thumb: a white bead with a soft top light, an accent ring and an accent
-       centre that reads as a grip. */
     :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       box-sizing: border-box;
       width: var(--sl-thumb);
       height: var(--sl-thumb);
+      border: 0;
       border-radius: 50%;
-      background:
-        radial-gradient(circle, var(--accent) 0 2.6px, transparent 3.2px),
-        radial-gradient(circle at 50% 28%, #ffffff, #e7e5ef 75%);
-      border: 3px solid var(--accent);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0 rgba(var(--accent-rgb), 0.22), 0 0 0 rgba(var(--accent-rgb), 0);
-      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease, border-width 220ms var(--sl-spring);
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(var(--accent-rgb), 0.2);
+      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease;
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
       box-sizing: border-box;
       width: var(--sl-thumb);
       height: var(--sl-thumb);
+      border: 0;
       border-radius: 50%;
-      background:
-        radial-gradient(circle, var(--accent) 0 2.6px, transparent 3.2px),
-        radial-gradient(circle at 50% 28%, #ffffff, #e7e5ef 75%);
-      border: 3px solid var(--accent);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0 rgba(var(--accent-rgb), 0.22), 0 0 0 rgba(var(--accent-rgb), 0);
-      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease, border-width 220ms var(--sl-spring);
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(var(--accent-rgb), 0.2);
+      transition: transform 280ms var(--sl-spring), box-shadow 220ms ease;
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-webkit-slider-thumb {
-      transform: scale(1.18);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 6px rgba(var(--accent-rgb), 0.2), 0 0 18px rgba(var(--accent-rgb), 0.6);
+      transform: scale(1.2);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 5px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-moz-range-thumb {
-      transform: scale(1.18);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 6px rgba(var(--accent-rgb), 0.2), 0 0 18px rgba(var(--accent-rgb), 0.6);
+      transform: scale(1.2);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 5px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-webkit-slider-thumb {
-      border-width: 4px;
-      transform: scale(1.3);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 8px rgba(var(--accent-rgb), 0.24), 0 0 24px rgba(var(--accent-rgb), 0.75);
+      transform: scale(1.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-moz-range-thumb {
-      border-width: 4px;
-      transform: scale(1.3);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.12), 0 0 0 8px rgba(var(--accent-rgb), 0.24), 0 0 24px rgba(var(--accent-rgb), 0.75);
+      transform: scale(1.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible {
@@ -6499,11 +6489,11 @@
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible::-webkit-slider-thumb {
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+      box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible::-moz-range-thumb {
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
+      box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 5px var(--accent);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:disabled {
@@ -6511,29 +6501,34 @@
       cursor: not-allowed;
     }
 
-    .speed-popover .speed-range-labels { --thumb: 20px; }
+    .speed-popover .speed-range-labels { --thumb: 16px; }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider {
-      --sl-track: rgba(var(--fg-rgb), 0.09);
+      --sl-track: rgba(var(--fg-rgb), 0.12);
       --sl-fill-a: var(--accent);
-      --sl-fill-m: color-mix(in srgb, var(--accent) 88%, #ffffff);
-      --sl-fill-b: color-mix(in srgb, var(--accent) 72%, #ffffff);
-      --sl-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
-      --sl-notch: rgba(var(--fg-rgb), 0.3);
-      --sl-notch-major: rgba(var(--fg-rgb), 0.6);
-      box-shadow: inset 0 1px 2px rgba(var(--fg-rgb), 0.18), inset 0 0 0 1px rgba(var(--fg-rgb), 0.05);
-    }
-
-    [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):is(:hover, :active) {
-      box-shadow: inset 0 1px 2px rgba(var(--fg-rgb), 0.18), inset 0 0 0 1px rgba(var(--fg-rgb), 0.05), 0 0 12px rgba(var(--accent-rgb), 0.3);
+      --sl-fill-b: color-mix(in srgb, var(--accent) 85%, #ffffff);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.2);
+      --sl-tick-m: rgba(var(--fg-rgb), 0.38);
+      --sl-tick-key: rgba(var(--fg-rgb), 0.6);
     }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
-      box-shadow: 0 1px 4px rgba(var(--fg-rgb), 0.3);
+      box-shadow: 0 1px 3px rgba(var(--fg-rgb), 0.3);
     }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-thumb {
-      box-shadow: 0 1px 4px rgba(var(--fg-rgb), 0.3);
+      box-shadow: 0 1px 3px rgba(var(--fg-rgb), 0.3);
+    }
+
+    /* Sleep timer: an even 3 x 2 grid so every option sits centred in its cell */
+    .segmented.wrap#setSleep {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .segmented.wrap#setSleep button {
+      min-width: 0;
+      justify-content: center;
+      text-align: center;
     }
 
     @media (pointer: coarse) {
@@ -10791,11 +10786,11 @@
         document.querySelectorAll('input.speed-range-slider[data-notches]').forEach(paintNotches);
       })();
 
-      // [Lively sliders] Notches in three sizes, drawn inside the track:
-      //   data-notch-every="0.25"      small dot at every multiple (the fine scale)
-      //   data-notches="0.5,1!,2"      bigger dot at these values; "!" = key value (the default, biggest dot)
+      // [Lively sliders] A ruler of tick lines in three heights across the track:
+      //   data-notch-every="0.25"      short tick at every multiple (the fine scale)
+      //   data-notches="0.5,1!,2"      taller tick at these values; "!" = key value (the default, tallest)
       // Each sits where the thumb's centre is at that value (the thumb travels
-      // thumb/2 .. 100% - thumb/2) as one radial-gradient layer. Ends get none.
+      // thumb/2 .. 100% - thumb/2) as one gradient layer. Ends get none.
       function paintNotches(el) {
         const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
         if (!(max > min)) return;
@@ -10815,14 +10810,20 @@
             marks.set(+v.toFixed(6), key ? 2 : 1);
           }
         });
-        const sizes = ['var(--sl-dot-s)', 'var(--sl-dot-m)', 'var(--sl-dot-key)'];
-        const colors = ['var(--sl-notch)', 'var(--sl-notch-major)', 'var(--sl-notch-major)'];
-        const layers = [...marks].sort((a, b) => b[1] - a[1]).map(([v, kind]) => {
+        // Each tick is a thin vertical line; its height comes from a matching
+        // background-size entry (--notch-sizes), centred on the track.
+        const kinds = ['s', 'm', 'key'];
+        const ticks = [...marks].sort((a, b) => b[1] - a[1]);
+        const layers = ticks.map(([v, kind]) => {
           const f = ((v - min) / (max - min)).toFixed(4);
-          const x = `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f})`;
-          return `radial-gradient(${sizes[kind]} at ${x} 50%, ${colors[kind]} 62%, transparent 100%)`;
+          const k = kinds[kind];
+          const at = (d) => `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f} ${d} var(--sl-tick-w-${k}) / 2)`;
+          return `linear-gradient(to right, transparent ${at('-')}, var(--sl-tick-${k}) ${at('-')}, var(--sl-tick-${k}) ${at('+')}, transparent ${at('+')})`;
         });
-        if (layers.length) el.style.setProperty('--notches', layers.join(', '));
+        if (layers.length) {
+          el.style.setProperty('--notches', layers.join(', '));
+          el.style.setProperty('--notch-sizes', ticks.map(([, kind]) => `100% var(--sl-tick-h-${kinds[kind]})`).join(', '));
+        }
       }
 
       const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'webm']);
@@ -16403,9 +16404,9 @@
         pitchDom.reverbValue.classList.toggle('on', rev);
         paintRange(pitchDom.reverb);
 
-        // Speed button shows "+rev" when reverb is on
+        // Speed button: the rate, plus a small echo icon when reverb is on
         const btn = dom.btnSpeed;
-        if (rev) btn.textContent = `${+rate.toFixed(2)}x+rev`;
+        if (rev) btn.innerHTML = `${+rate.toFixed(2)}x<svg class="speed-rev-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="8" r="1.7" fill="currentColor"/><path d="M7.2 5a4.2 4.2 0 0 1 0 6M10 3a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
         btn.classList.toggle('pitch-named', rev);
         btn.classList.toggle('modified', rate !== 1 || rev);
         btn.setAttribute('aria-label', `Playback speed ${+rate.toFixed(2)}x${rev ? `, reverb ${cfg.reverb}%` : ''}`);
