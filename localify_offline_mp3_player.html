@@ -6450,7 +6450,7 @@
       --sl-tick-w-s: 1px;
       --sl-tick-w-m: 2px;
       --sl-tick-h-s: 6px;
-      --sl-tick-h-m: 10px;
+      --sl-tick-h-m: calc(var(--sl-thumb) - 4px);
       --sl-tick-xs: rgba(var(--fg-rgb), 0.14);
       --sl-tick-w-xs: 1px;
       --sl-tick-h-xs: 4px;
@@ -6460,13 +6460,15 @@
       /* the default on a 0-and-up slider (1x, 50%): the tallest, brightest notch */
       --sl-tick-k: rgba(var(--fg-rgb), 0.85);
       --sl-tick-w-k: 2px;
-      --sl-tick-h-k: 14px;
+      --sl-tick-h-k: calc(var(--sl-thumb) - 2px);
       /* the two ends: firm caps that close the ruler */
       --sl-tick-e: rgba(var(--fg-rgb), 0.45);
       --sl-tick-w-e: 2px;
-      --sl-tick-h-e: 10px;
-      height: max(var(--sl-thumb), 14px);
-      margin: 4px 0;
+      --sl-tick-h-e: calc(var(--sl-thumb) - 4px);
+      /* exactly as tall as the thumb, so the thumb sits centred on the bar,
+         and every tick is shorter than the thumb: it hides any tick it rests on */
+      height: var(--sl-thumb);
+      margin: 5px 0;
       border-radius: 0;
       box-shadow: none;
       /* top to bottom: default dot, ticks, the bar itself (flat ends, so
@@ -6555,6 +6557,18 @@
 
     .speed-popover .speed-range-labels { --thumb: 12px; }
 
+    /* Speed and Sound popover: no ruler, just a few soft marks (1x and 2x,
+       50% reverb) so the small sliders stay calm. */
+    .speed-popover .speed-range-slider {
+      --sl-bar: 4px;
+      --sl-tick-m: rgba(var(--fg-rgb), 0.28);
+      --sl-tick-w-m: 2px;
+      --sl-tick-h-m: calc(var(--sl-thumb) - 6px);
+      --sl-tick-k: rgba(var(--fg-rgb), 0.5);
+      --sl-tick-w-k: 2px;
+      --sl-tick-h-k: calc(var(--sl-thumb) - 4px);
+    }
+
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider {
       --sl-track: rgba(var(--fg-rgb), 0.12);
       --sl-fill-a: var(--accent);
@@ -6564,6 +6578,11 @@
       --sl-tick-k: rgba(var(--fg-rgb), 0.75);
       --sl-tick-e: rgba(var(--fg-rgb), 0.4);
       --sl-key-dot: rgba(var(--fg-rgb), 0.6);
+    }
+
+    [data-mode="light"] .speed-popover .speed-range-slider {
+      --sl-tick-m: rgba(var(--fg-rgb), 0.25);
+      --sl-tick-k: rgba(var(--fg-rgb), 0.45);
     }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
@@ -9712,7 +9731,7 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notch-half="0.1,0.05" data-notches="1!,2" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notches="1!,2" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
@@ -9755,7 +9774,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notch-every="10" data-notch-half="5" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
