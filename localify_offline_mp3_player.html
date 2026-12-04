@@ -6421,6 +6421,9 @@
       --sl-tick-xs: rgba(var(--fg-rgb), 0.08);
       --sl-tick-w-xs: 1px;
       --sl-tick-h-xs: 3px;
+      --sl-tick-xxs: rgba(var(--fg-rgb), 0.05);
+      --sl-tick-w-xxs: 1px;
+      --sl-tick-h-xxs: 3px;
       height: max(var(--sl-thumb), 14px);
       margin: 4px 0;
       border-radius: 0;
@@ -9663,7 +9666,7 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notches="1!,2" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notch-half="0.1,0.05" data-notches="1!,2" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
@@ -9990,7 +9993,7 @@
             <label class="settings-label" for="setSpeed">Default Playback Speed</label>
             <span class="settings-value" id="setSpeedValue">1x</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="row:setSpeedValue" value="1" data-notch-every="0.25" data-notches="1!,2">
+          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="row:setSpeedValue" value="1" data-notch-every="0.25" data-notch-half="0.1,0.05" data-notches="1!,2">
         </div>
 
         <!-- [Pitch] mirror of the speed-popover toggle -->
@@ -10992,14 +10995,17 @@
         const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
         if (!(max > min)) return;
         const eps = (max - min) / 1e6;
-        const marks = new Map();   // value -> 0 small, 1 big, 2 key, 3 tiny (halfway)
-        // data-notch-half: tiny ticks at this step, halfway between the regular ones.
-        const half = parseFloat(el.dataset.notchHalf);
-        if (half > 0 && (max - min) / half <= 80) {
-          for (let v = Math.ceil((min - eps) / half) * half; v < max - eps; v += half) {
-            if (v > min + eps) marks.set(+v.toFixed(6), 3);
-          }
-        }
+        const marks = new Map();   // value -> 0 small, 1 big, 2 key, 3 tiny, 4 tinier
+        // data-notch-half="0.1,0.05": tiny ticks at the first step, even tinier at
+        // the second. Finer steps go in first so coarser ones win where they meet.
+        String(el.dataset.notchHalf || '').split(',').map(parseFloat)
+          .map((step, i) => [step, 3 + i]).filter(([step, kind]) => step > 0 && kind <= 4 && (max - min) / step <= 120)
+          .reverse().forEach(([step, kind]) => {
+            for (let n = Math.ceil((min - eps) / step); n * step < max - eps; n++) {
+              const v = +(n * step).toFixed(6);
+              if (v > min + eps) marks.set(v, kind);
+            }
+          });
         const every = parseFloat(el.dataset.notchEvery);
         if (every > 0 && (max - min) / every <= 40) {
           for (let v = Math.ceil((min - eps) / every) * every; v < max - eps; v += every) {
@@ -11017,8 +11023,8 @@
         // Each tick is a thin vertical line; its height comes from a matching
         // background-size entry (--notch-sizes), centred on the track.
         // The key value (the default) gets a round dot on the track instead.
-        const kinds = ['s', 'm', null, 'xs'];
-        const rank = [1, 2, 0, 0];   // bigger ticks paint above smaller ones
+        const kinds = ['s', 'm', null, 'xs', 'xxs'];
+        const rank = [2, 3, 0, 1, 0];   // bigger ticks paint above smaller ones
         const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => ((v - min) / (max - min)).toFixed(4));
         const ticks = [...marks].filter(([, kind]) => kind !== 2).sort((a, b) => rank[b[1]] - rank[a[1]]);
         const dots = keyAt.map(f => {
