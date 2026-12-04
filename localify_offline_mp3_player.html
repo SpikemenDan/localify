@@ -6395,7 +6395,7 @@
     /* ==========================================================================
        [Lively sliders] Speed and Sound + Settings sliders share one look:
        a slim track with an accent fill up to the thumb, a ruler of thin tick
-       lines (short every step, taller at useful values, tallest at the
+       lines (short every step, taller at useful values, a round dot at the
        default) and a plain accent thumb that grows and glows on hover and drag.
        The input box is taller than the track: the track and each tick are
        background layers centred in it, sized by background-size.
@@ -6407,30 +6407,34 @@
       --sl-track: rgba(var(--fg-rgb), 0.14);
       --sl-fill-a: color-mix(in srgb, var(--accent) 70%, var(--accent-deep));
       --sl-fill-b: var(--accent);
-      --sl-thumb: 16px;
+      --sl-thumb: 12px;
       --sl-bar: 4px;
+      --sl-key-dot: rgba(var(--fg-rgb), 0.75);
+      --sl-key-r: 3.5px;
       --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       --sl-tick-s: rgba(var(--fg-rgb), 0.22);
       --sl-tick-m: rgba(var(--fg-rgb), 0.42);
-      --sl-tick-key: rgba(var(--fg-rgb), 0.7);
       --sl-tick-w-s: 1px;
       --sl-tick-w-m: 1.5px;
-      --sl-tick-w-key: 2px;
       --sl-tick-h-s: 6px;
       --sl-tick-h-m: 10px;
-      --sl-tick-h-key: 14px;
-      height: var(--sl-thumb);
+      height: max(var(--sl-thumb), 14px);
       margin: 4px 0;
       border-radius: 0;
       box-shadow: none;
+      /* top to bottom: default dot, ticks, rounded end caps, the bar itself
+         (inset by half its height so the caps finish it off round) */
       background:
+        var(--key-dots, linear-gradient(transparent, transparent)),
         var(--notches, linear-gradient(transparent, transparent)),
+        radial-gradient(circle at calc(var(--sl-bar) / 2) 50%, var(--sl-cap-l, var(--sl-track)) calc(var(--sl-bar) / 2 - 0.5px), transparent calc(var(--sl-bar) / 2)),
+        radial-gradient(circle at calc(100% - var(--sl-bar) / 2) 50%, var(--sl-cap-r, var(--sl-track)) calc(var(--sl-bar) / 2 - 0.5px), transparent calc(var(--sl-bar) / 2)),
         linear-gradient(to right,
           var(--sl-track) var(--fill-from, 0%),
           var(--sl-fill-a) var(--fill-from, 0%),
           var(--sl-fill-b) var(--fill-to, 0%),
           var(--sl-track) var(--fill-to, 0%));
-      background-size: var(--notch-sizes, 100% 100%), 100% var(--sl-bar);
+      background-size: 100% 100%, var(--notch-sizes, 100% 100%), 100% 100%, 100% 100%, calc(100% - var(--sl-bar)) var(--sl-bar);
       background-position: center;
       background-repeat: no-repeat;
     }
@@ -6465,23 +6469,23 @@
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-webkit-slider-thumb {
-      transform: scale(1.2);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 5px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
+      transform: scale(1.25);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):hover::-moz-range-thumb {
-      transform: scale(1.2);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 5px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
+      transform: scale(1.25);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(var(--accent-rgb), 0.18), 0 0 14px rgba(var(--accent-rgb), 0.45);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-webkit-slider-thumb {
-      transform: scale(1.35);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
+      transform: scale(1.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:not(:disabled):active::-moz-range-thumb {
-      transform: scale(1.35);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
+      transform: scale(1.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(var(--accent-rgb), 0.22), 0 0 20px rgba(var(--accent-rgb), 0.6);
     }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider:focus-visible {
@@ -6501,7 +6505,7 @@
       cursor: not-allowed;
     }
 
-    .speed-popover .speed-range-labels { --thumb: 16px; }
+    .speed-popover .speed-range-labels { --thumb: 12px; }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider {
       --sl-track: rgba(var(--fg-rgb), 0.12);
@@ -6509,7 +6513,7 @@
       --sl-fill-b: color-mix(in srgb, var(--accent) 85%, #ffffff);
       --sl-tick-s: rgba(var(--fg-rgb), 0.2);
       --sl-tick-m: rgba(var(--fg-rgb), 0.38);
-      --sl-tick-key: rgba(var(--fg-rgb), 0.6);
+      --sl-key-dot: rgba(var(--fg-rgb), 0.6);
     }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
@@ -6533,10 +6537,10 @@
 
     @media (pointer: coarse) {
       :is(.speed-popover, .settings-panel) .speed-range-slider {
-        --sl-thumb: 24px;
-        margin: 12px 0;
+        --sl-thumb: 18px;
+        margin: 10px 0;
       }
-      .speed-popover .speed-range-labels { --thumb: 24px; }
+      .speed-popover .speed-range-labels { --thumb: 18px; }
     }
 
     /* Reverb: switch beside the label, amount slider folds open underneath */
@@ -6601,6 +6605,66 @@
         transform: none;
       }
     }
+
+    /* [Slider values] the editable number on each slider's right. It reads as a plain
+       accent number; a box and the text cursor show only once you click it. */
+    .sl-shadowed { display: none !important; }
+    .sl-row { display: flex; align-items: center; gap: 10px; }
+    .sl-row > .speed-range-slider { flex: 1 1 auto; min-width: 0; width: auto; }
+    .focus-alarm .focus-vol-row .speed-range-slider + .sl-chip { margin-left: 2px; }
+    input.sl-chip {
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      width: 58px;
+      height: 28px;
+      margin: 0;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px transparent;
+      color: var(--accent);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      text-align: right;
+      caret-color: var(--accent);
+      transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+    }
+    .eq-band input.sl-chip { justify-self: end; }
+    input.sl-chip:hover { background: rgba(var(--fg-rgb), 0.06); }
+    input.sl-chip:focus, input.sl-chip:focus-visible {
+      outline: none;
+      text-align: center;
+      background: rgba(var(--fg-rgb), 0.08);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      color: var(--text-primary);
+    }
+    input.sl-chip::selection { background: rgba(var(--accent-rgb), 0.35); }
+    [data-mode="light"] input.sl-chip { color: var(--accent-hover); }
+    [data-mode="light"] input.sl-chip:focus { color: var(--text-primary); }
+    /* The big speed number in Speed and Sound keeps its badge look */
+    .speed-popover .speed-stepper input.sl-chip-badge {
+      width: auto;
+      height: auto;
+      align-self: stretch;
+      padding: 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      background: rgba(var(--fg-rgb), 0.05);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(var(--fg-rgb), 0.05);
+    }
+    .speed-popover .speed-stepper input.sl-chip-badge:hover { background: rgba(var(--fg-rgb), 0.08); }
+    .speed-popover .speed-stepper input.sl-chip-badge:focus {
+      background: rgba(var(--fg-rgb), 0.08);
+      box-shadow: inset 0 0 0 2px var(--accent);
+      color: var(--text-primary);
+    }
+    @media (prefers-reduced-motion: reduce) { input.sl-chip { transition: none; } }
     /* [/Lively sliders] */
 
     /* --- Footer note --- */
@@ -9596,7 +9660,7 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="0.05" value="1" class="speed-range-slider" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
@@ -9639,7 +9703,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="5" max="100" step="5" value="50" data-notch-every="5" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="5" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="row:reverbValue" value="50" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
@@ -9887,9 +9951,9 @@
             <button type="button" role="radio" data-value="custom" disabled>Custom</button>
           </div>
           <div class="eq-bands" id="setEqBands">
-            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="0.5" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="0.5" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="0.5" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
           </div>
         </div>
 
@@ -9903,7 +9967,7 @@
             <label class="settings-label" for="setCrossfade">Crossfade</label>
             <span class="settings-value" id="setCrossfadeValue">Off</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="1" value="0" data-notch-every="1" data-notches="3,6!,9">
+          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="any" data-snap="1" data-precision="0" data-unit=" s" data-zero="Off" data-chip="row:setCrossfadeValue" value="0" data-notch-every="1" data-notches="3,6!,9">
         </div>
 
         <div class="settings-row stacked">
@@ -9923,7 +9987,7 @@
             <label class="settings-label" for="setSpeed">Default Playback Speed</label>
             <span class="settings-value" id="setSpeedValue">1x</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="0.05" value="1" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5">
+          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="row:setSpeedValue" value="1" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5">
         </div>
 
         <!-- [Pitch] mirror of the speed-popover toggle -->
@@ -10177,13 +10241,13 @@
 
         <div class="settings-row focus-vol-row">
           <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="5" value="80" data-notch-every="10" data-notches="25,50!,75">
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="80" data-notch-every="10" data-notches="25,50!,75">
           <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
         </div>
 
         <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
           <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="5" value="15" data-notch-every="10" data-notches="25,50!,75">
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="15" data-notch-every="10" data-notches="25,50!,75">
           <span class="settings-value" id="setFocusDuckValue">15%</span>
         </div>
 
@@ -10771,6 +10835,10 @@
         const at = pct(val);
         el.style.setProperty('--fill-from', Math.min(origin, at) + '%');
         el.style.setProperty('--fill-to', Math.max(origin, at) + '%');
+        // [Lively sliders] rounded track ends take the colour of what touches them
+        el.style.setProperty('--sl-cap-l', Math.min(origin, at) <= 0 && at !== origin ? 'var(--sl-fill-a)' : 'var(--sl-track)');
+        el.style.setProperty('--sl-cap-r', Math.max(origin, at) >= 100 && at !== origin ? 'var(--sl-fill-b)' : 'var(--sl-track)');
+        if (el._chip) syncSliderChip(el);
       }
       (() => {
         const isPainted = el => el && el.type === 'range' && el.classList.contains('speed-range-slider');
@@ -10786,9 +10854,119 @@
         document.querySelectorAll('input.speed-range-slider[data-notches]').forEach(paintNotches);
       })();
 
-      // [Lively sliders] A ruler of tick lines in three heights across the track:
+      // [Slider values] Dragging and arrow keys move in steps (data-snap); the box on the
+      // right takes any value you type, clamped to the slider's min and max.
+      //   data-precision="2"  decimals kept   data-unit="x"  suffix   data-zero="Off"  label for 0
+      //   data-chip="badge:id" | "row:id" | "sibling"  where the box goes; that old readout is hidden
+      function sliderRound(el, v) {
+        return +Number(v).toFixed(Number(el.dataset.precision || 0));
+      }
+      function syncSliderChip(el) {
+        const chip = el._chip;
+        if (!chip || document.activeElement === chip) return;
+        const v = sliderRound(el, el.value);
+        chip.value = (v === 0 && el.dataset.zero) ? el.dataset.zero
+          : (v > 0 && parseFloat(el.min) < 0 ? '+' : '') + String(v).replace('-', '\u2212') + (el.dataset.unit || '');
+      }
+      (() => {
+        const bounds = el => [parseFloat(el.min), parseFloat(el.max), parseFloat(el.dataset.snap)];
+        const clamp = (el, v) => { const [min, max] = bounds(el); return Math.min(max, Math.max(min, v)); };
+        const snapTo = (el, v) => { const [min, , s] = bounds(el); return clamp(el, +(Math.round((v - min) / s) * s + min).toFixed(6)); };
+        // Next grid point up or down from v, even when v sits between grid points
+        const stepFrom = (el, v, dir, n = 1) => {
+          const [min, , s] = bounds(el);
+          const i = (v - min) / s;
+          const k = dir > 0 ? Math.floor(i + 1e-9) + n : Math.ceil(i - 1e-9) - n;
+          return clamp(el, +(min + k * s).toFixed(6));
+        };
+        const fire = el => {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        const isSnapped = el => el && el.type === 'range' && el.dataset.snap;
+
+        // A real drag lands on the grid; values set by code or typed in the box are left as they are
+        document.addEventListener('input', e => {
+          const el = e.target;
+          if (!e.isTrusted || !isSnapped(el)) return;
+          const v = snapTo(el, parseFloat(el.value));
+          if (parseFloat(el.value) !== v) el.value = v;
+        }, true);
+        const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 1, PageDown: -1 };
+        document.addEventListener('keydown', e => {
+          const el = e.target, dir = KEYS[e.key];
+          if (!dir || !isSnapped(el)) return;
+          e.preventDefault();
+          const cur = parseFloat(el.value);
+          const next = stepFrom(el, cur, dir, e.key.startsWith('Page') ? 4 : 1);
+          if (next !== cur) { el.value = next; fire(el); }
+        }, true);
+
+        document.querySelectorAll('input.speed-range-slider[data-chip]').forEach(el => {
+          const chip = document.createElement('input');
+          chip.type = 'text';
+          chip.className = 'sl-chip';
+          chip.inputMode = 'decimal';
+          chip.autocomplete = 'off';
+          chip.spellcheck = false;
+          const name = el.getAttribute('aria-label') || (el.labels && el.labels[0] ? el.labels[0].textContent.trim() : 'Value');
+          chip.setAttribute('aria-label', `${name}, type a value`);
+          const [kind, id] = el.dataset.chip.split(':');
+          const old = kind === 'sibling' ? el.nextElementSibling : document.getElementById(id);
+          if (old) old.classList.add('sl-shadowed');
+          if (kind === 'badge' && old) {
+            chip.classList.add('speed-val-badge', 'sl-chip-badge');
+            old.after(chip);
+          } else if (kind === 'sibling') {
+            el.after(chip);
+          } else {
+            const row = document.createElement('div');
+            row.className = 'sl-row';
+            el.before(row);
+            row.append(el, chip);
+          }
+          el._chip = chip;
+
+          const commit = () => {
+            const raw = chip.value.replace(/[\u2212\u2013]/g, '-').replace(',', '.').trim();
+            const m = raw.match(/-?\d*\.?\d+/);
+            let v;
+            if (m) v = parseFloat(m[0]);
+            else if (el.dataset.zero && raw.toLowerCase() === el.dataset.zero.toLowerCase()) v = 0;
+            if (v !== undefined && Number.isFinite(v)) {
+              v = sliderRound(el, clamp(el, v));
+              if (v !== parseFloat(el.value)) { el.value = v; fire(el); }
+            }
+          };
+          chip.addEventListener('focus', () => {
+            chip.value = String(sliderRound(el, el.value));
+            requestAnimationFrame(() => { if (document.activeElement === chip) chip.select(); });
+          });
+          chip.addEventListener('blur', () => {
+            if (chip.dataset.cancel) delete chip.dataset.cancel;
+            else commit();
+            syncSliderChip(el);
+          });
+          chip.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); chip.blur(); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chip.dataset.cancel = '1'; chip.blur(); }
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              commit();
+              const cur = parseFloat(el.value);
+              const next = stepFrom(el, cur, e.key === 'ArrowUp' ? 1 : -1);
+              if (next !== cur) { el.value = next; fire(el); }
+              chip.value = String(sliderRound(el, el.value));
+              chip.select();
+            }
+          });
+          syncSliderChip(el);
+        });
+      })();
+
+      // [Lively sliders] A ruler of tick lines across the track, plus a dot at the default:
       //   data-notch-every="0.25"      short tick at every multiple (the fine scale)
-      //   data-notches="0.5,1!,2"      taller tick at these values; "!" = key value (the default, tallest)
+      //   data-notches="0.5,1!,2"      taller tick at these values; "!" = key value (the default: a dot)
       // Each sits where the thumb's centre is at that value (the thumb travels
       // thumb/2 .. 100% - thumb/2) as one gradient layer. Ends get none.
       function paintNotches(el) {
@@ -10812,8 +10990,15 @@
         });
         // Each tick is a thin vertical line; its height comes from a matching
         // background-size entry (--notch-sizes), centred on the track.
-        const kinds = ['s', 'm', 'key'];
-        const ticks = [...marks].sort((a, b) => b[1] - a[1]);
+        // The key value (the default) gets a round dot on the track instead.
+        const kinds = ['s', 'm'];
+        const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => ((v - min) / (max - min)).toFixed(4));
+        const ticks = [...marks].filter(([, kind]) => kind < 2).sort((a, b) => b[1] - a[1]);
+        const dots = keyAt.map(f => {
+          const x = `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f})`;
+          return `radial-gradient(circle at ${x} 50%, var(--sl-key-dot) calc(var(--sl-key-r) - 0.6px), transparent var(--sl-key-r))`;
+        });
+        if (dots.length) el.style.setProperty('--key-dots', dots.join(', '));
         const layers = ticks.map(([v, kind]) => {
           const f = ((v - min) / (max - min)).toFixed(4);
           const k = kinds[kind];
@@ -16060,7 +16245,7 @@
         setSwitch(setDom.compact, appearance.density === 'compact');
         setRadioGroup(setDom.eqPreset, fx.eqPreset);
         Tagger.syncSettings();   // [AI Tagger]
-        setDom.eqBands.querySelectorAll('input').forEach(input => {
+        setDom.eqBands.querySelectorAll('input[data-band]').forEach(input => {
           const v = fx.eq[Number(input.dataset.band)];
           input.value = v;
           input.nextElementSibling.textContent = formatDb(v);
