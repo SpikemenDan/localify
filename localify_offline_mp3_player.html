@@ -6408,7 +6408,7 @@
       --sl-fill-a: color-mix(in srgb, var(--accent) 70%, var(--accent-deep));
       --sl-fill-b: var(--accent);
       --sl-thumb: 12px;
-      --sl-bar: 4px;
+      --sl-bar: 3px;
       --sl-key-dot: rgba(var(--fg-rgb), 0.75);
       --sl-key-r: 3.5px;
       --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -6422,22 +6422,22 @@
       margin: 4px 0;
       border-radius: 0;
       box-shadow: none;
-      /* top to bottom: default dot, ticks, rounded end caps, the bar itself
-         (inset by half its height so the caps finish it off round) */
+      /* top to bottom: default dot, ticks, the bar itself (flat ends, so
+         they read like the tick lines rather than fighting them) */
       background:
         var(--key-dots, linear-gradient(transparent, transparent)),
         var(--notches, linear-gradient(transparent, transparent)),
-        radial-gradient(circle at calc(var(--sl-bar) / 2) 50%, var(--sl-cap-l, var(--sl-track)) calc(var(--sl-bar) / 2 - 0.5px), transparent calc(var(--sl-bar) / 2)),
-        radial-gradient(circle at calc(100% - var(--sl-bar) / 2) 50%, var(--sl-cap-r, var(--sl-track)) calc(var(--sl-bar) / 2 - 0.5px), transparent calc(var(--sl-bar) / 2)),
         linear-gradient(to right,
           var(--sl-track) var(--fill-from, 0%),
           var(--sl-fill-a) var(--fill-from, 0%),
           var(--sl-fill-b) var(--fill-to, 0%),
           var(--sl-track) var(--fill-to, 0%));
-      background-size: 100% 100%, var(--notch-sizes, 100% 100%), 100% 100%, 100% 100%, calc(100% - var(--sl-bar)) var(--sl-bar);
+      background-size: 100% 100%, var(--notch-sizes, 100% 100%), 100% var(--sl-bar);
       background-position: center;
       background-repeat: no-repeat;
     }
+
+    #reverbSlider { --sl-tick-h-s: 5px; --sl-tick-h-m: 7px; }
 
     :is(.speed-popover, .settings-panel) .speed-range-slider::-moz-range-track {
       background: transparent;
@@ -6623,12 +6623,12 @@
       border-radius: 8px;
       background: transparent;
       box-shadow: inset 0 0 0 1.5px transparent;
-      color: var(--accent);
+      color: var(--text-secondary);
       font: inherit;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
       text-align: right;
       caret-color: var(--accent);
       transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
@@ -6643,7 +6643,6 @@
       color: var(--text-primary);
     }
     input.sl-chip::selection { background: rgba(var(--accent-rgb), 0.35); }
-    [data-mode="light"] input.sl-chip { color: var(--accent-hover); }
     [data-mode="light"] input.sl-chip:focus { color: var(--text-primary); }
     /* The big speed number in Speed and Sound keeps its badge look */
     .speed-popover .speed-stepper input.sl-chip-badge {
@@ -10835,9 +10834,6 @@
         const at = pct(val);
         el.style.setProperty('--fill-from', Math.min(origin, at) + '%');
         el.style.setProperty('--fill-to', Math.max(origin, at) + '%');
-        // [Lively sliders] rounded track ends take the colour of what touches them
-        el.style.setProperty('--sl-cap-l', Math.min(origin, at) <= 0 && at !== origin ? 'var(--sl-fill-a)' : 'var(--sl-track)');
-        el.style.setProperty('--sl-cap-r', Math.max(origin, at) >= 100 && at !== origin ? 'var(--sl-fill-b)' : 'var(--sl-track)');
         if (el._chip) syncSliderChip(el);
       }
       (() => {
