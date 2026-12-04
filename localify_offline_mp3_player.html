@@ -6445,18 +6445,26 @@
       --sl-key-dot: rgba(var(--fg-rgb), 0.75);
       --sl-key-r: 3.5px;
       --sl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --sl-tick-s: rgba(var(--fg-rgb), 0.2);
-      --sl-tick-m: rgba(var(--fg-rgb), 0.42);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.3);
+      --sl-tick-m: rgba(var(--fg-rgb), 0.55);
       --sl-tick-w-s: 1px;
-      --sl-tick-w-m: 1.5px;
-      --sl-tick-h-s: 5px;
-      --sl-tick-h-m: 8px;
-      --sl-tick-xs: rgba(var(--fg-rgb), 0.08);
+      --sl-tick-w-m: 2px;
+      --sl-tick-h-s: 6px;
+      --sl-tick-h-m: 10px;
+      --sl-tick-xs: rgba(var(--fg-rgb), 0.14);
       --sl-tick-w-xs: 1px;
-      --sl-tick-h-xs: 3px;
-      --sl-tick-xxs: rgba(var(--fg-rgb), 0.05);
+      --sl-tick-h-xs: 4px;
+      --sl-tick-xxs: rgba(var(--fg-rgb), 0.09);
       --sl-tick-w-xxs: 1px;
       --sl-tick-h-xxs: 3px;
+      /* the default on a 0-and-up slider (1x, 50%): the tallest, brightest notch */
+      --sl-tick-k: rgba(var(--fg-rgb), 0.85);
+      --sl-tick-w-k: 2px;
+      --sl-tick-h-k: 14px;
+      /* the two ends: firm caps that close the ruler */
+      --sl-tick-e: rgba(var(--fg-rgb), 0.45);
+      --sl-tick-w-e: 2px;
+      --sl-tick-h-e: 10px;
       height: max(var(--sl-thumb), 14px);
       margin: 4px 0;
       border-radius: 0;
@@ -6551,8 +6559,10 @@
       --sl-track: rgba(var(--fg-rgb), 0.12);
       --sl-fill-a: var(--accent);
       --sl-fill-b: color-mix(in srgb, var(--accent) 85%, #ffffff);
-      --sl-tick-s: rgba(var(--fg-rgb), 0.2);
-      --sl-tick-m: rgba(var(--fg-rgb), 0.38);
+      --sl-tick-s: rgba(var(--fg-rgb), 0.28);
+      --sl-tick-m: rgba(var(--fg-rgb), 0.5);
+      --sl-tick-k: rgba(var(--fg-rgb), 0.75);
+      --sl-tick-e: rgba(var(--fg-rgb), 0.4);
       --sl-key-dot: rgba(var(--fg-rgb), 0.6);
     }
 
@@ -11041,7 +11051,7 @@
         const w = el.clientWidth;                 // 0 while hidden: use % until it shows
         const span = w > thumb ? w - thumb : 0;
         const gap = (step) => span ? span * step / (max - min) : Infinity;
-        const marks = new Map();   // value -> 0 small, 1 big, 2 key, 3 tiny, 4 tinier
+        const marks = new Map();   // value -> 0 small, 1 big, 2 key dot, 3 tiny, 4 tinier, 5 key notch, 6 end
         // data-notch-half="0.1,0.05": tiny ticks at the first step, even tinier at
         // the second. Finer steps go in first so coarser ones win where they meet.
         String(el.dataset.notchHalf || '').split(',').map(parseFloat)
@@ -11059,23 +11069,26 @@
             const v = +(n * every).toFixed(6);
             if (v > min + eps) marks.set(v, 0);
           }
-          // Close the ruler: a tick at each end too.
-          marks.set(+min.toFixed(6), 0);
-          marks.set(+max.toFixed(6), 0);
+          // Close the ruler: a firmer cap at each end.
+          marks.set(+min.toFixed(6), 6);
+          marks.set(+max.toFixed(6), 6);
         }
+        // A dot marks the default only on sliders that go both ways from zero
+        // (EQ); on 0-and-up sliders (speed, reverb) the default is the tallest notch.
+        const bipolar = min < 0 && max > 0;
         String(el.dataset.notches || '').split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
           const key = s.endsWith('!');
           const v = parseFloat(key ? s.slice(0, -1) : s);
           if (v > min + eps && v < max - eps) {
             [...marks.keys()].forEach(k => { if (Math.abs(k - v) < eps * 10) marks.delete(k); });
-            marks.set(+v.toFixed(6), key ? 2 : 1);
+            marks.set(+v.toFixed(6), key ? (bipolar ? 2 : 5) : 1);
           }
         });
         // Each tick is a thin vertical line; its height comes from a matching
         // background-size entry (--notch-sizes), centred on the track.
         // The key value (the default) gets a round dot on the track instead.
-        const kinds = ['s', 'm', null, 'xs', 'xxs'];
-        const rank = [2, 3, 0, 1, 0];   // bigger ticks paint above smaller ones
+        const kinds = ['s', 'm', null, 'xs', 'xxs', 'k', 'e'];
+        const rank = [2, 3, 0, 1, 0, 5, 4];   // bigger ticks paint above smaller ones
         const centre = (f) => span ? `${Math.round(thumb / 2 + span * f)}px`
           : `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f.toFixed(4)})`;
         const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => (v - min) / (max - min));
