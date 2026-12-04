@@ -9670,6 +9670,7 @@
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
+                  <span class="speed-label-mark" style="--at: 0.6364">2x</span>
                   <span>3x</span>
                 </div>
               </div>
@@ -9700,7 +9701,6 @@
                   <span class="reverb-head">
                     <span class="sp-row-text">
                       <span id="reverbLabel">Reverb</span>
-                      <span class="sp-hint">Echo of a big room</span>
                     </span>
                     <span class="reverb-side">
                       <span class="reverb-value" id="reverbValue" aria-hidden="true">Off</span>
@@ -10990,7 +10990,7 @@
       //   data-notch-every="0.25"      short tick at every multiple (the fine scale)
       //   data-notches="0.5,1!,2"      taller tick at these values; "!" = key value (the default: a dot)
       // Each sits where the thumb's centre is at that value (the thumb travels
-      // thumb/2 .. 100% - thumb/2) as one gradient layer. Ends get none.
+      // thumb/2 .. 100% - thumb/2) as one gradient layer. Rulers get a tick at each end.
       function paintNotches(el) {
         const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
         if (!(max > min)) return;
@@ -11011,6 +11011,9 @@
           for (let v = Math.ceil((min - eps) / every) * every; v < max - eps; v += every) {
             if (v > min + eps) marks.set(+v.toFixed(6), 0);
           }
+          // Close the ruler: a tick at each end too.
+          marks.set(+min.toFixed(6), 0);
+          marks.set(+max.toFixed(6), 0);
         }
         String(el.dataset.notches || '').split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
           const key = s.endsWith('!');
