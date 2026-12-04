@@ -10759,6 +10759,8 @@
       }
 
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      // Names sort by their letters: a leading ' or ( or # doesn't move a song to the top
+      const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base', ignorePunctuation: true });
 
       /* ========================================================================
          Application State
@@ -13084,11 +13086,11 @@
       let looksVisibleVersion = 0;   // [Looks]
 
       const SORTERS = {
-        title: (a, b) => collator.compare(a.title, b.title),
-        artist: (a, b) => collator.compare(a.artist, b.artist) || collator.compare(a.album, b.album) || albumOrder(a, b),
-        album: (a, b) => collator.compare(a.album, b.album) || albumOrder(a, b),
-        year: (a, b) => (+b.year || 0) - (+a.year || 0) || collator.compare(a.album, b.album) || albumOrder(a, b),
-        track: (a, b) => (a.trackNo || 9999) - (b.trackNo || 9999) || collator.compare(a.title, b.title),
+        title: (a, b) => nameCollator.compare(a.title, b.title),
+        artist: (a, b) => nameCollator.compare(a.artist, b.artist) || nameCollator.compare(a.album, b.album) || albumOrder(a, b),
+        album: (a, b) => nameCollator.compare(a.album, b.album) || albumOrder(a, b),
+        year: (a, b) => (+b.year || 0) - (+a.year || 0) || nameCollator.compare(a.album, b.album) || albumOrder(a, b),
+        track: (a, b) => (a.trackNo || 9999) - (b.trackNo || 9999) || nameCollator.compare(a.title, b.title),
         duration: (a, b) => (b.duration || 0) - (a.duration || 0)
       };
       function albumOrder(a, b) {
@@ -22186,7 +22188,7 @@ self.onmessage = async (e) => {
         const albumName = (t) => albumKey(t) === SINGLES ? 'Singles' : (t.album || 'Unknown Album');
         const artistName = (t) => index().artistNames.get(artistKey(t)) || 'Unknown Artist';
         const sortGroup = (m, list, key) => m === 'albums' && key !== SINGLES ? albumSort(list)
-          : m === 'albums' ? list.sort((a, b) => collator.compare(artistName(a), artistName(b)) || collator.compare(a.title, b.title))
+          : m === 'albums' ? list.sort((a, b) => nameCollator.compare(artistName(a), artistName(b)) || nameCollator.compare(a.title, b.title))
           : artistSort(list);
         /** An artist's songs: album by album (by the album they are grouped under, so a remix sits right after
             its original instead of under its own single's name), then their singles */
@@ -22199,8 +22201,8 @@ self.onmessage = async (e) => {
           }
           const nameOf = (ts) => (ts.find(t => !idx.isVer.get(t.id)) || ts[0]).album || '';
           return [...buckets]
-            .sort(([a, at], [b, bt]) => (a === SINGLES) - (b === SINGLES) || collator.compare(nameOf(at), nameOf(bt)))
-            .flatMap(([k, ts]) => k === SINGLES ? ts.sort((a, b) => collator.compare(a.title, b.title)) : albumSort(ts));
+            .sort(([a, at], [b, bt]) => (a === SINGLES) - (b === SINGLES) || nameCollator.compare(nameOf(at), nameOf(bt)))
+            .flatMap(([k, ts]) => k === SINGLES ? ts.sort((a, b) => nameCollator.compare(a.title, b.title)) : albumSort(ts));
         }
         /** Album order, with each remix or edit right after the song it is a version of */
         function albumSort(list) {
@@ -22257,7 +22259,7 @@ self.onmessage = async (e) => {
             // the long tail of one-song artists (and "Unknown Artist") goes in a compact list under the cards
             g.tail = m === 'artists' && (g.tracks.length < 2 || g.key === 'ar:');
           }
-          if (m === 'albums') return out.sort((a, b) => (a.key === SINGLES) - (b.key === SINGLES) || collator.compare(a.name, b.name));
+          if (m === 'albums') return out.sort((a, b) => (a.key === SINGLES) - (b.key === SINGLES) || nameCollator.compare(a.name, b.name));
           return out.sort((a, b) => a.tail - b.tail || (a.key === 'ar:') - (b.key === 'ar:') || b.tracks.length - a.tracks.length || collator.compare(a.name, b.name));
         }
 
@@ -22303,7 +22305,7 @@ self.onmessage = async (e) => {
         function singlesPicks(g) {
           const picks = [], seen = new Set();
           // in the order the Singles list shows them, so the byline names its first artists
-          const list = g.tracks.slice().sort((a, b) => !!b.cover - !!a.cover || collator.compare(artistName(a), artistName(b)));
+          const list = g.tracks.slice().sort((a, b) => !!b.cover - !!a.cover || nameCollator.compare(artistName(a), artistName(b)));
           for (const t of list) {
             const a = fold(artistName(t));
             if (seen.has(a)) continue;
