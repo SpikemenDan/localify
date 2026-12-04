@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- **Open in Audacity is gone**, along with **Settings → Integrations** and its Windows helper. To edit a song in Audacity, open the file there directly (File → Open, or drag it in).
 - **Albums and Artists show real albums only.** Songs with no album (or one called Unknown, Local Files or a folder name) and one-song albums now share one **Singles** card. Remixes, edits and extended mixes join the original song's album with a "+1 version" badge instead of making albums of their own. Featured and joint artists (feat., x, &) count toward each artist, Beyonce and Beyoncé are one artist, artists are ranked by song count, and one-song artists sit in a compact **More Artists** list. Your songs' tags are not changed.
 - **Albums and Artists look like your music.** Albums without a cover get a sleeve with their name printed on it, Singles shows a mosaic of the artists inside it, each artist gets their own colour, and More Artists shows each artist's song instead of "1 song". Badges say "+1 remix" or "+1 edit", an album with a remix says "3 songs + 1 remix", and an artist's remixes now sit right after the original. Covers that load late no longer hide behind the placeholder.
 - A song that won't play now shows one message instead of two. Songs that fail back to back share a single message, and if nothing in the queue can play, the player stops instead of skipping round forever.

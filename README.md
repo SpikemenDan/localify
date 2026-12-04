@@ -52,7 +52,6 @@ That's all. Localify remembers your likes, settings, folders and the last song y
 | ⏩ **Speed & pitch** | Playback speed from 0.25x to 3x, plus a **Reverb** slider. Turn *Change pitch with speed* off to keep the original key. |
 | 😴 **Sleep timer** | Fades out after 15, 30, 45 or 60 minutes, or at the end of the song. |
 | ✂️ **Audio editor** | Trim, cut, silence, reverse, fade in/out, gain, normalize, speed and EQ. Press **E** on a song. |
-| 🔊 **Audacity** | On Windows, send a song straight to Audacity (set up under **Settings → Integrations**). |
 | 📟 **SD card export** | Copy playlists and their songs to a microSD card for the [ESP32 breadboard player](#breadboard-player-esp32). **Settings → Your Data → Export to SD Card**. |
 
 Find everything else in **Settings** (the gear icon, or press **,**).
