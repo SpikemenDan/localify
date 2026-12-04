@@ -6608,6 +6608,9 @@
        accent number; a box and the text cursor show only once you click it. */
     .sl-shadowed { display: none !important; }
     .sl-row { display: flex; align-items: center; gap: 10px; }
+    .reverb-side { display: inline-flex; align-items: center; gap: 6px; }
+    .reverb-side input.sl-chip { height: 26px; }
+    .reverb-row:not(.rev-on) .reverb-side input.sl-chip { display: none; }
     .sl-row > .speed-range-slider { flex: 1 1 auto; min-width: 0; width: auto; }
     .focus-alarm .focus-vol-row .speed-range-slider + .sl-chip { margin-left: 2px; }
     input.sl-chip {
@@ -9691,7 +9694,7 @@
                   <span class="reverb-head">
                     <span class="sp-row-text">
                       <span id="reverbLabel">Reverb</span>
-                      <span class="sp-hint">Adds the echo of a big room</span>
+                      <span class="sp-hint">Echo of a big room</span>
                     </span>
                     <span class="reverb-side">
                       <span class="reverb-value" id="reverbValue" aria-hidden="true">Off</span>
@@ -9700,7 +9703,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-floor="5" data-snap="5" data-precision="0" data-unit="%" data-chip="row:reverbValue" value="50" data-notch-every="5" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-floor="5" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notch-every="10" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
@@ -10913,6 +10916,8 @@
             old.after(chip);
           } else if (kind === 'sibling') {
             el.after(chip);
+          } else if (kind === 'swap' && old) {
+            old.after(chip);   // takes the old readout's place (reverb: in the header, by the switch)
           } else {
             const row = document.createElement('div');
             row.className = 'sl-row';
@@ -10920,6 +10925,23 @@
             row.append(el, chip);
           }
           el._chip = chip;
+          // Box only as wide as the longest value it can show (e.g. "100%", "+11.5 dB")
+          if (kind !== 'badge') {
+            const p = Number(el.dataset.precision || 0), step = parseFloat(el.dataset.snap) || 1;
+            const mn = parseFloat(el.min), mx = parseFloat(el.max);
+            const label = v => {
+              const r = +Number(v).toFixed(p);
+              return (r === 0 && el.dataset.zero) ? el.dataset.zero : (r > 0 && mn < 0 ? '+' : '') + String(r) + (el.dataset.unit || '');
+            };
+            const samples = [mn, mx];
+            for (let v = mn; v <= mx + 1e-9; v += step) samples.push(v);
+            if (p > 0) samples.push(mx - step / 2, mn + step / 2);
+            const ctx = (sliderRound.ctx ||= document.createElement('canvas').getContext('2d'));
+            const cs = getComputedStyle(chip);
+            ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const w = Math.max(...samples.map(v => ctx.measureText(label(v).replace('-', '−')).width));
+            chip.style.width = Math.ceil(w + 16) + 'px';
+          }
 
           const commit = () => {
             const raw = chip.value.replace(/[\u2212\u2013]/g, '-').replace(',', '.').trim();
