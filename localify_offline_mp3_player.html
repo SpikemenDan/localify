@@ -13759,6 +13759,7 @@
         state.pendingReconnect = state.pendingReconnect.filter(p => p.name !== name);
         removeFolderHandle(name);
         LibraryCopy.remove(name);
+        FolderWatch.unwatch(name);   // [Folder watch]
         dropFolderTracks(name);
         updateReconnectUI();
         renderRecentFolders();
@@ -13772,7 +13773,11 @@
 
       /** Take a removed folder's songs out of the library (the files stay on disk). */
       function dropFolderTracks(name) {
-        const gone = new Set(state.tracks.filter(t => t.rootName === name).map(t => t.id));
+        return dropTracks(new Set(state.tracks.filter(t => t.rootName === name).map(t => t.id)));
+      }
+
+      /** Take these songs (a Set of ids) out of the library. */
+      function dropTracks(gone) {
         if (!gone.size) return 0;
         if (gone.has(state.currentTrackId)) {
           settingsOnTrackChange();
@@ -13803,6 +13808,122 @@
         renderAll();
         return gone.size;
       }
+
+      /* ---- [Folder watch] songs added to or deleted from a folder show up by themselves ----
+         Folders opened with the folder picker (Chrome, Edge) are read again when you come
+         back to Localify, every 45 s while it's open, and straight away where the browser
+         can report changes (FileSystemObserver). Only folders already allowed are read:
+         this never asks for permission. */
+      const FolderWatch = (() => {
+        const EVERY = 45000;
+        const keyOf = (root, rel) => (root + '/' + rel).toLowerCase();
+        let busy = false, again = false, lastRun = 0, timer = 0;
+        const observers = new Map();   // folder name -> FileSystemObserver
+        const debounce = new Map();
+
+        /** Read one folder and bring the library in line. Returns { added, removed }. */
+        async function scanOne(name) {
+          const handle = await getFolderHandle(name);
+          if (!handle || !(await ensureReadPermission(handle, false))) return { added: 0, removed: 0 };
+          let entries;
+          try { entries = await readAudioFilesFromHandle(handle, handle.name); }
+          catch (e) { return { added: 0, removed: 0 }; }   // unplugged drive, renamed folder: leave it be
+          watch(name, handle);
+
+          const onDisk = new Set();
+          const known = new Map();
+          for (const t of state.tracks) if (t.rootName === name && t.relPath) known.set(keyOf(t.rootName, t.relPath), t);
+          const fresh = [];
+          for (const e of entries) {
+            if (Lyrics.isLrcName(e.file.name)) continue;
+            const k = keyOf(name, e.path.slice(e.path.indexOf('/') + 1));
+            onDisk.add(k);
+            const t = known.get(k);
+            if (!t || t.size !== e.file.size || t.file.lastModified !== e.file.lastModified) fresh.push(e);
+          }
+          // Gone from disk. The song playing now stays until it's done.
+          const gone = new Set();
+          for (const [k, t] of known) {
+            if (onDisk.has(k)) continue;
+            if (t.id === state.currentTrackId && state.isPlaying) continue;
+            gone.add(t.id);
+          }
+          let added = 0;
+          if (fresh.length) {
+            const before = state.tracks.length;
+            ingestFiles(fresh.concat(entries.filter(e => Lyrics.isLrcName(e.file.name))), { folderName: name, quiet: true });
+            added = state.tracks.length - before;
+          }
+          const removed = gone.size ? dropTracks(gone) : 0;
+          if (removed) saveFolderCount(name);
+          return { added, removed };
+        }
+
+        /** Update a folder's song count in the list without moving it to the top. */
+        function saveFolderCount(name) {
+          const f = state.recentFolders.find(x => x.name === name);
+          if (!f) return;
+          f.trackCount = folderSongCount(name, 0);
+          saveJSON(STORAGE_KEYS.FOLDERS, state.recentFolders);
+          renderRecentFolders();
+        }
+
+        const tell = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+        async function scan(only) {
+          if (!supportsDirectoryPicker || startupLoading) return;
+          if (busy) { again = true; return; }
+          busy = true;
+          lastRun = Date.now();
+          try {
+            const names = only ? [only] : state.sessionFolders.slice();
+            const news = [];
+            for (const name of names) {
+              if (!state.sessionFolders.includes(name)) continue;
+              const r = await scanOne(name);
+              if (r.added || r.removed) news.push([name, r]);
+            }
+            if (news.length) {
+              const a = news.reduce((n, [, r]) => n + r.added, 0), d = news.reduce((n, [, r]) => n + r.removed, 0);
+              const bits = [];
+              if (a) bits.push(tell(a, 'new song', 'new songs'));
+              if (d) bits.push(tell(d, 'song removed', 'songs removed'));
+              showToast(`${bits.join(', ')} ${news.length === 1 ? `in “${folderLabel(news[0][0])}”` : `across ${news.length} folders`}`);
+            }
+          } finally {
+            busy = false;
+            if (again) { again = false; scan(); }
+          }
+        }
+
+        /** Instant updates where the browser offers them. */
+        function watch(name, handle) {
+          if (observers.has(name) || typeof window.FileSystemObserver !== 'function') return;
+          try {
+            const obs = new window.FileSystemObserver(() => {
+              clearTimeout(debounce.get(name));
+              debounce.set(name, setTimeout(() => scan(name), 800));
+            });
+            observers.set(name, obs);
+            Promise.resolve(obs.observe(handle, { recursive: true })).catch(() => observers.delete(name));
+          } catch (e) { /* not supported for this folder */ }
+        }
+
+        function unwatch(name) {
+          const obs = observers.get(name);
+          if (obs) { try { obs.disconnect(); } catch (e) {} observers.delete(name); }
+        }
+
+        function start() {
+          if (!supportsDirectoryPicker || timer) return;
+          const soon = () => { if (!document.hidden && Date.now() - lastRun > 3000) scan(); };
+          document.addEventListener('visibilitychange', soon);
+          window.addEventListener('focus', soon);
+          timer = setInterval(() => { if (!document.hidden) scan(); }, EVERY);
+          scan();
+        }
+
+        return { start, scan, unwatch };
+      })();
 
       function clearFolderHistory() {
         state.recentFolders = [];
@@ -25508,6 +25629,7 @@ self.onmessage = async (e) => {
       }).finally(() => {
         startupLoading = false;
         maybeCueResumeTrack();
+        FolderWatch.start();   // [Folder watch]
       });
     })();
   </script>
