@@ -6418,6 +6418,9 @@
       --sl-tick-w-m: 1.5px;
       --sl-tick-h-s: 5px;
       --sl-tick-h-m: 8px;
+      --sl-tick-xs: rgba(var(--fg-rgb), 0.16);
+      --sl-tick-w-xs: 1px;
+      --sl-tick-h-xs: 3px;
       height: max(var(--sl-thumb), 14px);
       margin: 4px 0;
       border-radius: 0;
@@ -9703,7 +9706,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-floor="5" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notch-every="10" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notch-every="10" data-notch-half="5" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
@@ -10989,7 +10992,14 @@
         const min = parseFloat(el.min || 0), max = parseFloat(el.max || 100);
         if (!(max > min)) return;
         const eps = (max - min) / 1e6;
-        const marks = new Map();   // value -> 0 small, 1 big, 2 key
+        const marks = new Map();   // value -> 0 small, 1 big, 2 key, 3 tiny (halfway)
+        // data-notch-half: tiny ticks at this step, halfway between the regular ones.
+        const half = parseFloat(el.dataset.notchHalf);
+        if (half > 0 && (max - min) / half <= 80) {
+          for (let v = Math.ceil((min - eps) / half) * half; v < max - eps; v += half) {
+            if (v > min + eps) marks.set(+v.toFixed(6), 3);
+          }
+        }
         const every = parseFloat(el.dataset.notchEvery);
         if (every > 0 && (max - min) / every <= 40) {
           for (let v = Math.ceil((min - eps) / every) * every; v < max - eps; v += every) {
@@ -11007,9 +11017,10 @@
         // Each tick is a thin vertical line; its height comes from a matching
         // background-size entry (--notch-sizes), centred on the track.
         // The key value (the default) gets a round dot on the track instead.
-        const kinds = ['s', 'm'];
+        const kinds = ['s', 'm', null, 'xs'];
+        const rank = [1, 2, 0, 0];   // bigger ticks paint above smaller ones
         const keyAt = [...marks].filter(([, kind]) => kind === 2).map(([v]) => ((v - min) / (max - min)).toFixed(4));
-        const ticks = [...marks].filter(([, kind]) => kind < 2).sort((a, b) => b[1] - a[1]);
+        const ticks = [...marks].filter(([, kind]) => kind !== 2).sort((a, b) => rank[b[1]] - rank[a[1]]);
         const dots = keyAt.map(f => {
           const x = `calc(var(--sl-thumb, 14px) / 2 + (100% - var(--sl-thumb, 14px)) * ${f})`;
           return `radial-gradient(circle at ${x} 50%, var(--sl-key-dot) calc(var(--sl-key-r) - 0.6px), transparent var(--sl-key-r))`;
@@ -16518,8 +16529,8 @@
       var PITCH_REV_WET_MAX = 0.84;
       var PITCH_REV_DRY_DROP = 0.44;
       var PITCH_REV_OLD_ON = 50;   // what a saved "reverb: true" becomes
-      var PITCH_REV_MIN = 5;       // lowest amount while the switch is on (slider min)
-      var pitchCfg = null;   // { pitchWithSpeed, reverbOn, reverb: 5-100 (kept while off) }
+      var PITCH_REV_MIN = 0;       // lowest amount while the switch is on (slider min)
+      var pitchCfg = null;   // { pitchWithSpeed, reverbOn, reverb: 0-100 (kept while off) }
       var pitchFx = null;    // { ctx, revIn, dry, wet, duck, conv, convTimer }
       var pitchIR = null;    // cached impulse response { rate, buffer }
       var pitchDom = null;
@@ -16530,7 +16541,8 @@
         if (!Number.isFinite(rev)) rev = 0;
         // Older saves had no switch: any amount above 0 meant on.
         const on = typeof s.reverbOn === 'boolean' ? s.reverbOn : rev > 0;
-        if (rev <= 0) rev = PITCH_REV_OLD_ON;   // switching on later starts from a useful amount
+        // An old save with no switch and no amount: switching on later starts from a useful amount.
+        if (typeof s.reverbOn !== 'boolean' && rev <= 0) rev = PITCH_REV_OLD_ON;
         return {
           pitchWithSpeed: s.pitchWithSpeed !== false,
           reverbOn: on,
