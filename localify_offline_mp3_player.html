@@ -8226,6 +8226,166 @@
     /* [/Lively] */
 
     /* ==========================================================================
+       [Add to playlist] the + on each song and its menu
+       ========================================================================== */
+    .btn-addpl {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      opacity: 0;
+      transition: opacity 140ms ease, color 160ms ease, background-color 160ms ease,
+                  transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
+    }
+    .btn-addpl svg { grid-area: 1 / 1; transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 160ms ease; }
+    .btn-addpl .apl-ic-in { opacity: 0; transform: scale(0.4) rotate(-90deg); }
+    .track-row:hover .btn-addpl, .track-row.kbd-focus .btn-addpl,
+    .btn-addpl:focus-visible, .btn-addpl.is-in, .btn-addpl.is-active { opacity: 1; }
+    .btn-addpl:hover, .btn-addpl.is-active {
+      color: var(--text-primary);
+      background: rgba(var(--fg-rgb), 0.08);
+      transform: scale(1.1);
+    }
+    .btn-addpl:hover .apl-ic-add, .btn-addpl.is-active .apl-ic-add { transform: rotate(90deg); }
+    .btn-addpl:active { transform: scale(0.88); transition-duration: 80ms; }
+    .btn-addpl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-addpl.is-in { color: var(--accent); }
+    .btn-addpl.is-in .apl-ic-add { opacity: 0; transform: scale(0.4) rotate(90deg); }
+    .btn-addpl.is-in .apl-ic-in { opacity: 1; transform: none; }
+    .btn-addpl.is-in:hover { background: rgba(var(--accent-rgb), 0.14); box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35); }
+    .btn-addpl.is-in .apl-ic-in { filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.45)); }
+    @media (max-width: 768px) { .row-actions .btn-addpl { width: 44px; height: 44px; opacity: 1; } }
+    @media (hover: none) { .btn-addpl { opacity: 1; } }
+
+    .apl-menu {
+      position: fixed;
+      z-index: 400;
+      width: 264px;
+      max-width: calc(100vw - 16px);
+      padding: 6px;
+      border-radius: 16px;
+      background:
+        radial-gradient(120% 70% at 100% 0%, rgba(var(--accent-rgb), 0.16), transparent 60%),
+        var(--bg-elevated);
+      border: 1px solid rgba(var(--fg-rgb), 0.1);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top right;
+    }
+    .apl-menu[data-side="up"] { transform-origin: bottom right; transform: translateY(6px) scale(0.96); }
+    .apl-menu.is-open {
+      opacity: 1;
+      transform: none;
+      transition: opacity 140ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apl-head { padding: 8px 10px 10px; }
+    .apl-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .apl-song {
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: min(300px, 50vh);
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
+    }
+    .apl-empty { padding: 6px 10px 10px; font-size: 12.5px; color: var(--text-secondary); }
+    .apl-item, .apl-new {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      text-align: left;
+      color: var(--text-primary);
+      transition: background-color 140ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apl-item:hover, .apl-item:focus-visible, .apl-new:hover, .apl-new:focus-visible {
+      background: rgba(var(--fg-rgb), 0.08);
+      outline: none;
+    }
+    .apl-item:hover { transform: translateX(2px); }
+    .apl-item .pl-icon { width: 34px; height: 34px; transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .apl-item:hover .pl-icon { transform: scale(1.08) rotate(-4deg); }
+    .apl-item .pl-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .apl-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .apl-name > span {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apl-name small { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; }
+    .apl-tick {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1.5px solid rgba(var(--fg-rgb), 0.28);
+      color: transparent;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 200ms ease;
+    }
+    .apl-item:hover .apl-tick { border-color: rgba(var(--fg-rgb), 0.5); }
+    .apl-item.is-on .apl-tick {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent, #000);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.5);
+    }
+    .apl-item.is-on .apl-name > span { color: var(--accent); }
+    .apl-item.pop .apl-tick { animation: htPop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .apl-new { margin-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--text-secondary); }
+    .apl-new:hover, .apl-new:focus-visible { color: var(--text-primary); }
+    .apl-new-ic {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed rgba(var(--fg-rgb), 0.3);
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apl-new:hover .apl-new-ic, .apl-new:focus-visible .apl-new-ic {
+      border-style: solid;
+      border-color: var(--accent);
+      color: var(--on-accent, #000);
+      background: var(--accent);
+      transform: rotate(90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-addpl, .btn-addpl svg, .apl-menu.is-open, .apl-item, .apl-item .pl-icon, .apl-new-ic { transition: none; }
+      .btn-addpl:hover, .btn-addpl:hover svg, .apl-item:hover, .apl-item:hover .pl-icon, .apl-new:hover .apl-new-ic { transform: none; }
+      .apl-item.pop .apl-tick { animation: none; }
+    }
+    /* [/Add to playlist] */
+
+    /* ==========================================================================
        [Tagger look] "Tidy Names & Tags": cleaner cards, icon actions, a little life
        ========================================================================== */
     #taggerDialog {
@@ -12327,6 +12487,161 @@
         };
       })();
 
+      /* ========================================================================
+         [Add to playlist] the + button on each song: Liked Songs, your
+         playlists (tick to add, tick again to take out) and New Playlist.
+         ======================================================================== */
+      const AddPl = (() => {
+        const IC = {
+          add: '<svg class="apl-ic-add" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 8v8M8 12h8"/></svg>',
+          inn: '<svg class="apl-ic-in" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="var(--on-accent, #000)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          tick: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+          plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+        };
+        let menu = null, track = null, anchor = null, lastTrackId = null;
+
+        const inPlaylists = (t) => Playlists.all().filter(p => Playlists.has(p, t));
+        function isIn(t, liked) {
+          const l = liked !== undefined ? liked : state.likedKeys.has(t.likeKey);
+          return (l && !state.likedOff) || inPlaylists(t).length > 0;
+        }
+        function buttonHTML(t, liked) {
+          const on = isIn(t, liked);
+          return `<button class="btn-addpl${on ? ' is-in' : ''}" data-addpl-id="${t.id}" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-label="Add to Playlist" title="${on ? 'In your playlists. Change' : 'Add to playlist'}">${IC.add}${IC.inn}</button>`;
+        }
+
+        function rowsHTML() {
+          const rows = [];
+          if (!state.likedOff) {
+            rows.push({ kind: 'liked', id: 'liked', name: 'Liked Songs', on: state.likedKeys.has(track.likeKey),
+              icon: `<span class="pl-icon pl-liked">${SVG.heart}</span>`, meta: songsText(state.likedKeys.size) });
+          }
+          Playlists.all().forEach(p => rows.push({ kind: 'pl', id: p.id, name: p.name, on: Playlists.has(p, track),
+            icon: `<span class="pl-icon">${Playlists.iconHTML(p)}</span>`, meta: songsText(p.keys.length) }));
+          if (!rows.length) return '<div class="apl-empty">No playlists yet. Make your first one below.</div>';
+          return rows.map(r => `<button type="button" class="apl-item${r.on ? ' is-on' : ''}" role="menuitemcheckbox" aria-checked="${r.on}" data-kind="${r.kind}" data-id="${escapeHtml(r.id)}">
+              ${r.icon}<span class="apl-name"><span>${escapeHtml(r.name)}</span><small>${r.meta}</small></span><span class="apl-tick">${IC.tick}</span></button>`).join('');
+        }
+
+        function build() {
+          menu = document.createElement('div');
+          menu.className = 'apl-menu';
+          menu.setAttribute('role', 'menu');
+          menu.hidden = true;
+          menu.addEventListener('click', onPick);
+          menu.addEventListener('keydown', onKey);
+          document.body.appendChild(menu);
+          document.addEventListener('pointerdown', (e) => {
+            if (!menu.hidden && !menu.contains(e.target) && !(anchor && anchor.contains(e.target))) close();
+          }, true);
+          window.addEventListener('resize', () => close());
+          // The list scrolls (a click can nudge it too): keep the menu with its button, close once it's off screen
+          document.addEventListener('scroll', (e) => {
+            if (menu.hidden || menu.contains(e.target)) return;
+            const r = anchor && anchor.isConnected ? anchor.getBoundingClientRect() : null;
+            if (!r || r.bottom < 0 || r.top > window.innerHeight || r.width === 0) close();
+            else place();
+          }, true);
+          // A new playlist made from here: show the song's + as ticked
+          $('plDialog').addEventListener('close', () => {
+            const t = lastTrackId && state.trackMap.get(lastTrackId);
+            lastTrackId = null;
+            if (t) patchTrackEverywhere(t);
+          });
+        }
+
+        function render() {
+          menu.innerHTML = `<div class="apl-head"><div class="apl-kicker">Add to playlist</div><div class="apl-song" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</div></div>
+            <div class="apl-list">${rowsHTML()}</div>
+            <button type="button" class="apl-new" role="menuitem"><span class="apl-new-ic">${IC.plus}</span>New Playlist</button>`;
+        }
+
+        function place() {
+          const r = anchor.getBoundingClientRect();
+          const w = menu.offsetWidth, h = menu.offsetHeight;
+          const vw = window.innerWidth, vh = window.innerHeight;
+          let left = Math.min(Math.max(8, r.right - w), vw - w - 8);
+          const below = r.bottom + 8;
+          const up = vh - below < h + 8 && r.top - 8 - h > 8;
+          menu.style.left = left + 'px';
+          menu.style.top = (up ? r.top - 8 - h : Math.min(below, vh - h - 8)) + 'px';
+          menu.dataset.side = up ? 'up' : 'down';
+        }
+
+        function open(id, btn) {
+          if (!menu) build();
+          const t = state.trackMap.get(id);
+          if (!t) return;
+          if (anchor) anchor.setAttribute('aria-expanded', 'false');
+          track = t; anchor = btn;
+          render();
+          menu.hidden = false;
+          menu.classList.remove('is-open');
+          place();
+          void menu.offsetWidth;
+          menu.classList.add('is-open');
+          anchor.setAttribute('aria-expanded', 'true');
+          anchor.classList.add('is-active');
+          const first = menu.querySelector('.apl-item, .apl-new');
+          if (first) first.focus({ preventScroll: true });
+        }
+
+        function close(refocus) {
+          if (!menu || menu.hidden) return;
+          menu.hidden = true;
+          menu.classList.remove('is-open');
+          if (anchor) {
+            anchor.setAttribute('aria-expanded', 'false');
+            anchor.classList.remove('is-active');
+            if (refocus && anchor.isConnected) anchor.focus({ preventScroll: true });
+          }
+          anchor = null; track = null;
+        }
+
+        function toggle(id, btn) {
+          if (menu && !menu.hidden && anchor === btn) { close(); return; }
+          open(id, btn);
+        }
+
+        function onPick(e) {
+          if (e.target.closest('.apl-new')) {
+            const t = track;
+            close();
+            lastTrackId = t.id;
+            Playlists.create(t);
+            return;
+          }
+          const item = e.target.closest('.apl-item');
+          if (!item || !track) return;
+          if (item.dataset.kind === 'liked') toggleLikeTrack(track.id);
+          else Playlists.toggle(item.dataset.id, track);
+          const on = item.dataset.kind === 'liked' ? state.likedKeys.has(track.likeKey)
+            : Playlists.has(Playlists.byId(item.dataset.id), track);
+          item.classList.toggle('is-on', on);
+          item.setAttribute('aria-checked', String(on));
+          item.classList.remove('pop'); void item.offsetWidth; item.classList.add('pop');
+          const list = item.dataset.kind === 'liked' ? state.likedKeys.size : Playlists.byId(item.dataset.id).keys.length;
+          const small = item.querySelector('small'); if (small) small.textContent = songsText(list);
+          // The row may have been redrawn; find its button again and show the new state
+          patchTrackEverywhere(track);
+          const fresh = document.querySelector(`.btn-addpl[data-addpl-id="${CSS.escape(track.id)}"]`);
+          if (fresh) { anchor = fresh; fresh.setAttribute('aria-expanded', 'true'); fresh.classList.add('is-active'); }
+        }
+
+        function onKey(e) {
+          const items = [...menu.querySelectorAll('.apl-item, .apl-new')];
+          const i = items.indexOf(document.activeElement);
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+          else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+          else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+          else if (e.key === 'Tab') close();
+        }
+
+        return { buttonHTML, toggle, close };
+      })();
+
       /* ---- [SD export] playlists (and their songs) onto a microSD card for the ESP32 player ---- */
       const SdExport = (() => {
         const dlg = $('sdDialog');
@@ -14238,7 +14553,7 @@
               <button class="row-action row-audacity" data-audacity-id="${track.id}" tabindex="-1" aria-label="Open in Audacity"${Audacity.canOpen(track) ? ' title="Open in Audacity"' : ` aria-disabled="true" title="${escapeHtml(Audacity.UNKNOWN_LOCATION)}"`}>${SVG.audacity}</button>
               <button class="row-action row-more" data-more-id="${track.id}" tabindex="-1" aria-label="More Actions" aria-haspopup="menu" title="More Actions">${LOOKS_SVG.more}</button>
               <button class="row-action row-tidy" data-tidy-id="${track.id}" tabindex="-1" aria-label="Tidy Name and Tags" title="Tidy name &amp; tags (I)">${SVG.tag}</button>
-              <button class="btn-like${isLiked ? ' liked' : ''}" data-like-id="${track.id}" tabindex="-1" aria-pressed="${isLiked}" aria-label="${isLiked ? 'Remove from' : 'Add to'} Liked Songs">${SVG.heart}</button>
+              ${AddPl.buttonHTML(track, isLiked)}
             </div>
             <div class="track-dur">${track.duration ? formatTime(track.duration) : '--:--'}</div>`;
       }
@@ -14934,6 +15249,8 @@
         if (audBtn) { e.stopPropagation(); Audacity.open(state.trackMap.get(audBtn.dataset.audacityId), e.shiftKey); return; }
         const tidyBtn = e.target.closest('.row-tidy');   // [AI Tagger]
         if (tidyBtn) { e.stopPropagation(); Tagger.openForTrack(tidyBtn.dataset.tidyId, tidyBtn); return; }
+        const addBtn = e.target.closest('.btn-addpl');   // [Add to playlist]
+        if (addBtn) { e.stopPropagation(); AddPl.toggle(addBtn.dataset.addplId, addBtn); return; }
         const likeBtn = e.target.closest('.btn-like');
         if (likeBtn) {
           e.stopPropagation();
