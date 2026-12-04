@@ -2,6 +2,12 @@
 
 ## 1.0.1 — polish
 
+- **Settings in a better order**: General first, then Appearance, Audio, Your Data and Account & Transfer. Sleep Timer now sits in General, and Reset All Settings sits at the end of Your Data.
+- **A tidier build line** at the bottom of Settings: when the app was updated and when it last checked now share one short line, and on phones the Check button is a round icon.
+- **Account & Transfer looks cleaner**: text boxes and menus match the rest of Settings, with a clear focus ring, and your devices sit in their own small cards.
+- **Tidy Settings and Lyrics Settings in Song Lab** are now cards with an icon that open smoothly, like the actions above them.
+- The speed and reverb sliders show notches again, and the accent colours sit in the middle of their row.
+- Your browser's own "Install app" offer is no longer hidden.
 - **Send songs from your phone to your PC.** Make a free account (email and password) in **Settings → Account & Transfer**, sign in on both, and send MP3s straight across, or to your private inbox when the other device is off. Accounts are optional.
 - **Open in Audacity is gone**, along with **Settings → Integrations** and its Windows helper. To edit a song in Audacity, open the file there directly (File → Open, or drag it in).
 - **Albums and Artists show real albums only.** Songs with no album (or one called Unknown, Local Files or a folder name) and one-song albums now share one **Singles** card. Remixes, edits and extended mixes join the original song's album with a "+1 version" badge instead of making albums of their own. Featured and joint artists (feat., x, &) count toward each artist, Beyonce and Beyoncé are one artist, artists are ranked by song count, and one-song artists sit in a compact **More Artists** list. Your songs' tags are not changed.
