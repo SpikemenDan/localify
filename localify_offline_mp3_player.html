@@ -3175,7 +3175,7 @@
       box-shadow: var(--seg-well-shade);
     }
 
-    /* Many choices (EQ presets, sleep timer): options flow onto rows of up to three
+    /* Many choices (sleep timer): options flow onto rows of up to three
        (at least 30% wide each), grow from their label's width so longer labels get
        more room, and stretch so every row is full: 5 choices make 3 + 2, never a
        lone option or an empty cell. Corners stay concentric with the pill options. */
@@ -3213,11 +3213,6 @@
 
     .segmented button:active:not([aria-checked="true"]) {
       background: var(--btn-wash-press);
-    }
-
-    /* "Custom" only shows up once the sliders no longer match a preset */
-    .segmented button:disabled:not([aria-checked="true"]) {
-      display: none;
     }
 
     .segmented button:disabled {
@@ -10013,14 +10008,6 @@
 
         <div class="settings-row stacked">
           <span class="settings-label" id="setEqLabel">Equalizer</span>
-          <div class="segmented wrap" id="setEqPreset" role="radiogroup" aria-labelledby="setEqLabel">
-            <button type="button" role="radio" data-value="flat">Flat</button>
-            <button type="button" role="radio" data-value="bass">Bass Boost</button>
-            <button type="button" role="radio" data-value="vocal">Vocal</button>
-            <button type="button" role="radio" data-value="treble">Treble Boost</button>
-            <button type="button" role="radio" data-value="loudness">Loudness</button>
-            <button type="button" role="radio" data-value="custom" disabled>Custom</button>
-          </div>
           <div class="eq-bands" id="setEqBands">
             <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
             <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
@@ -10051,20 +10038,6 @@
             <button type="button" role="radio" data-value="60">60 min</button>
             <button type="button" role="radio" data-value="track">End of Track</button>
           </div>
-        </div>
-
-        <div class="settings-row stacked">
-          <div class="settings-row-head">
-            <label class="settings-label" for="setSpeed">Default Playback Speed</label>
-            <span class="settings-value" id="setSpeedValue">1x</span>
-          </div>
-          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="row:setSpeedValue" value="1" data-notch-every="0.25" data-notch-half="0.1,0.05" data-notches="1!,2">
-        </div>
-
-        <!-- [Pitch] mirror of the speed-popover toggle -->
-        <div class="settings-row">
-          <span class="settings-label" id="setPitchLabel">Change Pitch with Speed<span class="settings-hint">On: faster is higher, slower is deeper. Off: songs keep their key.</span></span>
-          <button type="button" class="switch" id="setPitch" role="switch" aria-checked="true" aria-labelledby="setPitchLabel"></button>
         </div>
       </section>
 
@@ -10878,7 +10851,7 @@
         THEME: 'localify_theme_v1',                     // legacy (pre-Settings), migrated then removed
         // [Settings]
         APPEARANCE: 'localify_appearance_v1',           // { mode, accent, density }
-        AUDIO_FX: 'localify_audio_fx_v1',               // { eqPreset, eq:[low,mid,high], leveling, crossfade }
+        AUDIO_FX: 'localify_audio_fx_v1',               // { eq:[low,mid,high], leveling, crossfade }
         PREFS: 'localify_prefs_v1',                     // { resumeOnStartup, confirmClearHistory }
         AUDACITY_ROOTS: 'localify_audacity_roots_v1',   // [Audacity integration] { folderName: "C:\abs\path" }
         // [Pitch] / [Focus]
@@ -14006,7 +13979,7 @@
         if (!Number.isFinite(val)) return;
         state.playbackRate = val;
         applyPitchToPlayers();   // [Pitch] rate + preservesPitch on both players
-        // [Settings] The popover changes this session only; the saved default lives in Settings
+        saveJSON(STORAGE_KEYS.SPEED, val);   // the popover's speed carries over to next time
         updateSpeedUI();
         if (showNotification) showToast(`Speed: ${val}x`);
       }
@@ -15918,13 +15891,6 @@
         emerald: ['dark', 'green'], light: ['light', 'green'], ocean: ['dark', 'blue'],
         sunset: ['dark', 'orange'], violet: ['dark', 'purple'], rose: ['dark', 'pink']
       };
-      const EQ_PRESETS = {           // dB for [bass, mid, treble]
-        flat: [0, 0, 0],
-        bass: [6, 0, 0],
-        vocal: [-2, 4, 1],
-        treble: [0, 0, 6],
-        loudness: [5, -1, 4]
-      };
       const EQ_BANDS = [               // [type, frequency Hz]
         ['lowshelf', 120],
         ['peaking', 1000],
@@ -15934,7 +15900,7 @@
       const SLEEP_FADE_SECONDS = 10;
 
       const DEFAULT_APPEARANCE = { mode: 'dark', accent: 'green', density: 'comfortable' };
-      const DEFAULT_FX = { eqPreset: 'flat', eq: [0, 0, 0], leveling: false, crossfade: 0 };
+      const DEFAULT_FX = { eq: [0, 0, 0], leveling: false, crossfade: 0 };
       const DEFAULT_PREFS = { resumeOnStartup: true, confirmClearHistory: true };
 
       function loadAppearance() {
@@ -15960,7 +15926,6 @@
         const eq = Array.isArray(f.eq) && f.eq.length === 3
           ? f.eq.map(v => clampNum(v, -12, 12, 0)) : DEFAULT_FX.eq.slice();
         return {
-          eqPreset: f.eqPreset === 'custom' || EQ_PRESETS[f.eqPreset] ? f.eqPreset : 'flat',
           eq,
           leveling: f.leveling === true,
           crossfade: Math.round(clampNum(f.crossfade, 0, 12, 0))
@@ -15994,15 +15959,12 @@
         mode: $('setMode'),
         accent: $('setAccent'),
         compact: $('setCompact'),
-        eqPreset: $('setEqPreset'),
         eqBands: $('setEqBands'),
         leveling: $('setLeveling'),
         crossfade: $('setCrossfade'),
         crossfadeValue: $('setCrossfadeValue'),
         sleep: $('setSleep'),
         sleepHint: $('setSleepHint'),
-        speed: $('setSpeed'),
-        speedValue: $('setSpeedValue'),
         resume: $('setResume'),
         confirmClear: $('setConfirmClear'),
         reset: $('btnResetSettings'),
@@ -16314,13 +16276,6 @@
         clearFolderHistory();
       }
 
-      function setDefaultSpeed(val) {
-        const v = Math.round(clampNum(val, 0.25, 3, 1) * 100) / 100;
-        saveJSON(STORAGE_KEYS.SPEED, v);
-        setPlaybackSpeed(v);
-        syncSettingsUI();
-      }
-
       function saveFx() {
         saveJSON(STORAGE_KEYS.AUDIO_FX, settings.fx);
         syncSettingsUI();
@@ -16375,7 +16330,6 @@
         setRadioGroup(setDom.mode, appearance.mode);
         setRadioGroup(setDom.accent, appearance.accent);
         setSwitch(setDom.compact, appearance.density === 'compact');
-        setRadioGroup(setDom.eqPreset, fx.eqPreset);
         Tagger.syncSettings();   // [AI Tagger]
         setDom.eqBands.querySelectorAll('input[data-band]').forEach(input => {
           const v = fx.eq[Number(input.dataset.band)];
@@ -16386,9 +16340,6 @@
         setDom.crossfade.value = fx.crossfade;
         setDom.crossfadeValue.textContent = fx.crossfade ? `${fx.crossfade} s` : 'Off';
         setRadioGroup(setDom.sleep, sleep.mode);
-        const def = loadJSON(STORAGE_KEYS.SPEED, 1);
-        setDom.speed.value = def;
-        setDom.speedValue.textContent = `${+Number(def).toFixed(2)}x`;
         setSwitch(setDom.resume, prefs.resumeOnStartup);
         setSwitch(setDom.confirmClear, prefs.confirmClearHistory);
         syncPitchFocusSettingsUI();   // [Pitch]/[Focus]
@@ -16576,19 +16527,10 @@
         });
 
         // Audio
-        wireRadioGroup(setDom.eqPreset, (v) => {
-          if (!EQ_PRESETS[v]) return;
-          settings.fx.eqPreset = v;
-          settings.fx.eq = EQ_PRESETS[v].slice();
-          applyEq();
-          saveFx();
-        });
         setDom.eqBands.addEventListener('input', (e) => {
           const input = e.target.closest('input[data-band]');
           if (!input) return;
           settings.fx.eq[Number(input.dataset.band)] = parseFloat(input.value);
-          const match = Object.keys(EQ_PRESETS).find(k => EQ_PRESETS[k].every((v, i) => v === settings.fx.eq[i]));
-          settings.fx.eqPreset = match || 'custom';
           applyEq();
           saveFx();
         });
@@ -16603,7 +16545,6 @@
           saveFx();
         });
         wireRadioGroup(setDom.sleep, setSleepTimer);
-        setDom.speed.addEventListener('input', () => setDefaultSpeed(setDom.speed.value));
 
         // General
         setDom.resume.addEventListener('click', () => {
@@ -17455,7 +17396,6 @@
 
       function syncPitchFocusSettingsUI() {
         if (!pitchDom || !focusDom) return;   // before initPitchFocus
-        setSwitch(pitchDom.setPitch, pitchSettings().pitchWithSpeed);
         const cfg = focusSettings();
         const d = focusDom;
         setRadioGroup(d.sound, cfg.sound);
@@ -17493,8 +17433,7 @@
           reverbValue: g('reverbValue'),
           reverbToggle: g('reverbToggle'),
           reverbRow: g('reverbRow'),
-          reverbBody: g('reverbBody'),
-          setPitch: g('setPitch')
+          reverbBody: g('reverbBody')
         };
         focusDom = {
           btn: g('focusBtn'), btnText: g('focusBtnText'),
@@ -17515,11 +17454,10 @@
         };
         const d = focusDom;
 
-        /* Pitch controls (speed popover + Settings mirror) */
+        /* Pitch controls (speed popover) */
         pitchDom.toggle.addEventListener('click', () => setPitchWithSpeed(!pitchSettings().pitchWithSpeed));
         pitchDom.reverb.addEventListener('input', () => setPitchReverb(pitchDom.reverb.value));
         pitchDom.reverbToggle.addEventListener('click', () => setReverbOn(!pitchSettings().reverbOn));
-        pitchDom.setPitch.addEventListener('click', () => setPitchWithSpeed(!pitchSettings().pitchWithSpeed));
 
         /* Focus popover */
         d.btn.addEventListener('click', toggleFocusPop);
