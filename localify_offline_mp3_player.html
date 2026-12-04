@@ -10082,11 +10082,6 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" id="setConfirmClearLabel">Confirm Before Clearing Folder History</span>
-          <button type="button" class="switch" id="setConfirmClear" role="switch" aria-checked="true" aria-labelledby="setConfirmClearLabel"></button>
-        </div>
-
-        <div class="settings-row">
           <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps Your Library and Likes</span></span>
           <button type="button" class="btn-secondary settings-danger" id="btnResetSettings">Reset</button>
         </div>
@@ -12709,9 +12704,10 @@
           changed(p);
         }
 
-        function removeMany(tracks) {
+        async function removeMany(tracks) {
           const p = fromView(state.activeView);
           if (!p || !tracks.length) return;
+          if (!await askConfirm({ title: 'Remove from playlist?', body: `${tracks.length === 1 ? '“' + tracks[0].title + '”' : tracks.length + ' songs'} will be removed from “${p.name}”. Your music files aren’t touched.`, ok: 'Remove' })) return;
           const drop = new Set(tracks.map(t => t.likeKey));
           const before = p.keys.length;
           p.keys = p.keys.filter(k => !drop.has(k));
@@ -12720,9 +12716,10 @@
           changed(p);
         }
 
-        function removeFromCurrent(track) {
+        async function removeFromCurrent(track) {
           const p = fromView(state.activeView);
           if (!p || !track) return;
+          if (!await askConfirm({ title: 'Remove from playlist?', body: `“${track.title}” will be removed from “${p.name}”. Your music files aren’t touched.`, ok: 'Remove' })) return;
           p.keys = p.keys.filter(k => k !== track.likeKey);
           showToast(`Removed from “${p.name}”`);
           changed(p);
@@ -14630,7 +14627,8 @@
         if (Playlists.isView(state.activeView)) { Playlists.removeMany(list); return true; }
         if (state.activeView === 'liked') {
           const liked = list.filter(t => state.likedKeys.has(t.likeKey));
-          if (liked.length) likeTracks(liked);
+          if (liked.length) askConfirm({ title: 'Remove from Liked Songs?', body: `${liked.length === 1 ? '“' + liked[0].title + '”' : liked.length + ' songs'} will be unliked. Your music files aren’t touched.`, ok: 'Remove' })
+            .then(ok => { if (ok) likeTracks(liked); });
           return true;
         }
         return false;
@@ -15144,7 +15142,10 @@
       dom.btnAddMoreHero.addEventListener('click', openFolderPicker);
       dom.btnAddFilesSide.addEventListener('click', openFilePicker);
       dom.btnAddFilesEmpty.addEventListener('click', openFilePicker);
-      dom.btnClearLibrary.addEventListener('click', clearLibrary);
+      dom.btnClearLibrary.addEventListener('click', async () => {
+        if (!state.tracks.length) return;
+        if (await askConfirm({ title: 'Clear library?', body: 'All loaded songs are removed from Localify and playback stops. Your music files aren’t touched, and you can open the folder again.', ok: 'Clear' })) clearLibrary();
+      });
 
       /* [Library] Playlists / Folders switch. The choice is remembered on this device. */
       const LIB_TAB_KEY = 'localify-lib-tab';
@@ -15966,7 +15967,6 @@
         sleep: $('setSleep'),
         sleepHint: $('setSleepHint'),
         resume: $('setResume'),
-        confirmClear: $('setConfirmClear'),
         reset: $('btnResetSettings'),
         sleepIndicator: $('sleepIndicator'),
         sleepIndicatorText: $('sleepIndicatorText'),
@@ -16271,9 +16271,8 @@
 
       /* ---- General ---- */
       function clearFolderHistoryWithConfirm() {
-        if (settings.prefs.confirmClearHistory &&
-            !window.confirm('Clear your folder history? The folders themselves are not touched.')) return;
-        clearFolderHistory();
+        askConfirm({ title: 'Clear folder history?', body: 'Your recent folders list is emptied. The folders themselves are not touched.', ok: 'Clear' })
+          .then(ok => { if (ok) clearFolderHistory(); });
       }
 
       function saveFx() {
@@ -16286,8 +16285,8 @@
         syncSettingsUI();
       }
 
-      function resetAllSettings() {
-        if (!window.confirm('Reset all settings to their defaults? Your library and liked songs are kept.')) return;
+      async function resetAllSettings() {
+        if (!await askConfirm({ title: 'Reset all settings?', body: 'Every setting goes back to its default. Your library and liked songs are kept.', ok: 'Reset' })) return;
         settings.appearance = { ...DEFAULT_APPEARANCE };
         settings.fx = { ...DEFAULT_FX, eq: DEFAULT_FX.eq.slice() };
         settings.prefs = { ...DEFAULT_PREFS };
@@ -16341,7 +16340,6 @@
         setDom.crossfadeValue.textContent = fx.crossfade ? `${fx.crossfade} s` : 'Off';
         setRadioGroup(setDom.sleep, sleep.mode);
         setSwitch(setDom.resume, prefs.resumeOnStartup);
-        setSwitch(setDom.confirmClear, prefs.confirmClearHistory);
         syncPitchFocusSettingsUI();   // [Pitch]/[Focus]
       }
 
@@ -16549,10 +16547,6 @@
         // General
         setDom.resume.addEventListener('click', () => {
           settings.prefs.resumeOnStartup = !settings.prefs.resumeOnStartup;
-          savePrefs();
-        });
-        setDom.confirmClear.addEventListener('click', () => {
-          settings.prefs.confirmClearHistory = !settings.prefs.confirmClearHistory;
           savePrefs();
         });
         setDom.reset.addEventListener('click', resetAllSettings);
@@ -17288,6 +17282,7 @@
       }
 
       async function clearCustomAlarm() {
+        if (!await askConfirm({ title: 'Remove alarm sound?', body: 'Your custom alarm sound is deleted from this device. The alarm goes back to Chime.', ok: 'Remove' })) return;
         try { await focusIdb('readwrite', s => s.delete('alarm')); } catch (e) {}
         alarmCustom = null;
         if (focusSettings().sound === 'custom') { focusCfg.sound = 'chime'; saveFocusSettings(); }
@@ -18993,9 +18988,10 @@
           if (pending && row.dataset.root === pending.rootName) el.openPending.click();
           else commitRow(row);
         });
-        el.roots.addEventListener('click', (e) => {
+        el.roots.addEventListener('click', async (e) => {
           const btn = e.target.closest('[data-remove-root]');
           if (!btn) return;
+          if (!await askConfirm({ title: 'Forget this path?', body: `The saved path of “${btn.dataset.removeRoot}” is removed. You can paste it again later.`, ok: 'Forget' })) return;
           setRoot(btn.dataset.removeRoot, '');
           renderSettings();
           showToast(`Forgot the path of “${btn.dataset.removeRoot}”.`);
@@ -20828,7 +20824,7 @@
             if (hooks.prefsChanged) hooks.prefsChanged(k);
           }));
           set.remove.addEventListener('click', async () => {
-            if (!confirm('Remove the downloaded AI model from this browser? You can download it again later.')) return;
+            if (!await askConfirm({ title: 'Remove the AI model?', body: 'The downloaded model is deleted from this browser. You can download it again later.', ok: 'Remove' })) return;
             try { await caches.delete(AI_MODEL_CACHE); await caches.delete(AI_RUNTIME_CACHE); } catch (e) { /* ignore */ }
             ai.generator = null; ai.loading = null; ai.plan = null;
             setAI('off', '');
@@ -24235,6 +24231,7 @@ self.onmessage = async (e) => {
           if (prefs.online && isOpen && view && ['off', 'none', 'error'].includes(view.kind)) scheduleLoad(true);
         });
         ui.setClear.addEventListener('click', async () => {
+          if (!await askConfirm({ title: 'Clear saved lyrics?', body: 'Lyrics saved on this device are deleted. They are fetched again when you open Lyrics online.', ok: 'Clear' })) return;
           try { await cacheClear(); showToast('Saved Lyrics Cleared'); } catch (e) { showToast("Couldn't Clear Saved Lyrics"); }
           stale = true;
           syncSettings();
@@ -25410,7 +25407,7 @@ self.onmessage = async (e) => {
         return cur;
       }
 
-      function doImport(mode) {
+      async function doImport(mode) {
         var entries = selectedEntries();
         if (mode === 'new') {
           var created = entries.map(function (x) {
@@ -25425,7 +25422,7 @@ self.onmessage = async (e) => {
         }
         var active = LP.active, data = entries[0].data;
         if (mode === 'replace') {
-          if (!window.confirm('Replace “' + active.name + '” with this backup?\n\nIts current liked songs, settings and history are overwritten. This can\'t be undone.')) return;
+          if (!await askConfirm({ title: 'Replace “' + active.name + '”?', body: 'Its current liked songs, settings and history are overwritten by this backup. This can't be undone.', ok: 'Replace' })) return;
           pausePlayers();
           if (!LP.writeData(active.id, data, true)) throw new Error('Not enough storage space to import everything.');
           reloadWith('Backup restored into ' + active.name);
@@ -25445,7 +25442,7 @@ self.onmessage = async (e) => {
         var mode = (document.querySelector('input[name="bkMode"]:checked') || {}).value || 'new';
         try {
           importDialog.close();
-          doImport(mode);
+          doImport(mode).catch(function (err) { toast(err.message || 'Import failed.'); });
         } catch (err) {
           toast(err.message || 'Import failed.');
         }
