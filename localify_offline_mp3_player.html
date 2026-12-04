@@ -16608,7 +16608,7 @@
         const rate = state.playbackRate;
         const st = pitchSemitones(rate);
         let readout;
-        if (!cfg.pitchWithSpeed) readout = 'Off: songs keep their key';
+        if (!cfg.pitchWithSpeed) readout = 'Off: Songs Keep Their Key';
         else if (Math.abs(st) < 0.05) readout = 'Original Pitch';
         else readout = `${st > 0 ? '+' : '−'}${Math.abs(st).toFixed(1)} semitones ${st > 0 ? 'higher' : 'lower'}`;
         pitchDom.readout.textContent = readout;
