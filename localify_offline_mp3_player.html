@@ -3241,6 +3241,7 @@
     .accent-swatches {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 10px;
     }
 
@@ -4583,11 +4584,9 @@
     .toast .lp-toast-action:active, .toast .af-toast-btn:active { transform: scale(0.96); }
     .toast.has-action .toast-msg, .toast.af-toast .toast-msg { margin-right: 4px; }
 
-    /* [hidden] must win over the display rules of .btn-primary / .lp-menu / .pwa-update. */
+    /* [hidden] must win over the display rules of .lp-menu / .pwa-update. */
     .lp-menu[hidden],
-    .pwa-update[hidden],
-    #pwaInstallBtn[hidden],
-    #setUpdateCheck[hidden] { display: none !important; }
+    .pwa-update[hidden] { display: none !important; }
 
     .pwa-update {
       position: fixed;
@@ -5522,18 +5521,10 @@
       color: var(--text-secondary);
     }
 
-    /* When a label has a helper line, pin its control to the label's first line
-       instead of floating in the middle of the paragraph */
+    /* A label with a helper line: its control sits on the vertical centre of
+       the whole label + hint block, so every row reads balanced */
     .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) {
-      align-items: flex-start;
-    }
-
-    .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > .switch {
-      margin-top: calc((14px * 1.35 - 26px) / 2);
-    }
-
-    .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > button:not(.switch) {
-      margin-top: -6px;
+      align-items: center;
     }
 
     .settings-panel .settings-row-head {
@@ -5612,11 +5603,6 @@
     }
     .settings-panel .set-head-sub { text-wrap: balance; }
 
-    @media (pointer: coarse) {
-      .settings-panel .settings-row:not(.stacked):has(.settings-label .settings-hint) > .switch {
-        margin-top: calc((14px * 1.35 - 30px) / 2);
-      }
-    }
     /* [/Settings Look] */
 
     /* ==========================================================================
@@ -6383,16 +6369,10 @@
 
     .speed-popover .speed-range-labels { --thumb: 12px; }
 
-    /* Speed and Sound popover: no ruler, just a few soft marks (1x and 2x,
-       50% reverb) so the small sliders stay calm. */
+    /* Speed and Sound popover: the full notch ruler (every 0.25x / 10%, finer
+       half-steps between) with a slightly thicker bar for the small sliders. */
     .speed-popover .speed-range-slider {
       --sl-bar: 4px;
-      --sl-tick-m: rgba(var(--fg-rgb), 0.28);
-      --sl-tick-w-m: 2px;
-      --sl-tick-h-m: calc(var(--sl-thumb) - 6px);
-      --sl-tick-k: rgba(var(--fg-rgb), 0.5);
-      --sl-tick-w-k: 2px;
-      --sl-tick-h-k: calc(var(--sl-thumb) - 4px);
     }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider {
@@ -6404,11 +6384,6 @@
       --sl-tick-k: rgba(var(--fg-rgb), 0.75);
       --sl-tick-e: rgba(var(--fg-rgb), 0.4);
       --sl-key-dot: rgba(var(--fg-rgb), 0.6);
-    }
-
-    [data-mode="light"] .speed-popover .speed-range-slider {
-      --sl-tick-m: rgba(var(--fg-rgb), 0.25);
-      --sl-tick-k: rgba(var(--fg-rgb), 0.45);
     }
 
     [data-mode="light"] :is(.speed-popover, .settings-panel) .speed-range-slider::-webkit-slider-thumb {
@@ -7461,6 +7436,22 @@
       border-radius: var(--radius-sm); padding: 6px 8px; font: inherit; font-size: 13px; min-width: 0; width: 100%;
     }
     .tg-edit input:focus, .tg-settings-input:focus { outline: none; border-color: var(--accent); }
+    /* Text fields and selects in Settings and Song Lab: same lively feel as the buttons */
+    .tg-settings-input {
+      min-height: 36px; padding: 7px 11px; border-radius: 10px;
+      background: rgba(var(--fg-rgb), 0.04); border-color: var(--btn-line, var(--border-subtle));
+      transition: border-color 160ms ease, box-shadow 200ms ease, background-color 160ms ease;
+    }
+    .tg-settings-input::placeholder { color: var(--text-muted); }
+    .tg-settings-input:hover:not(:focus):not(:disabled) { border-color: var(--btn-line-hover, rgba(var(--fg-rgb), 0.3)); background: rgba(var(--fg-rgb), 0.06); }
+    .tg-settings-input:focus { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22); background: rgba(var(--fg-rgb), 0.05); }
+    select.tg-settings-input {
+      appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+    }
+    select.tg-settings-input option { background: var(--bg-elevated, #222); color: var(--text-primary); }
+    @media (prefers-reduced-motion: reduce) { .tg-settings-input { transition: none; } }
     .tg-edit input:disabled { opacity: 0.5; }
     .tg-foot {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px;
@@ -9054,10 +9045,43 @@
       font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
     }
     @media (prefers-reduced-motion: reduce) { .lab-ping::after { animation: none; } }
-    .lab-pop .lab-set { margin: 0 -14px; }
-    .lab-pop .lab-set + .lab-set { margin-top: -12px; }
-    .lab-pop .lab-set:last-child { margin-bottom: -14px; }
-    .lab-pop .lab-set:not(:last-child) > .focus-alarm-sum { border-radius: 0; }
+    /* Tidy / Lyrics Settings: expanders built as cards that match the action cards above */
+    .lab-pop .lab-set {
+      margin: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      background: rgba(var(--fg-rgb), 0.04); overflow: hidden;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .lab-pop .lab-set + .lab-set { margin-top: -4px; }
+    .lab-pop .lab-set:hover { border-color: rgba(var(--accent-rgb), 0.45); }
+    .lab-pop .lab-set[open] { border-color: rgba(var(--accent-rgb), 0.35); background: rgba(var(--accent-rgb), 0.05); }
+    .lab-pop .lab-set > .focus-alarm-sum {
+      gap: 12px; min-height: 54px; padding: 9px 12px; border-radius: 0;
+    }
+    .lab-pop .lab-set > .focus-alarm-sum:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0.03)); }
+    .lab-pop .lab-set-ico { flex-basis: 34px; width: 34px; height: 34px; }
+    .lab-pop .lab-set > .focus-alarm-sum:hover .lab-set-ico { transform: scale(1.08) rotate(-6deg); }
+    .lab-set-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .lab-pop .lab-set .focus-alarm-title { font-size: 13.5px; font-weight: 700; }
+    .lab-pop .lab-set .focus-alarm-name { flex: none; text-align: left; font-size: 12px; }
+    .lab-set-chev {
+      flex: 0 0 26px; width: 26px; height: 26px; display: grid; place-items: center;
+      border-radius: 50%; background: rgba(var(--fg-rgb), 0.06); color: var(--text-muted);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .lab-set-chev .focus-alarm-chev { color: inherit; transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .lab-pop .lab-set > .focus-alarm-sum:hover .lab-set-chev { background: rgba(var(--accent-rgb), 0.18); color: var(--accent); }
+    .lab-pop .lab-set[open] .lab-set-chev { background: var(--accent); color: var(--on-accent, #000); }
+    .lab-pop .lab-set > .focus-alarm-body {
+      padding: 0 12px 4px; border-top: 1px solid var(--fp-divider);
+      animation: labSetIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes labSetIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .lab-pop .lab-set .focus-alarm-body > .settings-row { padding: 11px 0; }
+    .lab-pop .lab-set .focus-alarm-body > .settings-row + .settings-row:not(.tg-model-row) { border-top: 1px solid var(--fp-divider); }
+    @media (prefers-reduced-motion: reduce) {
+      .lab-pop .lab-set > .focus-alarm-body { animation: none; }
+      .lab-set-chev .focus-alarm-chev { transition: none; }
+    }
     .lab-pop .segmented { width: 100%; }
     .lab-pop .segmented button { flex: 1; }
     .lab-pop .tg-model-row [hidden] { display: none !important; }
@@ -9093,8 +9117,8 @@
     /* [Update check] Settings footer: live "Updated …" stamp + Check for Updates */
     .set-update {
       position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; gap: 14px;
-      margin: 20px 0 6px; padding: 14px 14px 14px 14px;
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0 6px; padding: 12px 12px 12px 12px;
       border-radius: 16px;
       background:
         radial-gradient(120% 140% at 0% 0%, rgba(var(--accent-rgb), 0.22), transparent 55%),
@@ -9116,21 +9140,21 @@
 
     /* Art tile: equalizer bars that dance; a tick or alert replaces them after a check */
     .su-art {
-      position: relative; flex: 0 0 46px; width: 46px; height: 46px;
+      position: relative; flex: 0 0 40px; width: 40px; height: 40px;
       display: grid; place-items: center;
-      border-radius: 14px;
+      border-radius: 12px;
       background: linear-gradient(145deg, var(--accent), var(--accent-deep, var(--accent)));
       color: var(--on-accent, #000);
       box-shadow: 0 6px 18px -4px rgba(var(--accent-rgb), 0.6);
     }
     .su-art::after {
-      content: ""; position: absolute; inset: -4px; border-radius: 18px;
+      content: ""; position: absolute; inset: -4px; border-radius: 16px;
       border: 2px solid rgba(var(--accent-rgb), 0.55);
       animation: suRing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
       pointer-events: none;
     }
     @keyframes suRing { 0% { transform: scale(0.92); opacity: 0.9; } 70%, 100% { transform: scale(1.22); opacity: 0; } }
-    .su-eq { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+    .su-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
     .su-eq i {
       display: block; width: 4px; height: 100%; border-radius: 2px;
       background: currentColor; transform-origin: 50% 100%;
@@ -9143,17 +9167,27 @@
     @keyframes suBar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
     .su-ico { position: absolute; display: none; }
 
-    .su-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .su-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
     .su-eyebrow {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap;
       font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
       color: var(--accent);
     }
-    .su-live { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: suBlink 1.6s ease-in-out infinite; }
+    .su-eyebrow > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+    .su-live { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: suBlink 1.6s ease-in-out infinite; }
     @keyframes suBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    .su-when { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-    .su-status { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: color 200ms ease; }
-    .su-btn { flex-shrink: 0; gap: 7px; }
+    /* One line: "Updated 3d Ago · Checked 2m Ago"; a check's result takes the whole line for a moment */
+    .su-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .su-when { flex: none; font-size: 13.5px; font-weight: 750; letter-spacing: -0.01em; color: var(--text-primary); }
+    .su-sep { flex: none; color: var(--text-muted); }
+    .su-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: var(--text-secondary); transition: color 200ms ease; }
+    .set-update[data-note] .su-when, .set-update[data-note] .su-sep { display: none; }
+    .set-update[data-note] .su-status { font-size: 13px; }
+    .su-btn { flex-shrink: 0; gap: 6px; white-space: nowrap; }
+    @media (max-width: 480px) {
+      .su-btn { width: 38px; height: 38px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
+      .su-btn > span { display: none; }
+    }
     .su-btn svg { flex-shrink: 0; transition: transform 500ms ease; }
     .su-btn:hover svg { transform: rotate(180deg); }
 
@@ -9173,10 +9207,6 @@
     .set-update[data-state="error"] .su-art { background: var(--danger); color: #fff; box-shadow: 0 6px 18px -4px rgba(233, 20, 41, 0.6); }
     .set-update[data-state="error"] .su-art::after { border-color: rgba(233, 20, 41, 0.5); }
     @keyframes suSpin { to { transform: rotate(360deg); } }
-    @media (max-width: 480px) {
-      .set-update { flex-wrap: wrap; }
-      .su-btn { width: 100%; }
-    }
     @media (prefers-reduced-motion: reduce) {
       .set-update::before, .su-art::after, .su-eq i, .su-live,
       .set-update[data-state="checking"] .su-btn svg, .set-update[data-state="new"] .su-art { animation: none; }
@@ -9922,7 +9952,7 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notches="1!,2" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notch-half="0.1,0.05" data-notches="1!,2" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
@@ -9965,7 +9995,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="swap:reverbValue" value="50" data-notch-every="10" data-notch-half="5" data-notches="50!" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
@@ -10165,6 +10195,28 @@
     <nav class="set-jump" id="setJump" aria-label="Settings Sections"></nav>
 
     <div class="settings-body">
+      <!-- General -->
+      <section class="settings-section" aria-labelledby="setGeneralTitle">
+        <h3 class="settings-section-title" id="setGeneralTitle" data-chip="General"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"></rect><circle cx="16" cy="12" r="2.5"></circle></svg></span>General</h3>
+
+        <div class="settings-row">
+          <span class="settings-label" id="setResumeLabel">Resume Last Track on Startup<span class="settings-hint">Pick Up Where You Left Off</span></span>
+          <button type="button" class="switch" id="setResume" role="switch" aria-checked="true" aria-labelledby="setResumeLabel"></button>
+        </div>
+
+        <div class="settings-row stacked">
+          <span class="settings-label" id="setSleepLabel">Sleep Timer<span class="settings-hint" id="setSleepHint">Fades Out at the End</span></span>
+          <div class="segmented wrap" id="setSleep" role="radiogroup" aria-labelledby="setSleepLabel">
+            <button type="button" role="radio" data-value="off">Off</button>
+            <button type="button" role="radio" data-value="15">15 min</button>
+            <button type="button" role="radio" data-value="30">30 min</button>
+            <button type="button" role="radio" data-value="45">45 min</button>
+            <button type="button" role="radio" data-value="60">60 min</button>
+            <button type="button" role="radio" data-value="track">End of Track</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Appearance -->
       <section class="settings-section" aria-labelledby="setAppearanceTitle">
         <h3 class="settings-section-title" id="setAppearanceTitle" data-chip="Appearance"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3-3.5 3H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"></path><circle cx="7.5" cy="10.5" r="1"></circle><circle cx="12" cy="7" r="1"></circle><circle cx="16.5" cy="10.5" r="1"></circle></svg></span>Appearance</h3>
@@ -10223,19 +10275,50 @@
           </div>
           <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="any" data-snap="1" data-precision="0" data-unit=" s" data-zero="Off" data-chip="row:setCrossfadeValue" value="0" data-notch-every="1" data-notches="3,6,9">
         </div>
+      </section>
+
+      <!-- [Backup] Your data: profile, export and import -->
+      <section class="settings-section" aria-labelledby="setDataTitle">
+        <h3 class="settings-section-title" id="setDataTitle" data-chip="Data"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg></span>Your Data</h3>
+
+        <div class="settings-row">
+          <span class="settings-label">Profile<span class="settings-hint" id="bkProfileHint">Each profile has its own likes, settings and history.</span></span>
+          <button type="button" class="btn-secondary" id="bkSwitchProfile">Switch</button>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label">Keep Data on This Device<span class="settings-hint" id="stPersistHint">Checking…</span></span>
+          <button type="button" class="btn-secondary" id="stPersistBtn" hidden>Keep It</button>
+        </div>
 
         <div class="settings-row stacked">
-          <span class="settings-label" id="setSleepLabel">Sleep Timer<span class="settings-hint" id="setSleepHint">Fades Out at the End</span></span>
-          <div class="segmented wrap" id="setSleep" role="radiogroup" aria-labelledby="setSleepLabel">
-            <button type="button" role="radio" data-value="off">Off</button>
-            <button type="button" role="radio" data-value="15">15 min</button>
-            <button type="button" role="radio" data-value="30">30 min</button>
-            <button type="button" role="radio" data-value="45">45 min</button>
-            <button type="button" role="radio" data-value="60">60 min</button>
-            <button type="button" role="radio" data-value="track">End of Track</button>
+          <span class="settings-label">Export Backup<span class="settings-hint">Likes, settings and history in a <b>.localify.json</b> file for another device. Never your songs.</span></span>
+          <div class="bk-actions">
+            <button type="button" class="btn-secondary" id="bkExportCurrent">This Profile</button>
+            <button type="button" class="btn-secondary" id="bkExportAll">All Profiles</button>
           </div>
         </div>
+
+        <div class="settings-row stacked">
+          <span class="settings-label" id="bkImportLabel">Import Backup<span class="settings-hint">Preview it, then add it as a new profile, merge it, or replace this one.</span></span>
+          <label class="bk-drop" id="bkDrop" for="bkFile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Drop a <b>.localify.json</b> file here, or <u>choose a file</u></span>
+          </label>
+          <input type="file" id="bkFile" class="visually-hidden-input" accept=".json,application/json" aria-labelledby="bkImportLabel">
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label">Export to SD Card<span class="settings-hint">Copies playlists and their songs to a microSD card for the ESP32 player.</span></span>
+          <button type="button" class="btn-secondary" id="sdOpen">Export…</button>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps Your Library and Likes</span></span>
+          <button type="button" class="btn-secondary settings-danger" id="btnResetSettings">Reset</button>
+        </div>
       </section>
+      <!-- [/Backup] -->
 
       <!-- [Account] Optional account: send songs between your own devices -->
       <section class="settings-section" id="setAccount" aria-labelledby="setAccountTitle">
@@ -10292,62 +10375,6 @@
         </div>
       </section>
 
-      <!-- General -->
-      <section class="settings-section" aria-labelledby="setGeneralTitle">
-        <h3 class="settings-section-title" id="setGeneralTitle" data-chip="General"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"></rect><circle cx="16" cy="12" r="2.5"></circle></svg></span>General</h3>
-
-        <div class="settings-row">
-          <span class="settings-label" id="setResumeLabel">Resume Last Track on Startup<span class="settings-hint">Pick Up Where You Left Off</span></span>
-          <button type="button" class="switch" id="setResume" role="switch" aria-checked="true" aria-labelledby="setResumeLabel"></button>
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label">Reset All Settings<span class="settings-hint">Keeps Your Library and Likes</span></span>
-          <button type="button" class="btn-secondary settings-danger" id="btnResetSettings">Reset</button>
-        </div>
-      </section>
-
-      <!-- [Backup] Your data: profile, export and import -->
-      <section class="settings-section" aria-labelledby="setDataTitle">
-        <h3 class="settings-section-title" id="setDataTitle" data-chip="Data"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg></span>Your Data</h3>
-
-        <div class="settings-row">
-          <span class="settings-label">Profile<span class="settings-hint" id="bkProfileHint">Each profile has its own likes, settings and history.</span></span>
-          <button type="button" class="btn-secondary" id="bkSwitchProfile">Switch</button>
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label">Keep Data on This Device<span class="settings-hint" id="stPersistHint">Checking…</span></span>
-          <button type="button" class="btn-secondary" id="stPersistBtn" hidden>Keep It</button>
-        </div>
-
-        <div class="settings-row stacked">
-          <span class="settings-label">Export Backup<span class="settings-hint">Likes, settings and history in a <b>.localify.json</b> file for another device. Never your songs.</span></span>
-          <div class="bk-actions">
-            <button type="button" class="btn-secondary" id="bkExportCurrent">This Profile</button>
-            <button type="button" class="btn-secondary" id="bkExportAll">All Profiles</button>
-          </div>
-        </div>
-
-        <div class="settings-row stacked">
-          <span class="settings-label" id="bkImportLabel">Import Backup<span class="settings-hint">Preview it, then add it as a new profile, merge it, or replace this one.</span></span>
-          <label class="bk-drop" id="bkDrop" for="bkFile">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Drop a <b>.localify.json</b> file here, or <u>choose a file</u></span>
-          </label>
-          <input type="file" id="bkFile" class="visually-hidden-input" accept=".json,application/json" aria-labelledby="bkImportLabel">
-        </div>
-
-        <div class="settings-row">
-          <span class="settings-label">Export to SD Card<span class="settings-hint">Copies playlists and their songs to a microSD card for the ESP32 player.</span></span>
-          <button type="button" class="btn-secondary" id="sdOpen">Export…</button>
-        </div>
-      </section>
-      <!-- [/Backup] -->
-
-
-
-
       <!-- [Update check] Last updated stamp + Check for Updates -->
       <div class="set-update" id="setUpdate">
         <span class="su-art" aria-hidden="true">
@@ -10357,12 +10384,11 @@
         </span>
         <span class="su-text">
           <span class="su-eyebrow"><span class="su-live" aria-hidden="true"></span><span id="suBuild">Localify</span></span>
-          <span class="su-when" id="suWhen">Localify</span>
-          <span class="su-status" id="suStatus" aria-live="polite">Not Checked Yet</span>
+          <span class="su-line"><span class="su-when" id="suWhen">Localify</span><span class="su-sep" aria-hidden="true">·</span><span class="su-status" id="suStatus" aria-live="polite">Never Checked</span></span>
         </span>
-        <button type="button" class="btn-secondary su-btn" id="suCheck">
+        <button type="button" class="btn-secondary su-btn" id="suCheck" title="Check for Updates" aria-label="Check for Updates">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
-          <span>Check for Updates</span>
+          <span>Check</span>
         </button>
       </div>
     </div>
@@ -10396,9 +10422,9 @@
 
     <details class="focus-alarm lab-set" id="labTidySet">
       <summary class="focus-alarm-sum">
-        <span class="focus-alarm-title">Tidy Settings</span>
-        <span class="focus-alarm-name">Names, AI, lookups</span>
-        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        <span class="lab-act-ico lab-set-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg></span>
+        <span class="lab-set-text"><span class="focus-alarm-title">Tidy Settings</span><span class="focus-alarm-name">Names, AI, lookups</span></span>
+        <span class="lab-set-chev" aria-hidden="true"><svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
       </summary>
       <div class="focus-alarm-body">
         <div class="settings-row stacked">
@@ -10458,9 +10484,9 @@
 
     <details class="focus-alarm lab-set" id="labLyricsSet">
       <summary class="focus-alarm-sum">
-        <span class="focus-alarm-title">Lyrics Settings</span>
-        <span class="focus-alarm-name">Online, saved</span>
-        <svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        <span class="lab-act-ico lab-set-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4"></path></svg></span>
+        <span class="lab-set-text"><span class="focus-alarm-title">Lyrics Settings</span><span class="focus-alarm-name">Online, saved</span></span>
+        <span class="lab-set-chev" aria-hidden="true"><svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
       </summary>
       <div class="focus-alarm-body" id="setLyrics">
         <div class="settings-row">
@@ -25936,7 +25962,7 @@ self.onmessage = async (e) => {
         }
 
         window.addEventListener('beforeinstallprompt', function (e) {
-          e.preventDefault();   // show our own button instead of the browser's mini-bar
+          if (btn) e.preventDefault();   // only hide the browser's own install bar when our button can stand in for it
           deferredPrompt = e;
           updateUI();
         });
@@ -26031,16 +26057,29 @@ self.onmessage = async (e) => {
             if (d < 30) return n(d, 'Day');
             return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
           }
+          function agoShort(t) {   // the footer's one-line form: "3d Ago", "2m Ago"
+            var s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+            if (s < 5) return 'Just Now';
+            if (s < 60) return s + 's Ago';
+            if (s < 3600) return Math.floor(s / 60) + 'm Ago';
+            if (s < 86400) return Math.floor(s / 3600) + 'h Ago';
+            var d = Math.floor(s / 86400);
+            if (d === 1) return 'Yesterday';
+            if (d < 30) return d + 'd Ago';
+            return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+          }
           var note = '';   // the last check's result, until the next render tick replaces "Checked …"
           function renderStamp() {
-            if (!su.wrap) return;
-            if (su.build) su.build.textContent = isDev ? 'Localify · Dev Build' : 'Localify · Build ' + build.slice(0, 7);
+            if (!su.wrap || document.hidden) return;   // no ticking in a background tab
+            if (su.build) su.build.textContent = isDev ? 'Dev Build' : 'Build ' + build.slice(0, 7);
             if (isNaN(stamp)) su.when.textContent = isDev ? 'Development Copy' : 'Localify';
-            else su.when.textContent = (isDev ? 'Edited ' : 'Updated ') + ago(stamp);
-            if (!isNaN(stamp)) su.when.title = new Date(stamp).toLocaleString();
+            else su.when.textContent = (isDev ? 'Edited ' : 'Updated ') + agoShort(stamp);
+            if (!isNaN(stamp)) su.when.title = (isDev ? 'Edited ' : 'Updated ') + ago(stamp) + ' · ' + new Date(stamp).toLocaleString();
             if (su.wrap.dataset.state === 'checking') return;
             var last = Number(get(K_LAST)) || 0;
-            su.status.textContent = note || (last ? 'Last Checked ' + ago(last) : 'Not Checked Yet');
+            su.wrap.toggleAttribute('data-note', !!note);
+            su.status.textContent = note || (last ? 'Checked ' + agoShort(last) : 'Never Checked');
+            su.status.title = note || (last ? 'Last Checked ' + ago(last) : '');
           }
           function finish(state, text) {
             su.wrap.dataset.state = state;
@@ -26051,10 +26090,11 @@ self.onmessage = async (e) => {
           }
           function checkNow() {
             if (su.wrap.dataset.state === 'checking') return;
-            if (!navigator.onLine) { finish('error', 'You\'re Offline · Try Again Once Connected'); return; }
+            if (!navigator.onLine) { finish('error', 'You\'re Offline'); return; }
             su.wrap.dataset.state = 'checking';
+            su.wrap.setAttribute('data-note', '');
             su.btn.disabled = true;
-            su.status.textContent = 'Checking for Updates…';
+            su.status.textContent = 'Checking…';
             var t0 = Date.now();
             var done = function (state, text) {   // keep the spinner up long enough to see
               setTimeout(function () { set(K_LAST, String(Date.now())); finish(state, text); }, Math.max(0, 700 - (Date.now() - t0)));
@@ -26062,10 +26102,10 @@ self.onmessage = async (e) => {
             var r = swApi && swApi.reg();
             if (r) {
               r.update().then(function () {
-                if (r.waiting && navigator.serviceWorker.controller) { swApi.show(); done('new', 'A New Version Is Ready · Reload from the Bar Below'); }
-                else if (r.installing) done('new', 'A New Version Is Downloading · A Bar Will Offer to Reload');
-                else done('ok', 'You\'re on the Latest Version');
-              }).catch(function () { done('error', 'Couldn\'t Reach the Update Server'); });
+                if (r.waiting && navigator.serviceWorker.controller) { swApi.show(); done('new', 'Update Ready · See the Bar Below'); }
+                else if (r.installing) done('new', 'Update Downloading…');
+                else done('ok', 'Up to Date');
+              }).catch(function () { done('error', 'Couldn\'t Reach the Server'); });
               return;
             }
             if (isDev && !isHttp) { done('ok', 'Dev Copy · Nothing to Update'); return; }
@@ -26073,16 +26113,16 @@ self.onmessage = async (e) => {
               .then(function (res) { return res.ok ? res.json() : null; })
               .then(function (data) {
                 var info = parse(data);
-                if (!info) { done('error', 'Couldn\'t Read the Latest Version'); return; }
+                if (!info) { done('error', 'Couldn\'t Read the Update'); return; }
                 set(K_SEEN, JSON.stringify(info));
                 set(K_HIDE, null);   // asking again brings back a bar you closed
                 if (isHttp) {
-                  if (isDev || info.version === build) done('ok', 'You\'re on the Latest Version');
-                  else done('new', 'A New Version Is Out · Reload to Get It');
-                } else if (isNewer(info)) { show(info); done('new', 'A New Version Is Out · Get It from the Bar Below'); }
-                else done('ok', 'You\'re on the Latest Version');
+                  if (isDev || info.version === build) done('ok', 'Up to Date');
+                  else done('new', 'Update Out · Reload to Get It');
+                } else if (isNewer(info)) { show(info); done('new', 'Update Out · See the Bar Below'); }
+                else done('ok', 'Up to Date');
               })
-              .catch(function () { done('error', 'Couldn\'t Reach the Update Server'); });
+              .catch(function () { done('error', 'Couldn\'t Reach the Server'); });
           }
           if (su.wrap) {
             su.btn.addEventListener('click', checkNow);
@@ -26181,21 +26221,36 @@ self.onmessage = async (e) => {
 
   <!-- [Account] Optional accounts + sending songs between your own devices -->
   <style>
-    .acct-box { gap: 10px; }
-    .acct-form, .acct-in { display: flex; flex-direction: column; gap: 8px; }
+    .acct-box { gap: 12px; }
+    .acct-form, .acct-in { display: flex; flex-direction: column; gap: 10px; }
+    .acct-status:empty { display: none; }
+    /* "Accounts aren't switched on": a soft notice card, not loose body text */
+    #acctOff {
+      margin: 0; padding: 11px 13px; border-radius: 12px;
+      font-size: 13px; line-height: 1.45; color: var(--text-secondary);
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.10), rgba(var(--accent-rgb), 0.03));
+      border: 1px solid rgba(var(--accent-rgb), 0.22);
+    }
+    #acctOff .as-link { display: inline-block; margin-top: 2px; }
+    .as-link { color: var(--accent); font-weight: 650; text-decoration: none; }
+    .as-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .settings-label.as-sub { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .acct-actions > .btn-primary, .acct-actions > .btn-secondary { min-height: 36px; }
     #setAccount [hidden] { display: none !important; }
     .acct-form .tg-settings-input, .acct-in .tg-settings-input { width: 100%; box-sizing: border-box; }
     .acct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .acct-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .acct-who { color: var(--text-primary); font-weight: 650; word-break: break-all; }
-    .acct-linkbtn { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+    .acct-linkbtn { align-self: flex-start; background: none; border: 0; padding: 4px 2px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
     .acct-linkbtn:hover { text-decoration: underline; }
     .acct-danger { color: #ff6b6b; margin-top: 6px; }
     .acct-status { margin: 0; min-height: 1.2em; font-size: 12.5px; }
     .acct-status[data-kind="err"] { color: #ff6b6b; }
     .acct-status[data-kind="ok"] { color: var(--accent); }
     .acct-devices, .acct-xfers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-    .acct-devices li { display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+    .acct-devices li { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 10px; background: rgba(var(--fg-rgb), 0.04); color: var(--text-primary); }
+    .acct-devices li.none { background: none; padding: 2px 0; }
+    .acct-dot { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2); }
     .acct-devices li.none { color: var(--text-secondary); }
     .acct-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
     .acct-xfer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 12.5px; }
