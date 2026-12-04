@@ -6471,7 +6471,10 @@
           var(--sl-fill-a) var(--fill-from, 0%),
           var(--sl-fill-b) var(--fill-to, 0%),
           var(--sl-track) var(--fill-to, 0%));
-      background-size: 100% 100%, var(--notch-sizes, 100% 100%), 100% var(--sl-bar);
+      /* The bar spans only the thumb's travel (thumb/2 .. 100% - thumb/2), so it
+         starts and stops exactly at the end ticks, and the fill's % lands on
+         the thumb's centre. */
+      background-size: 100% 100%, var(--notch-sizes, 100% 100%), calc(100% - var(--sl-thumb)) var(--sl-bar);
       background-position: center;
       background-repeat: no-repeat;
     }
