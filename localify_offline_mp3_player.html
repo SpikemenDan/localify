@@ -9659,7 +9659,7 @@
                 <button type="button" class="speed-step-btn" data-step="0.1" aria-label="Faster by 0.1x" title="+0.1x  (])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button>
               </div>
               <div class="speed-slider-row">
-                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5" aria-label="Speed">
+                <input type="range" id="speedSlider" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="badge:speedValueBadge" value="1" class="speed-range-slider" data-notch-every="0.25" data-notches="1!,2" aria-label="Speed">
                 <div class="speed-range-labels">
                   <span>0.25x</span>
                   <span class="speed-label-mark" style="--at: 0.2727">1x</span>
@@ -9702,7 +9702,7 @@
                   </span>
                   <div class="reverb-body" id="reverbBody" inert aria-hidden="true">
                     <div class="reverb-body-inner">
-                      <input type="range" class="speed-range-slider" id="reverbSlider" min="5" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="row:reverbValue" value="50" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
+                      <input type="range" class="speed-range-slider" id="reverbSlider" min="0" max="100" step="any" data-floor="5" data-snap="5" data-precision="0" data-unit="%" data-chip="row:reverbValue" value="50" data-notches="25,50!,75" aria-label="Reverb Amount" aria-valuetext="50%">
                     </div>
                   </div>
                 </div>
@@ -9950,9 +9950,9 @@
             <button type="button" role="radio" data-value="custom" disabled>Custom</button>
           </div>
           <div class="eq-bands" id="setEqBands">
-            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
-            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="2" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="3" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Mid</span><input type="range" class="speed-range-slider" data-band="1" min="-12" max="12" data-notch-every="3" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Mid gain (dB)"><span class="settings-value">0 dB</span></label>
+            <label class="eq-band"><span>Treble</span><input type="range" class="speed-range-slider" data-band="2" min="-12" max="12" data-notch-every="3" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Treble gain (dB)"><span class="settings-value">0 dB</span></label>
           </div>
         </div>
 
@@ -9966,7 +9966,7 @@
             <label class="settings-label" for="setCrossfade">Crossfade</label>
             <span class="settings-value" id="setCrossfadeValue">Off</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="any" data-snap="1" data-precision="0" data-unit=" s" data-zero="Off" data-chip="row:setCrossfadeValue" value="0" data-notch-every="1" data-notches="3,6!,9">
+          <input type="range" class="speed-range-slider" id="setCrossfade" min="0" max="12" step="any" data-snap="1" data-precision="0" data-unit=" s" data-zero="Off" data-chip="row:setCrossfadeValue" value="0" data-notch-every="1" data-notches="3,6,9">
         </div>
 
         <div class="settings-row stacked">
@@ -9986,7 +9986,7 @@
             <label class="settings-label" for="setSpeed">Default Playback Speed</label>
             <span class="settings-value" id="setSpeedValue">1x</span>
           </div>
-          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="row:setSpeedValue" value="1" data-notch-every="0.25" data-notches="0.5,1!,1.5,2,2.5">
+          <input type="range" class="speed-range-slider" id="setSpeed" min="0.25" max="3" step="any" data-snap="0.25" data-precision="2" data-unit="x" data-chip="row:setSpeedValue" value="1" data-notch-every="0.25" data-notches="1!,2">
         </div>
 
         <!-- [Pitch] mirror of the speed-popover toggle -->
@@ -10240,13 +10240,13 @@
 
         <div class="settings-row focus-vol-row">
           <label class="settings-label" for="setFocusAlarmVol">Alarm Volume</label>
-          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="80" data-notch-every="10" data-notches="25,50!,75">
+          <input type="range" class="speed-range-slider" id="setFocusAlarmVol" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="80" data-notch-every="10" data-notches="50">
           <span class="settings-value" id="setFocusAlarmVolValue">80%</span>
         </div>
 
         <div class="settings-row focus-vol-row" title="Your music fades back up when you stop the alarm.">
           <label class="settings-label" for="setFocusDuck">Music While Ringing</label>
-          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="15" data-notch-every="10" data-notches="25,50!,75">
+          <input type="range" class="speed-range-slider" id="setFocusDuck" min="0" max="100" step="any" data-snap="5" data-precision="0" data-unit="%" data-chip="sibling" value="15" data-notch-every="10" data-notches="50">
           <span class="settings-value" id="setFocusDuckValue">15%</span>
         </div>
 
@@ -10866,7 +10866,7 @@
       }
       (() => {
         const bounds = el => [parseFloat(el.min), parseFloat(el.max), parseFloat(el.dataset.snap)];
-        const clamp = (el, v) => { const [min, max] = bounds(el); return Math.min(max, Math.max(min, v)); };
+        const clamp = (el, v) => { const [min, max] = bounds(el); return Math.min(max, Math.max(min, parseFloat(el.dataset.floor) || min, v)); };
         const snapTo = (el, v) => { const [min, , s] = bounds(el); return clamp(el, +(Math.round((v - min) / s) * s + min).toFixed(6)); };
         // Next grid point up or down from v, even when v sits between grid points
         const stepFrom = (el, v, dir, n = 1) => {
