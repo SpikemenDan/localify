@@ -13163,7 +13163,7 @@
         function paint() {
           const prev = $('plPreview');
           if (accent) prev.dataset.accent = accent; else delete prev.dataset.accent;
-          prev.innerHTML = LookArt.img(image) || (icon ? escapeHtml(icon) : SVG.playlist);
+          prev.innerHTML = LookArt.img(image) || (icon ? escapeHtml(icon) : editingAll ? ALL_SVG(26) : SVG.playlist);
           const icons = $('plIcons');
           icons.textContent = '';
           FOLDER_ICONS.forEach((em) => {
@@ -13171,8 +13171,8 @@
             b.type = 'button';
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(!image && icon === em));
-            if (em) b.textContent = em; else b.innerHTML = SVG.playlist;
-            b.setAttribute('aria-label', em ? 'Icon ' + em : 'Playlist icon');
+            if (em) b.textContent = em; else b.innerHTML = editingAll ? ALL_SVG(16) : SVG.playlist;
+            b.setAttribute('aria-label', em ? 'Icon ' + em : editingAll ? 'All Tracks icon' : 'Playlist icon');
             b.title = b.getAttribute('aria-label');
             b.addEventListener('click', () => { icon = em; image = ''; paint(); });
             icons.appendChild(b);
