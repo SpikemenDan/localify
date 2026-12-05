@@ -1055,7 +1055,6 @@
     .pl-icon.pl-liked { color: #fff; background: linear-gradient(135deg, #450af5 0%, #c4efd9 100%); }
     .pl-icon.pl-liked svg { fill: currentColor; }
     .pl-icon.pl-all { color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #1e3264 100%); }
-    .pl-row.pl-fixed:hover .nav-count, .pl-row.pl-fixed:focus-within .nav-count { opacity: 1; }
     /* Reordering: the picked-up row lifts and follows the pointer, the rest glide out of its way */
     #plList > .pl-row { touch-action: pan-y; }
     #plList.is-sorting, #plList.is-sorting * { cursor: grabbing !important; user-select: none; }
@@ -1185,6 +1184,52 @@
       background: rgba(var(--accent-rgb), 0.16);
     }
     .fd-preview svg { width: 26px; height: 26px; }
+    /* [Looks] the big icon beside the name is the button for Emoji / Picture */
+    .fd-pick { position: relative; flex-shrink: 0; padding: 0; border-radius: var(--radius-md); transition: transform 160ms var(--ease-out, ease); }
+    .fd-pick:hover { transform: scale(1.04); }
+    .fd-pick:active { transform: scale(0.97); }
+    .fd-pick:hover .fd-preview, .fd-pick[aria-expanded="true"] .fd-preview { box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.6); }
+    .fd-pick-badge {
+      position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px;
+      display: grid; place-items: center; border-radius: 50%;
+      background: var(--accent); color: var(--on-accent, #000);
+      box-shadow: 0 0 0 3px var(--bg-elevated, #181818);
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .fd-pick:hover .fd-pick-badge { transform: rotate(-12deg) scale(1.1); }
+    .ip-sheet {
+      margin: 10px 0 4px; border-radius: 14px; overflow: hidden;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      transform-origin: top left; animation: emo-in .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .ip-sheet.is-leaving { animation: emo-out .14s ease-in forwards; }
+    .ip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 0; border-bottom: 1px solid var(--border-subtle); }
+    .ip-tabs { display: flex; gap: 2px; }
+    .ip-tab { position: relative; padding: 8px 10px 10px; font-size: 13px; font-weight: 650; color: var(--text-secondary); border-radius: 6px 6px 0 0; }
+    .ip-tab:hover { color: var(--text-primary); }
+    .ip-tab[aria-selected="true"] { color: var(--text-primary); }
+    .ip-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .ip-remove { padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .ip-remove:hover { color: var(--danger); background: rgba(var(--fg-rgb), 0.06); }
+    .ip-search-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 4px; }
+    .ip-body { position: relative; height: 232px; overflow-y: auto; padding: 0 6px 8px; overscroll-behavior: contain; }
+    .ip-body:focus { outline: none; }
+    .ip-sec-title { position: sticky; top: 0; z-index: 1; padding: 8px 6px 4px; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-elevated); }
+    .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); }
+    .ip-cell { height: 34px; border-radius: 6px; font-size: 22px; line-height: 1; display: grid; place-items: center; transition: background .12s, transform .15s cubic-bezier(.34,1.56,.64,1); }
+    .ip-cell:hover, .ip-cell:focus-visible { background: rgba(var(--fg-rgb), 0.08); transform: scale(1.12); outline: none; }
+    .ip-cats { display: flex; justify-content: space-between; gap: 2px; padding: 4px 6px; border-top: 1px solid var(--border-subtle); }
+    .ip-cats[hidden] { display: none; }
+    .ip-cat { flex: 1; height: 30px; border-radius: 6px; font-size: 16px; filter: grayscale(1); opacity: 0.6; transition: filter .15s, opacity .15s, background .15s; }
+    .ip-cat:hover, .ip-cat.is-on { filter: none; opacity: 1; }
+    .ip-cat.is-on { background: rgba(var(--fg-rgb), 0.07); }
+    @media (prefers-reduced-motion: reduce) {
+      .fd-pick, .fd-pick-badge { transition: none; }
+      .fd-pick:hover, .fd-pick:hover .fd-pick-badge { transform: none; }
+      .ip-sheet, .ip-sheet.is-leaving { animation: none; }
+      .ip-cell:hover { transform: none; }
+    }
     /* All Tracks: the folder a song came from */
     .track-artist.has-src { display: flex; align-items: center; min-width: 0; }
     .track-artist-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
@@ -9210,104 +9255,38 @@
       .lab-act:hover:not(:disabled) .lab-act-ico { transform: none; }
     }
 
-    /* [Update check] Settings footer: live "Updated …" stamp + Check for Updates */
+    /* [Update check] Settings footer: one quiet line of version text + a Check for Updates link */
     .set-update {
-      position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; gap: 12px;
-      margin: 20px 0 6px; padding: 12px 12px 12px 12px;
-      border-radius: 16px;
-      background:
-        radial-gradient(120% 140% at 0% 0%, rgba(var(--accent-rgb), 0.22), transparent 55%),
-        radial-gradient(90% 120% at 100% 100%, rgba(var(--accent-rgb), 0.10), transparent 60%),
-        rgba(var(--fg-rgb), 0.03);
-      border: 1px solid rgba(var(--accent-rgb), 0.28);
-      box-shadow: 0 10px 28px -14px rgba(var(--accent-rgb), 0.55), inset 0 1px 0 rgba(var(--fg-rgb), 0.06);
-      transition: border-color 300ms ease, box-shadow 300ms ease;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      column-gap: 8px; row-gap: 4px;
+      margin: 22px 0 8px; padding: 0 8px;
+      font-size: 12px; line-height: 1.5; color: var(--text-muted);
+      font-variant-numeric: tabular-nums; text-align: center;
     }
-    /* a slow light sweep so the card never sits still */
-    .set-update::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(105deg, transparent 35%, rgba(var(--fg-rgb), 0.07) 50%, transparent 65%);
-      background-size: 250% 100%;
-      animation: suSheen 6s ease-in-out infinite;
+    .su-meta { white-space: nowrap; }
+    .su-dot { color: var(--text-muted); opacity: 0.7; }
+    .su-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 4px; margin: 0 -4px; border-radius: 6px;
+      font: inherit; color: var(--text-secondary);
+      transition: color 160ms ease;
     }
-    @keyframes suSheen { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
-    .set-update:hover { border-color: rgba(var(--accent-rgb), 0.5); box-shadow: 0 14px 34px -14px rgba(var(--accent-rgb), 0.75), inset 0 1px 0 rgba(var(--fg-rgb), 0.08); }
-
-    /* Art tile: equalizer bars that dance; a tick or alert replaces them after a check */
-    .su-art {
-      position: relative; flex: 0 0 40px; width: 40px; height: 40px;
-      display: grid; place-items: center;
-      border-radius: 12px;
-      background: linear-gradient(145deg, var(--accent), var(--accent-deep, var(--accent)));
-      color: var(--on-accent, #000);
-      box-shadow: 0 6px 18px -4px rgba(var(--accent-rgb), 0.6);
+    .su-btn:hover:not(:disabled) { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+    .su-btn:disabled { cursor: default; }
+    .su-btn svg { transition: transform 500ms ease; }
+    .su-btn:hover:not(:disabled) svg { transform: rotate(180deg); }
+    .su-status { white-space: nowrap; transition: color 200ms ease; }
+    @media (max-width: 480px) {   /* phones: version on one line, the link under it */
+      .set-update { flex-direction: column; }
+      .set-update > .su-dot { display: none; }
     }
-    .su-art::after {
-      content: ""; position: absolute; inset: -4px; border-radius: 16px;
-      border: 2px solid rgba(var(--accent-rgb), 0.55);
-      animation: suRing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-      pointer-events: none;
-    }
-    @keyframes suRing { 0% { transform: scale(0.92); opacity: 0.9; } 70%, 100% { transform: scale(1.22); opacity: 0; } }
-    .su-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-    .su-eq i {
-      display: block; width: 4px; height: 100%; border-radius: 2px;
-      background: currentColor; transform-origin: 50% 100%;
-      animation: suBar 1.1s ease-in-out infinite;
-    }
-    .su-eq i:nth-child(1) { animation-delay: -0.2s; }
-    .su-eq i:nth-child(2) { animation-delay: -0.65s; animation-duration: 0.9s; }
-    .su-eq i:nth-child(3) { animation-delay: -0.4s; animation-duration: 1.25s; }
-    .su-eq i:nth-child(4) { animation-delay: -0.85s; }
-    @keyframes suBar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
-    .su-ico { position: absolute; display: none; }
-
-    .su-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-    .su-eyebrow {
-      display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
-      color: var(--accent);
-    }
-    .su-eyebrow > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-    .su-live { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: suBlink 1.6s ease-in-out infinite; }
-    @keyframes suBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    /* One line: "Updated 3d Ago · Checked 2m Ago"; a check's result takes the whole line for a moment */
-    .su-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .su-when { flex: none; font-size: 13.5px; font-weight: 750; letter-spacing: -0.01em; color: var(--text-primary); }
-    .su-sep { flex: none; color: var(--text-muted); }
-    .su-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: var(--text-secondary); transition: color 200ms ease; }
-    .set-update[data-note] .su-when, .set-update[data-note] .su-sep { display: none; }
-    .set-update[data-note] .su-status { font-size: 13px; }
-    .su-btn { flex-shrink: 0; gap: 6px; white-space: nowrap; }
-    @media (max-width: 480px) {
-      .su-btn { width: 38px; height: 38px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
-      .su-btn > span { display: none; }
-    }
-    .su-btn svg { flex-shrink: 0; transition: transform 500ms ease; }
-    .su-btn:hover svg { transform: rotate(180deg); }
-
-    /* States */
     .set-update[data-state="checking"] .su-btn svg { animation: suSpin 0.8s linear infinite; }
-    .set-update[data-state="checking"] .su-eq i { animation-duration: 0.45s; }
-    .set-update[data-state="checking"] .su-art::after { animation-duration: 1s; }
-    .set-update[data-state="ok"] .su-status, .set-update[data-state="new"] .su-status { color: var(--accent); font-weight: 650; }
-    .set-update[data-state="ok"] .su-eq, .set-update[data-state="error"] .su-eq { display: none; }
-    .set-update[data-state="ok"] .su-ico-ok, .set-update[data-state="error"] .su-ico-err { display: block; animation: suPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes suPop { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    .set-update[data-state="new"] { border-color: var(--accent); }
-    .set-update[data-state="new"] .su-art { animation: suBounce 1.2s ease-in-out infinite; }
-    @keyframes suBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    .set-update[data-state="error"] { border-color: rgba(233, 20, 41, 0.45); }
+    .set-update[data-state="ok"] .su-status, .set-update[data-state="new"] .su-status { color: var(--accent); font-weight: 600; }
     .set-update[data-state="error"] .su-status { color: var(--danger); }
-    .set-update[data-state="error"] .su-art { background: var(--danger); color: #fff; box-shadow: 0 6px 18px -4px rgba(233, 20, 41, 0.6); }
-    .set-update[data-state="error"] .su-art::after { border-color: rgba(233, 20, 41, 0.5); }
     @keyframes suSpin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
-      .set-update::before, .su-art::after, .su-eq i, .su-live,
-      .set-update[data-state="checking"] .su-btn svg, .set-update[data-state="new"] .su-art { animation: none; }
-      .su-eq i:nth-child(odd) { transform: scaleY(0.55); }
-      .su-btn:hover svg { transform: none; }
+      .set-update[data-state="checking"] .su-btn svg { animation: none; }
+      .su-btn:hover:not(:disabled) svg { transform: none; }
     }
     /* [/Song Lab] [/Update check] */
   </style>
@@ -9640,6 +9619,7 @@
                 <span class="pl-name">All Tracks</span>
                 <span class="nav-count" id="countAll">0</span>
               </button>
+              <button type="button" class="pl-edit" data-pl-edit="all" title="Change Icon or Color" aria-label="Edit All Tracks"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>
             </div>
             <div class="pl-row" data-lib-id="liked">
               <button type="button" class="pl-item" data-view="liked" id="navLiked">
@@ -10478,18 +10458,11 @@
 
       <!-- [Update check] Last updated stamp + Check for Updates -->
       <div class="set-update" id="setUpdate">
-        <span class="su-art" aria-hidden="true">
-          <span class="su-eq"><i></i><i></i><i></i><i></i></span>
-          <svg class="su-ico su-ico-ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
-          <svg class="su-ico su-ico-err" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6"></path><path d="M12 17h.01"></path></svg>
-        </span>
-        <span class="su-text">
-          <span class="su-eyebrow"><span class="su-live" aria-hidden="true"></span><span id="suBuild">Localify</span></span>
-          <span class="su-line"><span class="su-when" id="suWhen">Localify</span><span class="su-sep" aria-hidden="true">·</span><span class="su-status" id="suStatus" aria-live="polite">Never Checked</span></span>
-        </span>
-        <button type="button" class="btn-secondary su-btn" id="suCheck" title="Check for Updates" aria-label="Check for Updates">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
-          <span>Check</span>
+        <span class="su-meta"><span id="suBuild">Localify</span> <span class="su-dot" aria-hidden="true">·</span> <span id="suWhen"></span></span>
+        <span class="su-dot" aria-hidden="true">·</span>
+        <button type="button" class="su-btn" id="suCheck">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+          <span class="su-status" id="suStatus" aria-live="polite">Check for Updates</span>
         </button>
       </div>
     </div>
@@ -10892,7 +10865,7 @@
       <h2 class="lp-dialog-title" id="fdTitle">Name This Folder</h2>
       <p class="fd-sub" id="fdSub"></p>
       <div class="lp-editor-top">
-        <span class="fd-preview" id="fdPreview" aria-hidden="true"></span>
+        <button type="button" class="fd-pick" id="fdPick" aria-haspopup="dialog" aria-expanded="false" aria-label="Change Icon" title="Change Icon"><span class="fd-preview" id="fdPreview" aria-hidden="true"></span><span class="fd-pick-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></button>
         <label class="lp-field">
           <span>Name</span>
           <input type="text" id="fdName" maxlength="40" autocomplete="off" spellcheck="false">
@@ -10937,7 +10910,7 @@
     <form id="plForm" method="dialog" novalidate>
       <h2 class="lp-dialog-title" id="plTitle">New Playlist</h2>
       <div class="lp-editor-top">
-        <span class="fd-preview" id="plPreview" aria-hidden="true"></span>
+        <button type="button" class="fd-pick" id="plPick" aria-haspopup="dialog" aria-expanded="false" aria-label="Change Icon" title="Change Icon"><span class="fd-preview" id="plPreview" aria-hidden="true"></span><span class="fd-pick-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></button>
         <label class="lp-field">
           <span>Name</span>
           <input type="text" id="plName" maxlength="40" autocomplete="off" spellcheck="false" placeholder="My playlist">
@@ -11217,7 +11190,129 @@
         return b;
       }
 
-      return { button: button, toggle: toggle, close: close, firstGlyph: firstGlyph };
+      /** [Looks] Notion-style icon sheet: Emoji / Picture tabs, Remove, a search box and one
+       *  scrolling grid with a heading per group, and category jumps along the bottom.
+       *  o: { onPick(glyph), onPicture(), onRemove() | null } -> element */
+      function sheet(o) {
+        var el = document.createElement('div');
+        el.className = 'ip-sheet';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-label', 'Change Icon');
+        el.innerHTML =
+          '<div class="ip-head">' +
+            '<div class="ip-tabs" role="tablist">' +
+              '<button type="button" class="ip-tab" role="tab" aria-selected="true" data-t="emoji">Emoji</button>' +
+              '<button type="button" class="ip-tab" role="tab" aria-selected="false" data-t="picture">Picture</button>' +
+            '</div>' +
+            (o.onRemove ? '<button type="button" class="ip-remove">Remove</button>' : '') +
+          '</div>' +
+          '<div class="ip-search-row"><input type="text" class="emo-search ip-search" autocomplete="off" spellcheck="false" aria-label="Search emoji, or type one" placeholder="Search emoji…">' +
+            (isWin ? '<span class="emo-hint" title="Opens the Windows emoji keyboard; what you pick lands here"><kbd>⊞ Win</kbd><kbd>.</kbd></span>' : '') +
+          '</div>' +
+          '<div class="ip-body" tabindex="-1"></div>' +
+          '<div class="ip-cats"></div>';
+        var body = el.querySelector('.ip-body');
+        var search = el.querySelector('.ip-search');
+        var cats = el.querySelector('.ip-cats');
+        var groups = GROUPS.slice();
+        var rec = recent();
+        if (rec.length) groups.unshift({ id: 'recent', label: 'Recent', icon: '🕘', items: rec.map(function (e) { return { e: e, k: '' }; }) });
+
+        function cell(it) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ip-cell';
+          b.textContent = it.e;
+          b.title = it.k ? it.k.split(' ')[0] : it.e;
+          return b;
+        }
+        function section(id, label, items) {
+          var sec = document.createElement('div');
+          sec.className = 'ip-sec';
+          sec.dataset.g = id;
+          var h = document.createElement('div');
+          h.className = 'ip-sec-title';
+          h.textContent = label;
+          var grid = document.createElement('div');
+          grid.className = 'ip-grid';
+          items.forEach(function (it) { grid.appendChild(cell(it)); });
+          sec.appendChild(h); sec.appendChild(grid);
+          return sec;
+        }
+        function markCat() {
+          var top = body.scrollTop + 8, on = groups[0].id;
+          if (body.offsetParent) {   // not laid out yet (still being built): the first group
+            body.querySelectorAll('.ip-sec').forEach(function (x) { if (x.offsetTop - body.firstChild.offsetTop <= top) on = x.dataset.g; });
+          }
+          Array.prototype.forEach.call(cats.children, function (c) { c.classList.toggle('is-on', c.dataset.g === on); });
+        }
+        function showAll() {
+          body.textContent = '';
+          groups.forEach(function (g) { body.appendChild(section(g.id, g.label, g.items)); });
+          cats.hidden = false;
+          markCat();
+        }
+        groups.forEach(function (g) {
+          var t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'ip-cat';
+          t.dataset.g = g.id;
+          t.textContent = g.icon;
+          t.title = g.label;
+          t.setAttribute('aria-label', g.label);
+          cats.appendChild(t);
+        });
+        cats.addEventListener('click', function (e) {
+          var t = e.target.closest('.ip-cat');
+          if (!t) return;
+          if (search.value) { search.value = ''; showAll(); }
+          var sec = body.querySelector('.ip-sec[data-g="' + t.dataset.g + '"]');
+          if (sec) body.scrollTo({ top: sec.offsetTop - body.firstChild.offsetTop, behavior: 'smooth' });
+        });
+        body.addEventListener('scroll', markCat, { passive: true });
+        body.addEventListener('click', function (e) {
+          var b = e.target.closest('.ip-cell');
+          if (b) { remember(b.textContent); o.onPick(b.textContent); }
+        });
+        el.querySelector('.ip-tabs').addEventListener('click', function (e) {
+          var t = e.target.closest('.ip-tab');
+          if (t && t.dataset.t === 'picture') o.onPicture();
+        });
+        var rm = el.querySelector('.ip-remove');
+        if (rm) rm.addEventListener('click', function () { o.onRemove(); });
+        search.addEventListener('input', function () {
+          var v = search.value;
+          if (PICTO.test(v)) {   // an emoji typed straight in (Windows key + ., a phone keyboard, a paste)
+            var seg = v;
+            if (window.Intl && Intl.Segmenter) {
+              for (var it = new Intl.Segmenter().segment(v)[Symbol.iterator](), x = it.next(); !x.done; x = it.next()) {
+                if (PICTO.test(x.value.segment)) { seg = x.value.segment; break; }
+              }
+            }
+            var g = firstGlyph(seg); remember(g); o.onPick(g);
+            return;
+          }
+          var q = v.trim().toLowerCase();
+          if (!q) { showAll(); return; }
+          var seen = {};
+          var hits = ALL.filter(function (it) { if (seen[it.e] || it.k.indexOf(q) < 0) return false; seen[it.e] = 1; return true; });
+          body.textContent = '';
+          cats.hidden = true;
+          if (!hits.length) {
+            var p = document.createElement('p'); p.className = 'emo-empty';
+            p.textContent = isWin ? 'Nothing here. Try Windows key + . for every emoji.' : 'Nothing here. Try your emoji keyboard.';
+            body.appendChild(p);
+          } else body.appendChild(section('results', 'Results', hits));
+          body.scrollTop = 0;
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); var f = body.querySelector('.ip-cell'); if (f) { remember(f.textContent); o.onPick(f.textContent); } }
+        });
+        showAll();
+        return el;
+      }
+
+      return { button: button, toggle: toggle, close: close, firstGlyph: firstGlyph, sheet: sheet };
     })();
   </script>
   <script>
@@ -11271,6 +11366,7 @@
         SONG_DETAILS: 'localify_song_details_v1',   // [AI Tagger] auto-fill { "likekey|size": details | 'ok' }
         SONG_ANSWERS: 'localify_song_answers_v1',   // [AI Tagger] { artists: { name: spelling }, albums: { folder: { album, year } } }
         ACOUSTID: 'localify_acoustid_v1',           // [AcoustID] { key }: the user's own AcoustID application key
+        ALL_LOOK: 'localify_all_look_v1',           // [Looks] All Tracks' own { icon, image, accent }
         FOLDER_LOOKS: 'localify_folder_looks_v1',   // [Folder looks] { folderName: { label, icon, accent } }
         PLAYLISTS: 'localify_playlists_v1',         // [Playlists] [{ id, name, icon, accent, keys: [likeKey], created }]
         SKIPPED: 'localify_skipped_v1',             // [Queue] [likeKey]: songs crossed out in the queue, never auto-played
@@ -11944,18 +12040,6 @@
           clearTimeout(timer);
           timer = setTimeout(() => fn.apply(this, args), delay);
         };
-      }
-
-      function formatRelativeTime(timestamp) {
-        const seconds = Math.floor((Date.now() - timestamp) / 1000);
-        if (seconds < 60) return 'just now';
-        const minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return `${minutes}m ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        if (days < 30) return `${days}d ago`;
-        return `${Math.floor(days / 30)}mo ago`;
       }
 
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -13045,12 +13129,22 @@
           }
         }
 
-        /** Adds "your own icon" and "your own picture" to an icon row.
-         *  o: { icon, image, presets, setIcon(glyph), setImage(dataUrl) } */
+        /** The big icon beside the name opens a Notion-style sheet under the name row:
+         *  Emoji (search + every emoji), Picture (straight to the file picker) and Remove.
+         *  o: { pick, icon, image, setIcon(glyph), setImage(dataUrl), reset() } */
+        let open = null;   // { el, owner, outside, key }
+        function closeSheet(refocus) {
+          if (!open) return;
+          const c = open; open = null;
+          c.owner.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('pointerdown', c.outside, true);
+          const d = c.owner.closest('dialog');
+          if (d) d.removeEventListener('keydown', c.key, true);
+          c.el.classList.add('is-leaving');
+          setTimeout(() => c.el.remove(), 140);
+          if (refocus) c.owner.focus();
+        }
         function addControls(row, o) {
-          const custom = o.icon && !o.presets.includes(o.icon) && !o.image ? o.icon : '';
-          row.appendChild(EmojiPicker.button({ row, custom, radio: true, onPick: (g) => o.setIcon(g) }));
-
           const file = document.createElement('input');
           file.type = 'file';
           file.accept = 'image/*';
@@ -13060,27 +13154,31 @@
             if (!f) return;
             try { o.setImage(await fromFile(f)); } catch (e) { showToast(e.message); }
           });
-          const pic = document.createElement('button');
-          pic.type = 'button';
-          pic.className = 'lp-img-btn';
-          pic.setAttribute('role', 'radio');
-          pic.setAttribute('aria-checked', String(!!safe(o.image)));
-          pic.setAttribute('aria-label', safe(o.image) ? 'Your picture. Press to pick another.' : 'Use your own picture');
-          pic.title = safe(o.image) ? 'Pick another picture' : 'Use your own picture';
-          pic.innerHTML = safe(o.image) ? img(o.image) : PIC;
-          pic.addEventListener('click', () => file.click());
-          row.appendChild(pic);
           row.appendChild(file);
-          if (safe(o.image)) {
-            const rm = document.createElement('button');
-            rm.type = 'button';
-            rm.className = 'lp-img-remove';
-            rm.setAttribute('aria-label', 'Remove picture');
-            rm.title = 'Remove picture';
-            rm.textContent = '✕';
-            rm.addEventListener('click', () => o.setImage(''));
-            row.appendChild(rm);
-          }
+          const pick = o.pick;
+          pick.onclick = () => {
+            if (open && open.owner === pick) { closeSheet(false); return; }
+            closeSheet(false);
+            const el = EmojiPicker.sheet({
+              onPick: (g) => { closeSheet(true); o.setIcon(g); },
+              onPicture: () => { closeSheet(false); file.click(); },
+              onRemove: (o.icon || safe(o.image)) ? () => { closeSheet(true); o.reset(); } : null
+            });
+            const top = pick.closest('.lp-editor-top') || pick;
+            top.insertAdjacentElement('afterend', el);
+            const dialog = pick.closest('dialog');
+            const outside = (e) => { if (!el.contains(e.target) && !pick.contains(e.target)) closeSheet(false); };
+            const key = (e) => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); closeSheet(true); } };
+            document.addEventListener('pointerdown', outside, true);
+            if (dialog) {
+              dialog.addEventListener('keydown', key, true);
+              dialog.addEventListener('close', () => closeSheet(false), { once: true });
+            }
+            pick.setAttribute('aria-expanded', 'true');
+            open = { el, owner: pick, outside, key };
+            el.querySelector('.ip-search').focus({ preventScroll: true });
+            if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          };
         }
 
         return { safe, img, addControls };
@@ -13118,21 +13216,22 @@
             icons.appendChild(b);
           });
           LookArt.addControls(icons, {
-            icon, image, presets: FOLDER_ICONS,
+            pick: $('fdPick'), icon, image,
             setIcon: (g) => { icon = g; image = ''; paint(); },
-            setImage: (u) => { image = u; paint(); }
+            setImage: (u) => { image = u; paint(); },
+            reset: () => { icon = ''; image = ''; paint(); }
           });
           const colors = $('fdColors');
           colors.textContent = '';
-          [{ id: '', name: 'Same as the app' }].concat(ACCENTS).forEach((a) => {
+          ACCENTS.forEach((a) => {   // no pick = the app's own accent; pressing the chosen one again clears it
             const b = document.createElement('button');
             b.type = 'button';
-            if (a.id) b.dataset.accent = a.id; else b.className = 'fd-auto';
+            b.dataset.accent = a.id;
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(accent === a.id));
             b.setAttribute('aria-label', a.name);
-            b.title = a.name;
-            b.addEventListener('click', () => { accent = a.id; paint(); });
+            b.title = accent === a.id ? a.name + ' (press again to use the app color)' : a.name;
+            b.addEventListener('click', () => { accent = accent === a.id ? '' : a.id; paint(); });
             colors.appendChild(b);
           });
         }
@@ -13146,7 +13245,10 @@
           $('fdTitle').textContent = isNew ? 'Name This Folder' : 'Edit Folder';
           $('fdSub').textContent = isNew
             ? `You added “${name}”. Give it a name and a look. It's remembered after you reload.`
-            : `Folder on your device: “${name}”`;
+            : `Folder on your device: “${name}”` + (() => {
+              const added = folderAddedText(state.recentFolders.find(x => x.name === name));
+              return added ? ` · ${added}` : '';
+            })();
           $('fdName').value = look.label || name;
           $('fdSkip').textContent = isNew ? 'Skip' : 'Cancel';
           paint();
@@ -13344,6 +13446,7 @@
           .map(p => ({ ...p, keys: Array.isArray(p.keys) ? Array.from(new Set(p.keys.filter(k => typeof k === 'string'))) : [] }));
 
         const dlg = $('plDialog');
+        let editingAll = false;   // [Looks] the dialog is styling All Tracks
         let editing = null, icon = '', accent = '', image = '', pendingTrack = null;
 
         const byId = (id) => lists.find(p => p.id === id) || null;
@@ -13354,6 +13457,26 @@
         function save() {
           if (!saveJSONChecked(STORAGE_KEYS.PLAYLISTS, lists)) showToast('Couldn’t save playlists: this browser’s storage is full. Try removing a picture.');
         }
+        /* [Looks] All Tracks keeps its name but can take an icon, a picture and a color */
+        let allLook = loadJSON(STORAGE_KEYS.ALL_LOOK, {});
+        if (!allLook || typeof allLook !== 'object' || Array.isArray(allLook)) allLook = {};
+        const ALL_SVG = (n) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`;
+        function paintAll() {
+          const el = document.querySelector('#navAll .pl-icon');
+          if (!el) return;
+          const custom = !!(LookArt.safe(allLook.image) || allLook.icon || allLook.accent);
+          el.classList.toggle('pl-all', !custom);   // the default gradient tile until you style it
+          if (allLook.accent) el.dataset.accent = allLook.accent; else delete el.dataset.accent;
+          el.innerHTML = LookArt.img(allLook.image) || (allLook.icon ? escapeHtml(allLook.icon) : ALL_SVG(16));
+        }
+        /** The hero cover for All Tracks: your picture or icon, else the note. */
+        function allHero(banner, cover) {
+          if (allLook.accent) { banner.dataset.accent = allLook.accent; banner.style.setProperty('--tint-rgb', 'var(--accent-rgb)'); }
+          if (LookArt.safe(allLook.image)) { cover.innerHTML = LookArt.img(allLook.image); return true; }
+          if (allLook.icon) { cover.innerHTML = `<span class="pl-hero-emoji">${escapeHtml(allLook.icon)}</span>`; return true; }
+          return false;
+        }
+
         function iconHTML(p, big) {
           if (LookArt.safe(p.image)) return LookArt.img(p.image);
           if (p.icon) return escapeHtml(p.icon);
@@ -13479,7 +13602,7 @@
         function paint() {
           const prev = $('plPreview');
           if (accent) prev.dataset.accent = accent; else delete prev.dataset.accent;
-          prev.innerHTML = LookArt.img(image) || (icon ? escapeHtml(icon) : SVG.playlist);
+          prev.innerHTML = LookArt.img(image) || (icon ? escapeHtml(icon) : editingAll ? ALL_SVG(26) : SVG.playlist);
           const icons = $('plIcons');
           icons.textContent = '';
           FOLDER_ICONS.forEach((em) => {
@@ -13487,49 +13610,55 @@
             b.type = 'button';
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(!image && icon === em));
-            if (em) b.textContent = em; else b.innerHTML = SVG.playlist;
-            b.setAttribute('aria-label', em ? 'Icon ' + em : 'Playlist icon');
+            if (em) b.textContent = em; else b.innerHTML = editingAll ? ALL_SVG(16) : SVG.playlist;
+            b.setAttribute('aria-label', em ? 'Icon ' + em : editingAll ? 'All Tracks icon' : 'Playlist icon');
             b.title = b.getAttribute('aria-label');
             b.addEventListener('click', () => { icon = em; image = ''; paint(); });
             icons.appendChild(b);
           });
           LookArt.addControls(icons, {
-            icon, image, presets: FOLDER_ICONS,
+            pick: $('plPick'), icon, image,
             setIcon: (g) => { icon = g; image = ''; paint(); },
-            setImage: (u) => { image = u; paint(); }
+            setImage: (u) => { image = u; paint(); },
+            reset: () => { icon = ''; image = ''; paint(); }
           });
           const colors = $('plColors');
           colors.textContent = '';
-          [{ id: '', name: 'Same as the app' }].concat(ACCENTS).forEach((a) => {
+          ACCENTS.forEach((a) => {   // no pick = the app's own accent; pressing the chosen one again clears it
             const b = document.createElement('button');
             b.type = 'button';
-            if (a.id) b.dataset.accent = a.id; else b.className = 'fd-auto';
+            b.dataset.accent = a.id;
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(accent === a.id));
             b.setAttribute('aria-label', a.name);
-            b.title = a.name;
-            b.addEventListener('click', () => { accent = a.id; paint(); });
+            b.title = accent === a.id ? a.name + ' (press again to use the app color)' : a.name;
+            b.addEventListener('click', () => { accent = accent === a.id ? '' : a.id; paint(); });
             colors.appendChild(b);
           });
         }
 
         function openDialog(p, track) {
           if (dlg.open) return;
-          editing = p;
+          const isAll = p === 'all';
+          editingAll = isAll;
+          if (isAll) p = { name: 'All Tracks', icon: allLook.icon, image: allLook.image, accent: allLook.accent };
+          editing = isAll ? null : p;
           pendingTrack = track ? [].concat(track) : null;   // one song or several
           // [Liked] with Liked Songs deleted, a new playlist starts as "Liked Songs" with a heart
           const suggestLiked = !p && state.likedOff;
           icon = p ? p.icon || '' : suggestLiked ? '❤️' : '';
           image = p ? LookArt.safe(p.image) : '';
           accent = p ? p.accent || '' : '';
-          $('plTitle').textContent = p ? 'Edit Playlist' : 'New Playlist';
+          $('plTitle').textContent = isAll ? 'Edit All Tracks' : p ? 'Edit Playlist' : 'New Playlist';
           $('plName').value = p ? p.name : suggestLiked ? 'Liked Songs' : '';
+          $('plName').readOnly = isAll;   // All Tracks keeps its name
+          $('plName').title = isAll ? 'All Tracks always keeps its name' : '';
           $('plSave').textContent = p ? 'Save' : 'Create';
-          $('plDelete').hidden = !p;
+          $('plDelete').hidden = !p || isAll;
           paint();
           dlg.showModal();
-          $('plName').focus();
-          $('plName').select();
+          if (isAll) focusSurface(dlg);
+          else { $('plName').focus(); $('plName').select(); }
         }
 
         function uniqueName(base) {
@@ -13543,6 +13672,18 @@
         $('plForm').addEventListener('submit', (e) => {
           e.preventDefault();
           let name = $('plName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (editingAll) {
+            allLook = {};
+            if (icon) allLook.icon = icon;
+            if (image) allLook.image = image;
+            if (accent) allLook.accent = accent;
+            if (!saveJSONChecked(STORAGE_KEYS.ALL_LOOK, allLook)) showToast('Couldn’t save that: this browser’s storage is full. Try without the picture.');
+            paintAll();
+            if (state.activeView === 'all') renderHeroHeader();
+            dlg.close();
+            showToast('All Tracks Updated');
+            return;
+          }
           if (editing) {
             editing.name = name || editing.name;
             if (icon) editing.icon = icon; else delete editing.icon;
@@ -13603,19 +13744,19 @@
             showToast(`Deleted “${gone.name}”. Your songs are still in your library.`);
           });
         });
-        dlg.addEventListener('close', () => { editing = null; pendingTrack = null; });
+        dlg.addEventListener('close', () => { editing = null; editingAll = false; pendingTrack = null; $('plName').readOnly = false; $('plName').title = ''; });
 
         $('btnNewPlaylist').addEventListener('click', () => openDialog(null));
         $('plList').addEventListener('click', (e) => {
           const edit = e.target.closest('[data-pl-edit]');
-          if (edit) { openDialog(byId(edit.dataset.plEdit)); return; }
+          if (edit) { openDialog(edit.dataset.plEdit === 'all' ? 'all' : byId(edit.dataset.plEdit)); return; }
           const item = e.target.closest('.pl-user .pl-item');
           if (item) switchView(item.dataset.view);
         });
 
         return {
           all: () => lists,
-          byId, fromView, viewOf, iconHTML, tracksOf, has, hasAll, toggle, addMany, removeMany, removeFromCurrent, renameKey,
+          byId, fromView, viewOf, iconHTML, allHero, paintAll, tracksOf, has, hasAll, toggle, addMany, removeMany, removeFromCurrent, renameKey,
           render, updateCounts,
           create: (track) => openDialog(null, track),
           isView: (view) => !!fromView(view)
@@ -14015,8 +14156,11 @@
 
       /* ---- Folder history (sidebar) ---- */
       function saveFolderToHistory(name, trackCount) {
+        const prev = state.recentFolders.find(f => f.name === name);
+        const now = Date.now();
+        const addedAt = (prev && (prev.addedAt || prev.lastUsed)) || now;   // when it was first added; re-adding keeps it
         state.recentFolders = state.recentFolders.filter(f => f.name !== name);
-        state.recentFolders.unshift({ name, trackCount, lastUsed: Date.now() });
+        state.recentFolders.unshift({ name, trackCount, lastUsed: now, addedAt });
         if (state.recentFolders.length > MAX_RECENT_FOLDERS) {
           state.recentFolders.length = MAX_RECENT_FOLDERS;
         }
@@ -14239,6 +14383,12 @@
         openFolderPicker();
       }
 
+      /** "Added 3 Dec 2026" for a folder record, or '' if it has no date. */
+      function folderAddedText(f) {
+        const t = f && (f.addedAt || f.lastUsed);
+        return t ? 'Added ' + new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      }
+
       /** [Folder recheck] A folder's refresh button, with a dot while its new songs wait in Song Lab. */
       function recheckButtonHTML(name) {
         const fresh = SongLog.newIn(name);
@@ -14263,7 +14413,7 @@
             ${folderIconHTML(f.name)}
             <div class="recent-folder-info">
               <div class="recent-folder-name" title="${escapeHtml(folderLabel(f.name) === f.name ? f.name : folderLabel(f.name) + ' (' + f.name + ')')}">${escapeHtml(folderLabel(f.name))}</div>
-              <div class="recent-folder-meta">${f.trackCount} track${f.trackCount !== 1 ? 's' : ''} &bull; ${formatRelativeTime(f.lastUsed)}</div>
+              <div class="recent-folder-meta" title="${escapeHtml(folderAddedText(f))}">${f.trackCount} Track${f.trackCount !== 1 ? 's' : ''}</div>
             </div>
             ${recheckButtonHTML(f.name)}
             <button class="recent-folder-remove recent-folder-edit" data-edit-folder="${escapeHtml(f.name)}" title="Rename or Restyle" aria-label="Edit ${escapeHtml(folderLabel(f.name))}">${SVG.edit}</button>
@@ -15565,6 +15715,7 @@
           dom.heroType.textContent = 'Waiting for Details';
           dom.heroTitle.textContent = 'Unsorted';
         }
+        if (state.activeView === 'all' && Playlists.allHero(dom.heroBanner, dom.heroCover)) return;   // [Looks]
         dom.heroCover.innerHTML = isLiked ? SVG.heartFilled64 : SVG.note(64, '#ffffff');
       }
 
@@ -25786,6 +25937,7 @@ self.onmessage = async (e) => {
       updateVolumeUI();
       updatePlayerBarUI();
       Playlists.render();   // [Playlists]
+      Playlists.paintAll();   // [Looks] All Tracks' own icon and color
       applyLikedShown();    // [Liked]
       switchView(state.activeView === 'liked' || Playlists.isView(state.activeView) || Browse.isBrowseView(state.activeView) ? state.activeView : 'all');   // [Looks] + browse views
       renderAll();
@@ -26649,15 +26801,15 @@ self.onmessage = async (e) => {
           var note = '';   // the last check's result, until the next render tick replaces "Checked …"
           function renderStamp() {
             if (!su.wrap || document.hidden) return;   // no ticking in a background tab
-            if (su.build) su.build.textContent = isDev ? 'Dev Build' : 'Build ' + build.slice(0, 7);
+            if (su.build) su.build.textContent = 'Localify ' + (isDev ? 'Dev Build' : build.slice(0, 7));
             if (isNaN(stamp)) su.when.textContent = isDev ? 'Development Copy' : 'Localify';
             else su.when.textContent = (isDev ? 'Edited ' : 'Updated ') + agoShort(stamp);
             if (!isNaN(stamp)) su.when.title = (isDev ? 'Edited ' : 'Updated ') + ago(stamp) + ' · ' + new Date(stamp).toLocaleString();
             if (su.wrap.dataset.state === 'checking') return;
             var last = Number(get(K_LAST)) || 0;
             su.wrap.toggleAttribute('data-note', !!note);
-            su.status.textContent = note || (last ? 'Checked ' + agoShort(last) : 'Never Checked');
-            su.status.title = note || (last ? 'Last Checked ' + ago(last) : '');
+            su.status.textContent = note || 'Check for Updates';
+            su.btn.title = last ? 'Last Checked ' + ago(last) : 'Check for Updates';
           }
           function finish(state, text) {
             su.wrap.dataset.state = state;
