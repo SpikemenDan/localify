@@ -12622,7 +12622,10 @@
           $('fdTitle').textContent = isNew ? 'Name This Folder' : 'Edit Folder';
           $('fdSub').textContent = isNew
             ? `You added “${name}”. Give it a name and a look. It's remembered after you reload.`
-            : `Folder on your device: “${name}”`;
+            : `Folder on your device: “${name}”` + (() => {
+              const added = folderAddedText(state.recentFolders.find(x => x.name === name));
+              return added ? ` · ${added}` : '';
+            })();
           $('fdName').value = look.label || name;
           $('fdSkip').textContent = isNew ? 'Skip' : 'Cancel';
           paint();
@@ -13491,8 +13494,11 @@
 
       /* ---- Folder history (sidebar) ---- */
       function saveFolderToHistory(name, trackCount) {
+        const prev = state.recentFolders.find(f => f.name === name);
+        const now = Date.now();
+        const addedAt = (prev && (prev.addedAt || prev.lastUsed)) || now;   // when it was first added; re-adding keeps it
         state.recentFolders = state.recentFolders.filter(f => f.name !== name);
-        state.recentFolders.unshift({ name, trackCount, lastUsed: Date.now() });
+        state.recentFolders.unshift({ name, trackCount, lastUsed: now, addedAt });
         if (state.recentFolders.length > MAX_RECENT_FOLDERS) {
           state.recentFolders.length = MAX_RECENT_FOLDERS;
         }
@@ -13702,6 +13708,12 @@
         openFolderPicker();
       }
 
+      /** "Added 3 Dec 2026" for a folder record, or '' if it has no date. */
+      function folderAddedText(f) {
+        const t = f && (f.addedAt || f.lastUsed);
+        return t ? 'Added ' + new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      }
+
       function renderRecentFolders() {
         const n = state.recentFolders.length;
         document.getElementById('libFoldersEmpty').hidden = n > 0;
@@ -13715,7 +13727,7 @@
             ${folderIconHTML(f.name)}
             <div class="recent-folder-info">
               <div class="recent-folder-name" title="${escapeHtml(folderLabel(f.name) === f.name ? f.name : folderLabel(f.name) + ' (' + f.name + ')')}">${escapeHtml(folderLabel(f.name))}</div>
-              <div class="recent-folder-meta">${f.trackCount} Track${f.trackCount !== 1 ? 's' : ''}</div>
+              <div class="recent-folder-meta" title="${escapeHtml(folderAddedText(f))}">${f.trackCount} Track${f.trackCount !== 1 ? 's' : ''}</div>
             </div>
             <button class="recent-folder-remove recent-folder-edit" data-edit-folder="${escapeHtml(f.name)}" title="Rename or Restyle" aria-label="Edit ${escapeHtml(folderLabel(f.name))}">${SVG.edit}</button>
             <button class="recent-folder-remove recent-folder-del" data-remove-folder="${escapeHtml(f.name)}" title="Remove Folder" aria-label="Remove ${escapeHtml(folderLabel(f.name))}">${SVG.trash}</button>
