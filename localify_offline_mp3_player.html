@@ -1033,7 +1033,6 @@
     .pl-icon.pl-liked { color: #fff; background: linear-gradient(135deg, #450af5 0%, #c4efd9 100%); }
     .pl-icon.pl-liked svg { fill: currentColor; }
     .pl-icon.pl-all { color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #1e3264 100%); }
-    .pl-row.pl-fixed:hover .nav-count, .pl-row.pl-fixed:focus-within .nav-count { opacity: 1; }
     /* Reordering: the picked-up row lifts and follows the pointer, the rest glide out of its way */
     #plList > .pl-row { touch-action: pan-y; }
     #plList.is-sorting, #plList.is-sorting * { cursor: grabbing !important; user-select: none; }
@@ -1163,6 +1162,52 @@
       background: rgba(var(--accent-rgb), 0.16);
     }
     .fd-preview svg { width: 26px; height: 26px; }
+    /* [Looks] the big icon beside the name is the button for Emoji / Picture */
+    .fd-pick { position: relative; flex-shrink: 0; padding: 0; border-radius: var(--radius-md); transition: transform 160ms var(--ease-out, ease); }
+    .fd-pick:hover { transform: scale(1.04); }
+    .fd-pick:active { transform: scale(0.97); }
+    .fd-pick:hover .fd-preview, .fd-pick[aria-expanded="true"] .fd-preview { box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.6); }
+    .fd-pick-badge {
+      position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px;
+      display: grid; place-items: center; border-radius: 50%;
+      background: var(--accent); color: var(--on-accent, #000);
+      box-shadow: 0 0 0 3px var(--bg-elevated, #181818);
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .fd-pick:hover .fd-pick-badge { transform: rotate(-12deg) scale(1.1); }
+    .ip-sheet {
+      margin: 10px 0 4px; border-radius: 14px; overflow: hidden;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      transform-origin: top left; animation: emo-in .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .ip-sheet.is-leaving { animation: emo-out .14s ease-in forwards; }
+    .ip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 0; border-bottom: 1px solid var(--border-subtle); }
+    .ip-tabs { display: flex; gap: 2px; }
+    .ip-tab { position: relative; padding: 8px 10px 10px; font-size: 13px; font-weight: 650; color: var(--text-secondary); border-radius: 6px 6px 0 0; }
+    .ip-tab:hover { color: var(--text-primary); }
+    .ip-tab[aria-selected="true"] { color: var(--text-primary); }
+    .ip-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .ip-remove { padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .ip-remove:hover { color: var(--danger); background: rgba(var(--fg-rgb), 0.06); }
+    .ip-search-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 4px; }
+    .ip-body { position: relative; height: 232px; overflow-y: auto; padding: 0 6px 8px; overscroll-behavior: contain; }
+    .ip-body:focus { outline: none; }
+    .ip-sec-title { position: sticky; top: 0; z-index: 1; padding: 8px 6px 4px; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-elevated); }
+    .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); }
+    .ip-cell { height: 34px; border-radius: 6px; font-size: 22px; line-height: 1; display: grid; place-items: center; transition: background .12s, transform .15s cubic-bezier(.34,1.56,.64,1); }
+    .ip-cell:hover, .ip-cell:focus-visible { background: rgba(var(--fg-rgb), 0.08); transform: scale(1.12); outline: none; }
+    .ip-cats { display: flex; justify-content: space-between; gap: 2px; padding: 4px 6px; border-top: 1px solid var(--border-subtle); }
+    .ip-cats[hidden] { display: none; }
+    .ip-cat { flex: 1; height: 30px; border-radius: 6px; font-size: 16px; filter: grayscale(1); opacity: 0.6; transition: filter .15s, opacity .15s, background .15s; }
+    .ip-cat:hover, .ip-cat.is-on { filter: none; opacity: 1; }
+    .ip-cat.is-on { background: rgba(var(--fg-rgb), 0.07); }
+    @media (prefers-reduced-motion: reduce) {
+      .fd-pick, .fd-pick-badge { transition: none; }
+      .fd-pick:hover, .fd-pick:hover .fd-pick-badge { transform: none; }
+      .ip-sheet, .ip-sheet.is-leaving { animation: none; }
+      .ip-cell:hover { transform: none; }
+    }
     /* All Tracks: the folder a song came from */
     .track-artist.has-src { display: flex; align-items: center; min-width: 0; }
     .track-artist-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
@@ -9480,6 +9525,7 @@
                 <span class="pl-name">All Tracks</span>
                 <span class="nav-count" id="countAll">0</span>
               </button>
+              <button type="button" class="pl-edit" data-pl-edit="all" title="Change Icon or Color" aria-label="Edit All Tracks"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>
             </div>
             <div class="pl-row" data-lib-id="liked">
               <button type="button" class="pl-item" data-view="liked" id="navLiked">
@@ -10700,7 +10746,7 @@
       <h2 class="lp-dialog-title" id="fdTitle">Name This Folder</h2>
       <p class="fd-sub" id="fdSub"></p>
       <div class="lp-editor-top">
-        <span class="fd-preview" id="fdPreview" aria-hidden="true"></span>
+        <button type="button" class="fd-pick" id="fdPick" aria-haspopup="dialog" aria-expanded="false" aria-label="Change Icon" title="Change Icon"><span class="fd-preview" id="fdPreview" aria-hidden="true"></span><span class="fd-pick-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></button>
         <label class="lp-field">
           <span>Name</span>
           <input type="text" id="fdName" maxlength="40" autocomplete="off" spellcheck="false">
@@ -10745,7 +10791,7 @@
     <form id="plForm" method="dialog" novalidate>
       <h2 class="lp-dialog-title" id="plTitle">New Playlist</h2>
       <div class="lp-editor-top">
-        <span class="fd-preview" id="plPreview" aria-hidden="true"></span>
+        <button type="button" class="fd-pick" id="plPick" aria-haspopup="dialog" aria-expanded="false" aria-label="Change Icon" title="Change Icon"><span class="fd-preview" id="plPreview" aria-hidden="true"></span><span class="fd-pick-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></button>
         <label class="lp-field">
           <span>Name</span>
           <input type="text" id="plName" maxlength="40" autocomplete="off" spellcheck="false" placeholder="My playlist">
@@ -11025,7 +11071,129 @@
         return b;
       }
 
-      return { button: button, toggle: toggle, close: close, firstGlyph: firstGlyph };
+      /** [Looks] Notion-style icon sheet: Emoji / Picture tabs, Remove, a search box and one
+       *  scrolling grid with a heading per group, and category jumps along the bottom.
+       *  o: { onPick(glyph), onPicture(), onRemove() | null } -> element */
+      function sheet(o) {
+        var el = document.createElement('div');
+        el.className = 'ip-sheet';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-label', 'Change Icon');
+        el.innerHTML =
+          '<div class="ip-head">' +
+            '<div class="ip-tabs" role="tablist">' +
+              '<button type="button" class="ip-tab" role="tab" aria-selected="true" data-t="emoji">Emoji</button>' +
+              '<button type="button" class="ip-tab" role="tab" aria-selected="false" data-t="picture">Picture</button>' +
+            '</div>' +
+            (o.onRemove ? '<button type="button" class="ip-remove">Remove</button>' : '') +
+          '</div>' +
+          '<div class="ip-search-row"><input type="text" class="emo-search ip-search" autocomplete="off" spellcheck="false" aria-label="Search emoji, or type one" placeholder="Search emoji…">' +
+            (isWin ? '<span class="emo-hint" title="Opens the Windows emoji keyboard; what you pick lands here"><kbd>⊞ Win</kbd><kbd>.</kbd></span>' : '') +
+          '</div>' +
+          '<div class="ip-body" tabindex="-1"></div>' +
+          '<div class="ip-cats"></div>';
+        var body = el.querySelector('.ip-body');
+        var search = el.querySelector('.ip-search');
+        var cats = el.querySelector('.ip-cats');
+        var groups = GROUPS.slice();
+        var rec = recent();
+        if (rec.length) groups.unshift({ id: 'recent', label: 'Recent', icon: '🕘', items: rec.map(function (e) { return { e: e, k: '' }; }) });
+
+        function cell(it) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ip-cell';
+          b.textContent = it.e;
+          b.title = it.k ? it.k.split(' ')[0] : it.e;
+          return b;
+        }
+        function section(id, label, items) {
+          var sec = document.createElement('div');
+          sec.className = 'ip-sec';
+          sec.dataset.g = id;
+          var h = document.createElement('div');
+          h.className = 'ip-sec-title';
+          h.textContent = label;
+          var grid = document.createElement('div');
+          grid.className = 'ip-grid';
+          items.forEach(function (it) { grid.appendChild(cell(it)); });
+          sec.appendChild(h); sec.appendChild(grid);
+          return sec;
+        }
+        function markCat() {
+          var top = body.scrollTop + 8, on = groups[0].id;
+          if (body.offsetParent) {   // not laid out yet (still being built): the first group
+            body.querySelectorAll('.ip-sec').forEach(function (x) { if (x.offsetTop - body.firstChild.offsetTop <= top) on = x.dataset.g; });
+          }
+          Array.prototype.forEach.call(cats.children, function (c) { c.classList.toggle('is-on', c.dataset.g === on); });
+        }
+        function showAll() {
+          body.textContent = '';
+          groups.forEach(function (g) { body.appendChild(section(g.id, g.label, g.items)); });
+          cats.hidden = false;
+          markCat();
+        }
+        groups.forEach(function (g) {
+          var t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'ip-cat';
+          t.dataset.g = g.id;
+          t.textContent = g.icon;
+          t.title = g.label;
+          t.setAttribute('aria-label', g.label);
+          cats.appendChild(t);
+        });
+        cats.addEventListener('click', function (e) {
+          var t = e.target.closest('.ip-cat');
+          if (!t) return;
+          if (search.value) { search.value = ''; showAll(); }
+          var sec = body.querySelector('.ip-sec[data-g="' + t.dataset.g + '"]');
+          if (sec) body.scrollTo({ top: sec.offsetTop - body.firstChild.offsetTop, behavior: 'smooth' });
+        });
+        body.addEventListener('scroll', markCat, { passive: true });
+        body.addEventListener('click', function (e) {
+          var b = e.target.closest('.ip-cell');
+          if (b) { remember(b.textContent); o.onPick(b.textContent); }
+        });
+        el.querySelector('.ip-tabs').addEventListener('click', function (e) {
+          var t = e.target.closest('.ip-tab');
+          if (t && t.dataset.t === 'picture') o.onPicture();
+        });
+        var rm = el.querySelector('.ip-remove');
+        if (rm) rm.addEventListener('click', function () { o.onRemove(); });
+        search.addEventListener('input', function () {
+          var v = search.value;
+          if (PICTO.test(v)) {   // an emoji typed straight in (Windows key + ., a phone keyboard, a paste)
+            var seg = v;
+            if (window.Intl && Intl.Segmenter) {
+              for (var it = new Intl.Segmenter().segment(v)[Symbol.iterator](), x = it.next(); !x.done; x = it.next()) {
+                if (PICTO.test(x.value.segment)) { seg = x.value.segment; break; }
+              }
+            }
+            var g = firstGlyph(seg); remember(g); o.onPick(g);
+            return;
+          }
+          var q = v.trim().toLowerCase();
+          if (!q) { showAll(); return; }
+          var seen = {};
+          var hits = ALL.filter(function (it) { if (seen[it.e] || it.k.indexOf(q) < 0) return false; seen[it.e] = 1; return true; });
+          body.textContent = '';
+          cats.hidden = true;
+          if (!hits.length) {
+            var p = document.createElement('p'); p.className = 'emo-empty';
+            p.textContent = isWin ? 'Nothing here. Try Windows key + . for every emoji.' : 'Nothing here. Try your emoji keyboard.';
+            body.appendChild(p);
+          } else body.appendChild(section('results', 'Results', hits));
+          body.scrollTop = 0;
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); var f = body.querySelector('.ip-cell'); if (f) { remember(f.textContent); o.onPick(f.textContent); } }
+        });
+        showAll();
+        return el;
+      }
+
+      return { button: button, toggle: toggle, close: close, firstGlyph: firstGlyph, sheet: sheet };
     })();
   </script>
   <script>
@@ -11079,6 +11247,7 @@
         SONG_DETAILS: 'localify_song_details_v1',   // [AI Tagger] auto-fill { "likekey|size": details | 'ok' }
         SONG_ANSWERS: 'localify_song_answers_v1',   // [AI Tagger] { artists: { name: spelling }, albums: { folder: { album, year } } }
         ACOUSTID: 'localify_acoustid_v1',           // [AcoustID] { key }: the user's own AcoustID application key
+        ALL_LOOK: 'localify_all_look_v1',           // [Looks] All Tracks' own { icon, image, accent }
         FOLDER_LOOKS: 'localify_folder_looks_v1',   // [Folder looks] { folderName: { label, icon, accent } }
         PLAYLISTS: 'localify_playlists_v1',         // [Playlists] [{ id, name, icon, accent, keys: [likeKey], created }]
         SKIPPED: 'localify_skipped_v1'              // [Queue] [likeKey]: songs crossed out in the queue, never auto-played
@@ -12521,12 +12690,22 @@
           }
         }
 
-        /** Adds "your own icon" and "your own picture" to an icon row.
-         *  o: { icon, image, presets, setIcon(glyph), setImage(dataUrl) } */
+        /** The big icon beside the name opens a Notion-style sheet under the name row:
+         *  Emoji (search + every emoji), Picture (straight to the file picker) and Remove.
+         *  o: { pick, icon, image, setIcon(glyph), setImage(dataUrl), reset() } */
+        let open = null;   // { el, owner, outside, key }
+        function closeSheet(refocus) {
+          if (!open) return;
+          const c = open; open = null;
+          c.owner.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('pointerdown', c.outside, true);
+          const d = c.owner.closest('dialog');
+          if (d) d.removeEventListener('keydown', c.key, true);
+          c.el.classList.add('is-leaving');
+          setTimeout(() => c.el.remove(), 140);
+          if (refocus) c.owner.focus();
+        }
         function addControls(row, o) {
-          const custom = o.icon && !o.presets.includes(o.icon) && !o.image ? o.icon : '';
-          row.appendChild(EmojiPicker.button({ row, custom, radio: true, onPick: (g) => o.setIcon(g) }));
-
           const file = document.createElement('input');
           file.type = 'file';
           file.accept = 'image/*';
@@ -12536,27 +12715,31 @@
             if (!f) return;
             try { o.setImage(await fromFile(f)); } catch (e) { showToast(e.message); }
           });
-          const pic = document.createElement('button');
-          pic.type = 'button';
-          pic.className = 'lp-img-btn';
-          pic.setAttribute('role', 'radio');
-          pic.setAttribute('aria-checked', String(!!safe(o.image)));
-          pic.setAttribute('aria-label', safe(o.image) ? 'Your picture. Press to pick another.' : 'Use your own picture');
-          pic.title = safe(o.image) ? 'Pick another picture' : 'Use your own picture';
-          pic.innerHTML = safe(o.image) ? img(o.image) : PIC;
-          pic.addEventListener('click', () => file.click());
-          row.appendChild(pic);
           row.appendChild(file);
-          if (safe(o.image)) {
-            const rm = document.createElement('button');
-            rm.type = 'button';
-            rm.className = 'lp-img-remove';
-            rm.setAttribute('aria-label', 'Remove picture');
-            rm.title = 'Remove picture';
-            rm.textContent = '✕';
-            rm.addEventListener('click', () => o.setImage(''));
-            row.appendChild(rm);
-          }
+          const pick = o.pick;
+          pick.onclick = () => {
+            if (open && open.owner === pick) { closeSheet(false); return; }
+            closeSheet(false);
+            const el = EmojiPicker.sheet({
+              onPick: (g) => { closeSheet(true); o.setIcon(g); },
+              onPicture: () => { closeSheet(false); file.click(); },
+              onRemove: (o.icon || safe(o.image)) ? () => { closeSheet(true); o.reset(); } : null
+            });
+            const top = pick.closest('.lp-editor-top') || pick;
+            top.insertAdjacentElement('afterend', el);
+            const dialog = pick.closest('dialog');
+            const outside = (e) => { if (!el.contains(e.target) && !pick.contains(e.target)) closeSheet(false); };
+            const key = (e) => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); closeSheet(true); } };
+            document.addEventListener('pointerdown', outside, true);
+            if (dialog) {
+              dialog.addEventListener('keydown', key, true);
+              dialog.addEventListener('close', () => closeSheet(false), { once: true });
+            }
+            pick.setAttribute('aria-expanded', 'true');
+            open = { el, owner: pick, outside, key };
+            el.querySelector('.ip-search').focus({ preventScroll: true });
+            if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          };
         }
 
         return { safe, img, addControls };
@@ -12594,21 +12777,22 @@
             icons.appendChild(b);
           });
           LookArt.addControls(icons, {
-            icon, image, presets: FOLDER_ICONS,
+            pick: $('fdPick'), icon, image,
             setIcon: (g) => { icon = g; image = ''; paint(); },
-            setImage: (u) => { image = u; paint(); }
+            setImage: (u) => { image = u; paint(); },
+            reset: () => { icon = ''; image = ''; paint(); }
           });
           const colors = $('fdColors');
           colors.textContent = '';
-          [{ id: '', name: 'Same as the app' }].concat(ACCENTS).forEach((a) => {
+          ACCENTS.forEach((a) => {   // no pick = the app's own accent; pressing the chosen one again clears it
             const b = document.createElement('button');
             b.type = 'button';
-            if (a.id) b.dataset.accent = a.id; else b.className = 'fd-auto';
+            b.dataset.accent = a.id;
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(accent === a.id));
             b.setAttribute('aria-label', a.name);
-            b.title = a.name;
-            b.addEventListener('click', () => { accent = a.id; paint(); });
+            b.title = accent === a.id ? a.name + ' (press again to use the app color)' : a.name;
+            b.addEventListener('click', () => { accent = accent === a.id ? '' : a.id; paint(); });
             colors.appendChild(b);
           });
         }
@@ -12823,6 +13007,7 @@
           .map(p => ({ ...p, keys: Array.isArray(p.keys) ? Array.from(new Set(p.keys.filter(k => typeof k === 'string'))) : [] }));
 
         const dlg = $('plDialog');
+        let editingAll = false;   // [Looks] the dialog is styling All Tracks
         let editing = null, icon = '', accent = '', image = '', pendingTrack = null;
 
         const byId = (id) => lists.find(p => p.id === id) || null;
@@ -12833,6 +13018,26 @@
         function save() {
           if (!saveJSONChecked(STORAGE_KEYS.PLAYLISTS, lists)) showToast('Couldn’t save playlists: this browser’s storage is full. Try removing a picture.');
         }
+        /* [Looks] All Tracks keeps its name but can take an icon, a picture and a color */
+        let allLook = loadJSON(STORAGE_KEYS.ALL_LOOK, {});
+        if (!allLook || typeof allLook !== 'object' || Array.isArray(allLook)) allLook = {};
+        const ALL_SVG = (n) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`;
+        function paintAll() {
+          const el = document.querySelector('#navAll .pl-icon');
+          if (!el) return;
+          const custom = !!(LookArt.safe(allLook.image) || allLook.icon || allLook.accent);
+          el.classList.toggle('pl-all', !custom);   // the default gradient tile until you style it
+          if (allLook.accent) el.dataset.accent = allLook.accent; else delete el.dataset.accent;
+          el.innerHTML = LookArt.img(allLook.image) || (allLook.icon ? escapeHtml(allLook.icon) : ALL_SVG(16));
+        }
+        /** The hero cover for All Tracks: your picture or icon, else the note. */
+        function allHero(banner, cover) {
+          if (allLook.accent) { banner.dataset.accent = allLook.accent; banner.style.setProperty('--tint-rgb', 'var(--accent-rgb)'); }
+          if (LookArt.safe(allLook.image)) { cover.innerHTML = LookArt.img(allLook.image); return true; }
+          if (allLook.icon) { cover.innerHTML = `<span class="pl-hero-emoji">${escapeHtml(allLook.icon)}</span>`; return true; }
+          return false;
+        }
+
         function iconHTML(p, big) {
           if (LookArt.safe(p.image)) return LookArt.img(p.image);
           if (p.icon) return escapeHtml(p.icon);
@@ -12973,42 +13178,48 @@
             icons.appendChild(b);
           });
           LookArt.addControls(icons, {
-            icon, image, presets: FOLDER_ICONS,
+            pick: $('plPick'), icon, image,
             setIcon: (g) => { icon = g; image = ''; paint(); },
-            setImage: (u) => { image = u; paint(); }
+            setImage: (u) => { image = u; paint(); },
+            reset: () => { icon = ''; image = ''; paint(); }
           });
           const colors = $('plColors');
           colors.textContent = '';
-          [{ id: '', name: 'Same as the app' }].concat(ACCENTS).forEach((a) => {
+          ACCENTS.forEach((a) => {   // no pick = the app's own accent; pressing the chosen one again clears it
             const b = document.createElement('button');
             b.type = 'button';
-            if (a.id) b.dataset.accent = a.id; else b.className = 'fd-auto';
+            b.dataset.accent = a.id;
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(accent === a.id));
             b.setAttribute('aria-label', a.name);
-            b.title = a.name;
-            b.addEventListener('click', () => { accent = a.id; paint(); });
+            b.title = accent === a.id ? a.name + ' (press again to use the app color)' : a.name;
+            b.addEventListener('click', () => { accent = accent === a.id ? '' : a.id; paint(); });
             colors.appendChild(b);
           });
         }
 
         function openDialog(p, track) {
           if (dlg.open) return;
-          editing = p;
+          const isAll = p === 'all';
+          editingAll = isAll;
+          if (isAll) p = { name: 'All Tracks', icon: allLook.icon, image: allLook.image, accent: allLook.accent };
+          editing = isAll ? null : p;
           pendingTrack = track ? [].concat(track) : null;   // one song or several
           // [Liked] with Liked Songs deleted, a new playlist starts as "Liked Songs" with a heart
           const suggestLiked = !p && state.likedOff;
           icon = p ? p.icon || '' : suggestLiked ? '❤️' : '';
           image = p ? LookArt.safe(p.image) : '';
           accent = p ? p.accent || '' : '';
-          $('plTitle').textContent = p ? 'Edit Playlist' : 'New Playlist';
+          $('plTitle').textContent = isAll ? 'Edit All Tracks' : p ? 'Edit Playlist' : 'New Playlist';
           $('plName').value = p ? p.name : suggestLiked ? 'Liked Songs' : '';
+          $('plName').readOnly = isAll;   // All Tracks keeps its name
+          $('plName').title = isAll ? 'All Tracks always keeps its name' : '';
           $('plSave').textContent = p ? 'Save' : 'Create';
-          $('plDelete').hidden = !p;
+          $('plDelete').hidden = !p || isAll;
           paint();
           dlg.showModal();
-          $('plName').focus();
-          $('plName').select();
+          if (isAll) focusSurface(dlg);
+          else { $('plName').focus(); $('plName').select(); }
         }
 
         function uniqueName(base) {
@@ -13022,6 +13233,18 @@
         $('plForm').addEventListener('submit', (e) => {
           e.preventDefault();
           let name = $('plName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (editingAll) {
+            allLook = {};
+            if (icon) allLook.icon = icon;
+            if (image) allLook.image = image;
+            if (accent) allLook.accent = accent;
+            if (!saveJSONChecked(STORAGE_KEYS.ALL_LOOK, allLook)) showToast('Couldn’t save that: this browser’s storage is full. Try without the picture.');
+            paintAll();
+            if (state.activeView === 'all') renderHeroHeader();
+            dlg.close();
+            showToast('All Tracks Updated');
+            return;
+          }
           if (editing) {
             editing.name = name || editing.name;
             if (icon) editing.icon = icon; else delete editing.icon;
@@ -13082,19 +13305,19 @@
             showToast(`Deleted “${gone.name}”. Your songs are still in your library.`);
           });
         });
-        dlg.addEventListener('close', () => { editing = null; pendingTrack = null; });
+        dlg.addEventListener('close', () => { editing = null; editingAll = false; pendingTrack = null; $('plName').readOnly = false; $('plName').title = ''; });
 
         $('btnNewPlaylist').addEventListener('click', () => openDialog(null));
         $('plList').addEventListener('click', (e) => {
           const edit = e.target.closest('[data-pl-edit]');
-          if (edit) { openDialog(byId(edit.dataset.plEdit)); return; }
+          if (edit) { openDialog(edit.dataset.plEdit === 'all' ? 'all' : byId(edit.dataset.plEdit)); return; }
           const item = e.target.closest('.pl-user .pl-item');
           if (item) switchView(item.dataset.view);
         });
 
         return {
           all: () => lists,
-          byId, fromView, viewOf, iconHTML, tracksOf, has, hasAll, toggle, addMany, removeMany, removeFromCurrent, renameKey,
+          byId, fromView, viewOf, iconHTML, allHero, paintAll, tracksOf, has, hasAll, toggle, addMany, removeMany, removeFromCurrent, renameKey,
           render, updateCounts,
           create: (track) => openDialog(null, track),
           isView: (view) => !!fromView(view)
@@ -15019,6 +15242,7 @@
           dom.heroType.textContent = 'Waiting for Details';
           dom.heroTitle.textContent = 'Unsorted';
         }
+        if (state.activeView === 'all' && Playlists.allHero(dom.heroBanner, dom.heroCover)) return;   // [Looks]
         dom.heroCover.innerHTML = isLiked ? SVG.heartFilled64 : SVG.note(64, '#ffffff');
       }
 
@@ -25148,6 +25372,7 @@ self.onmessage = async (e) => {
       updateVolumeUI();
       updatePlayerBarUI();
       Playlists.render();   // [Playlists]
+      Playlists.paintAll();   // [Looks] All Tracks' own icon and color
       applyLikedShown();    // [Liked]
       switchView(state.activeView === 'liked' || Playlists.isView(state.activeView) || Browse.isBrowseView(state.activeView) ? state.activeView : 'all');   // [Looks] + browse views
       renderAll();
