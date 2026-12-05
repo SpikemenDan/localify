@@ -1118,6 +1118,11 @@
     .pl-edit:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), 0.1); }
     .pl-row:hover .pl-edit, .pl-row:focus-within .pl-edit { opacity: 1; pointer-events: auto; }
     .pl-row:hover .nav-count, .pl-row:focus-within .nav-count { opacity: 0; }
+    /* [Folder recheck] All Tracks' count makes room for its Check for New Songs button */
+    .pl-row.pl-fixed:has(.pl-recheck:not([hidden])):hover .nav-count,
+    .pl-row.pl-fixed:has(.pl-recheck:not([hidden])):focus-within .nav-count { opacity: 0; }
+    .pl-recheck svg { transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .pl-recheck:hover svg { transform: rotate(180deg); }
     .pl-empty { font-size: 12px; color: var(--text-secondary); padding: 4px 8px 0; }
     @media (hover: none) { .pl-edit { opacity: 1; pointer-events: auto; } .pl-row .nav-count { display: none; } }
     .pl-hero-emoji { font-size: 72px; line-height: 1; }
@@ -8251,6 +8256,10 @@
     .hero-tool:hover .ht-shuffle { transform: scaleX(-1); }
     .hero-tool:hover .ht-repeat { transform: rotate(180deg); }
     .hero-tool:hover .ht-folder { transform: translateY(-1px) rotate(-8deg) scale(1.08); }
+    .hero-tool:hover .ht-recheck { transform: rotate(180deg); }   /* [Folder recheck] */
+    .hero-tool[hidden], .pl-edit[hidden] { display: none; }
+    .hero-tool.is-checking svg, .pl-recheck.is-checking svg { animation: recheck-spin 0.8s linear infinite; }
+    @keyframes recheck-spin { to { transform: rotate(360deg); } }
     .hero-tool .ht-tag { transform-origin: 25% 25%; }
     .hero-tool:hover .ht-tag { transform: rotate(-16deg) scale(1.08); }
 
@@ -8400,6 +8409,7 @@
       .hero-tool:hover svg, .search-box:hover .search-icon, .search-box:focus-within .search-icon,
       .lp-chip:hover .lp-avatar { transform: none; }
       .hero-tool.is-on svg, .focus-btn:hover svg, .focus-btn[aria-expanded="true"] svg,
+      .hero-tool.is-checking svg, .pl-recheck.is-checking svg,
       .search-clear.visible { animation: none; }
     }
     /* [/Lively] */
@@ -9548,6 +9558,7 @@
                 <span class="pl-name">All Tracks</span>
                 <span class="nav-count" id="countAll">0</span>
               </button>
+              <button type="button" class="pl-edit pl-recheck" id="btnRecheckSide" title="Check for New Songs" aria-label="Check for New Songs" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
             </div>
             <div class="pl-row" data-lib-id="liked">
               <button type="button" class="pl-item" data-view="liked" id="navLiked">
@@ -9704,6 +9715,10 @@
               <span class="hero-tools-sep" aria-hidden="true"></span>
               <button type="button" class="hero-tool" id="btnAddMoreHero" data-tip="Load Folder" aria-label="Load Folder">
                 <svg class="ht-folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </button>
+              <!-- [Folder recheck] -->
+              <button type="button" class="hero-tool" id="btnRecheckHero" data-tip="Check for New Songs" aria-label="Check for New Songs" hidden>
+                <svg class="ht-recheck" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
               </button>
               <!-- [AI Tagger] -->
               <button type="button" class="hero-tool" id="btnTidyHero" data-tip="Tidy Names &amp; Tags" aria-label="Tidy names and tags of the songs shown">
@@ -13720,11 +13735,21 @@
         }
 
         const tell = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-        async function scan(only) {
-          if (!supportsDirectoryPicker || startupLoading) return;
-          if (busy) { again = true; return; }
+        /** Returns how many folders changed (a Promise). manual: a button asked, so wait for a run in progress. */
+        let running = null;
+        function scan(only, { manual = false } = {}) {
+          if (!supportsDirectoryPicker || startupLoading) return Promise.resolve(0);
+          if (busy) {
+            if (manual) return running.then(() => scan(only, { manual }));
+            again = true;
+            return running;
+          }
+          return (running = run(only));
+        }
+        async function run(only) {
           busy = true;
           lastRun = Date.now();
+          let changed = 0;
           try {
             const names = only ? [only] : state.sessionFolders.slice();
             const news = [];
@@ -13733,6 +13758,7 @@
               const r = await scanOne(name);
               if (r.added || r.removed) news.push([name, r]);
             }
+            changed = news.length;
             if (news.length) {
               const a = news.reduce((n, [, r]) => n + r.added, 0), d = news.reduce((n, [, r]) => n + r.removed, 0);
               const bits = [];
@@ -13744,6 +13770,7 @@
             busy = false;
             if (again) { again = false; scan(); }
           }
+          return changed;
         }
 
         /** Instant updates where the browser offers them. */
@@ -13806,6 +13833,7 @@
 
       function renderRecentFolders() {
         const n = state.recentFolders.length;
+        updateRecheckButtons();   // [Folder recheck]
         document.getElementById('libFoldersEmpty').hidden = n > 0;
         if (n === 0) {
           dom.recentFoldersSection.style.display = 'none';
@@ -15908,6 +15936,36 @@
           { ms: 9000 });
         dom.folderInput.click();
       }
+
+      /** The refresh buttons (All Tracks in the side bar and next to Play). Where folders can be
+          watched this reads them again now; elsewhere it asks you to pick the folder again. */
+      function recheckButtons() { return [$('btnRecheckSide'), $('btnRecheckHero')].filter(Boolean); }
+      let rechecking = false;
+      async function checkForNewSongs() {
+        if (!supportsDirectoryPicker) {
+          checkFolderAgain(state.recentFolders.length === 1 ? state.recentFolders[0].name : null);
+          return;
+        }
+        if (state.pendingReconnect.length) { reconnectPendingFolders(); return; }
+        if (!state.sessionFolders.length) { openFolderPicker(); return; }
+        if (rechecking) return;
+        rechecking = true;
+        recheckButtons().forEach(b => b.classList.add('is-checking'));
+        try {
+          const changed = await FolderWatch.scan(null, { manual: true });
+          if (!changed) showToast(state.sessionFolders.length === 1
+            ? `No new songs in “${folderLabel(state.sessionFolders[0])}”`
+            : 'No new songs in your folders');
+        } finally {
+          rechecking = false;
+          recheckButtons().forEach(b => b.classList.remove('is-checking'));
+        }
+      }
+      function updateRecheckButtons() {
+        const show = state.recentFolders.length > 0;
+        recheckButtons().forEach(b => { b.hidden = !show; });
+      }
+      recheckButtons().forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); checkForNewSongs(); }));
 
       function syncPickedFolder(root, files) {
         const picked = new Set();
