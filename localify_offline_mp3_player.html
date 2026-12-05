@@ -11470,18 +11470,6 @@
         };
       }
 
-      function formatRelativeTime(timestamp) {
-        const seconds = Math.floor((Date.now() - timestamp) / 1000);
-        if (seconds < 60) return 'just now';
-        const minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return `${minutes}m ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        if (days < 30) return `${days}d ago`;
-        return `${Math.floor(days / 30)}mo ago`;
-      }
-
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
       // Names sort by their letters: a leading ' or ( or # doesn't move a song to the top
       const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base', ignorePunctuation: true });
@@ -13727,7 +13715,7 @@
             ${folderIconHTML(f.name)}
             <div class="recent-folder-info">
               <div class="recent-folder-name" title="${escapeHtml(folderLabel(f.name) === f.name ? f.name : folderLabel(f.name) + ' (' + f.name + ')')}">${escapeHtml(folderLabel(f.name))}</div>
-              <div class="recent-folder-meta">${f.trackCount} track${f.trackCount !== 1 ? 's' : ''} &bull; ${formatRelativeTime(f.lastUsed)}</div>
+              <div class="recent-folder-meta">${f.trackCount} Track${f.trackCount !== 1 ? 's' : ''}</div>
             </div>
             <button class="recent-folder-remove recent-folder-edit" data-edit-folder="${escapeHtml(f.name)}" title="Rename or Restyle" aria-label="Edit ${escapeHtml(folderLabel(f.name))}">${SVG.edit}</button>
             <button class="recent-folder-remove recent-folder-del" data-remove-folder="${escapeHtml(f.name)}" title="Remove Folder" aria-label="Remove ${escapeHtml(folderLabel(f.name))}">${SVG.trash}</button>
