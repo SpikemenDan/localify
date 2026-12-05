@@ -2,6 +2,10 @@
 
 ## 1.0.1 — polish
 
+- **Check for New Songs in Firefox and Safari.** These browsers can't look inside your folders by themselves, so songs you copy into a folder later didn't show up. Click the folder (or its ↻ button) in **Your Library → Folders**, or pick **Check for New Songs** in the library menu, and choose the same folder again: new songs join All Tracks, songs you deleted from the folder leave, and the rest keep their likes and playlists.
+- **Refresh buttons for new songs**: one beside Load Folder above All Tracks checks every folder, and each folder in **Your Library → Folders** has its own. They spin while they look, then show a tick. In Chrome and Edge they look through your folders right away (Localify also keeps checking by itself); in Firefox and Safari they ask you to pick the folder again. On phones and tablets a folder's buttons are always shown.
+- **New songs land in Song Lab.** When songs turn up in a folder you already have (while Localify is open, or added while it was closed), you get "2 new songs added to …" with **See in Song Lab**, the folder's refresh icon gets a small dot, and Song Lab lights up. Song Lab lists the new songs with what each still needs (a question to answer, an artist to fill in) and buttons to Tidy them, answer questions or play them.
+- **Song Log in Song Lab**: a running list of songs added, songs gone from your folders, and changes made to songs (Tidy, filled-in details, audio edits), with the date and time of each. Clear it from the bottom of the list.
 - **Settings in a better order**: General first, then Appearance, Audio, Your Data and Account & Transfer. Sleep Timer now sits in General, and Reset All Settings sits at the end of Your Data.
 - **A tidier build line** at the bottom of Settings: when the app was updated and when it last checked now share one short line, and on phones the Check button is a round icon.
 - **Account & Transfer looks cleaner**: text boxes and menus match the rest of Settings, with a clear focus ring, and your devices sit in their own small cards.
