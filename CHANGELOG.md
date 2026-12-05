@@ -2,6 +2,7 @@
 
 ## 1.0.1 — polish
 
+- **Check for New Songs in Firefox and Safari.** These browsers can't look inside your folders by themselves, so songs you copy into a folder later didn't show up. Click the folder (or its ↻ button) in **Your Library → Folders**, or pick **Check for New Songs** in the library menu, and choose the same folder again: new songs join All Tracks, songs you deleted from the folder leave, and the rest keep their likes and playlists.
 - **Settings in a better order**: General first, then Appearance, Audio, Your Data and Account & Transfer. Sleep Timer now sits in General, and Reset All Settings sits at the end of Your Data.
 - **A tidier build line** at the bottom of Settings: when the app was updated and when it last checked now share one short line, and on phones the Check button is a round icon.
 - **Account & Transfer looks cleaner**: text boxes and menus match the rest of Settings, with a clear focus ring, and your devices sit in their own small cards.
