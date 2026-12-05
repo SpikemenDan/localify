@@ -454,6 +454,8 @@
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
+    /* panels and dialogs take focus themselves on open (focusSurface), with no ring */
+    dialog:focus, dialog:focus-visible, [data-focus-surface]:focus { outline: none; }
 
     input {
       font-family: inherit;
@@ -11132,6 +11134,14 @@
     // (.github/workflows/pages.yml) stamps the commit and its date into the published copy.
     const LOCALIFY_BUILD = 'dev';
     const LOCALIFY_BUILD_DATE = '';
+    /** Move focus into a panel or dialog by focusing the panel itself, not its close button.
+     * A focused × makes the system text-cursor indicator (and screen readers) sit on it. */
+    function focusSurface(el) {
+      if (!el) return;
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+      el.setAttribute('data-focus-surface', '');
+      el.focus({ preventScroll: true });
+    }
     (function () {
       'use strict';
 
@@ -15829,6 +15839,7 @@
         if (document.querySelector('dialog[open]')) return;   // don't stack on another open dialog
         closeMobileSidebar();
         dlg.showModal();
+        focusSurface(dlg);
       }
 
       (() => {
@@ -17091,7 +17102,7 @@
           setDom.btn.setAttribute('aria-expanded', 'true');
         }
         const focusEl = opts && opts.focus ? setDom.panel.querySelector(opts.focus) : null;
-        (focusEl || setDom.close).focus({ preventScroll: !!section });
+        if (focusEl) focusEl.focus({ preventScroll: !!section }); else focusSurface(setDom.panel);
         if (section) {   // [Looks] jump to a section and flash it
           section.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
           section.classList.remove('flash');
@@ -19365,13 +19376,14 @@
           if (!isOpen()) {
             el.dialog.showModal();
             el.dialog.appendChild(dom.toastContainer);   // keep toasts above the modal backdrop
+            focusSurface(el.dialog);
           }
           resizeCanvas();
           updateAll();
 
           if (track.size > MAX_FILE_BYTES) {
             showOverlay(`“${track.fileName}” is ${fmtMB(track.size)} MB. The editor opens files up to 250 MB, because the whole song has to be decoded into memory. Open big files in Audacity or another audio editor.`, { error: true });
-            el.close.focus();
+            focusSurface(el.dialog);
             return;
           }
 
@@ -19399,7 +19411,7 @@
             if (token !== ed.loadToken) return;
             showOverlay((err && err.userMessage) || `Couldn't decode “${track.fileName}”. This browser may not support its format, or the file may be damaged.`, { error: true });
             setStatus('');
-            el.close.focus();
+            focusSurface(el.dialog);
           }
         }
 
@@ -20707,6 +20719,7 @@
           if (!el.dialog.open) {
             el.dialog.showModal();
             el.dialog.appendChild(dom.toastContainer);
+            focusSurface(el.dialog);
           }
           el.consent.hidden = true;
           updateAIUI();
@@ -24110,7 +24123,7 @@ self.onmessage = async (e) => {
           document.documentElement.classList.add('looks-fs-open');
           sheet.style.transform = '';
           requestAnimationFrame(() => el.classList.add('open'));
-          $('fsClose').focus({ preventScroll: true });
+          focusSurface(sheet);
           loop();
         }
 
@@ -24719,7 +24732,7 @@ self.onmessage = async (e) => {
           if (!t) show({ kind: 'idle' });
           else if (stale || loadedId !== t.id) scheduleLoad(false);
           else tick(true);
-          ui.close.focus({ preventScroll: true });
+          focusSurface(ui.panel);
           cancelAnimationFrame(raf);
           raf = requestAnimationFrame(loop);
         }
@@ -25089,7 +25102,7 @@ self.onmessage = async (e) => {
                              root.querySelector(`.q-row.is-up[data-qindex="${qIndex - 1}"]`);
                 if (next) focusRow(next);
                 else if (root === ui.list) ui.view.focus({ preventScroll: true });
-                else ui.close.focus({ preventScroll: true });
+                else focusSurface(ui.panel);
               }
               return;
             }
@@ -25287,7 +25300,7 @@ self.onmessage = async (e) => {
           // start with the next song in view
           const cur = ui.body.querySelector('.q-row.is-current');
           ui.scroll.scrollTop = cur ? Math.max(0, cur.offsetTop - 60) : 0;
-          ui.close.focus({ preventScroll: true });
+          focusSurface(ui.panel);
         }
         function close(restoreFocus = true) {
           if (!isOpen) return;
