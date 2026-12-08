@@ -69,6 +69,8 @@ Messy file names like `shape_of_you_FINAL (1).mp3` get cleaned up automatically.
 - **Offline? No problem.** Songs added without internet go to the **Unsorted** list and are filled in once you're back online.
 - **Songs with useless names are recognised by their sound.** If the name and tags don't say what a song is, Localify can identify it from a fingerprint of its sound (needs a free AcoustID key, see below).
 - **It asks when it isn't sure.** When the chip at the top says *questions*, click it and answer a few quick ones together.
+- **Tell it about your music first.** Song Lab starts by asking which artists you have, what kind of music it is and how your folders and files are named. Change it any time with **Song Lab → Guide the Search**.
+- **Every song has its own thread.** Answer the question, or type a clue ("Time by Hans Zimmer", "from Interstellar", "the live version", "artist is Joji, year is 2018") and pick the right match. Threads are saved. Start one for any song with **⋯ → Ask Song Lab**, or press **Edit by Hand** to fill it in yourself.
 - **Want to check a song?** Hover it: a small dot on its cover means it's still unsorted (grey) or has a question (green, click to answer). Its **⋯** menu says the same, and **See What Localify Filled In** shows what changed.
 - **Your files are safe.** Nothing in the files changes until you press **Apply** in Tidy, and you can undo from there.
 
@@ -113,7 +115,19 @@ Everything is stored in your browser on this device, never on a server. Clearing
 
 ## Send songs between your devices
 
-Got an MP3 on your phone you want on your PC? Make a free account in **Settings → Account & Transfer** (email and password), sign in on both devices, and press **Choose Songs to Send**.
+Got an MP3 on your phone you want on your PC?
+
+**With a code (no account)**
+
+1. Open Localify on both devices and go to **Settings → Account & Transfer**.
+2. Press **Show a Code** on one and type that code on the other.
+3. Press **Choose Songs to Send** on either one, or select songs in your library and choose **⋯ → Send to Another Device**.
+
+Keep Localify open on both until the songs arrive. The same Wi-Fi works best; some mobile and office networks block direct connections. Received songs are in **All Tracks** under the folder **Received**. On phones, **⋯ → Share or AirDrop** sends the file through the phone's own share sheet.
+
+**With an account** (only if whoever hosts your copy switched accounts on)
+
+Make a free account in **Settings → Account & Transfer** (email and password), sign in on both devices, and press **Choose Songs to Send**.
 
 - If the other device has Localify open, the song goes **straight to it**. Nothing is stored online.
 - If it isn't open, the song waits in your private **inbox** and your PC picks it up the next time it opens Localify, then the online copy is deleted.
@@ -196,8 +210,9 @@ When you pick more than one song, a bar at the bottom lets you play them, queue 
 
 - 🎧 **Your music never leaves your device** unless you send it. Without an account nothing is uploaded, ever.
 - 📲 **Sending songs (optional account)** goes straight from one of your devices to another when both are online. Otherwise the file waits in your account's private inbox (Supabase) until your other device collects it, and is then deleted. Passwords are handled by Supabase and stored only as a hash.
+- 🔢 **Sending with a code** goes straight from one device to the other, encrypted. To find each other, the two devices swap one short message each through public relays (EMQX, HiveMQ, Mosquitto). It is encrypted with your code, so the relays can't read it. Google and Cloudflare STUN servers see your IP address while connecting. Nothing is contacted until you press a button.
 - 💾 **Your likes, settings and profiles** stay in your browser on this device.
-- 🌐 **Online lookups** send only a song's title and artist text to MusicBrainz and iTunes. No file names, folders or audio are sent. You can turn this off.
+- 🌐 **Online lookups** send only a song's title and artist text to MusicBrainz and iTunes, plus the clues and kind of music you type in Song Lab. No file names, folders or audio are sent. You can turn this off.
 - 🎤 **Lyrics lookups** send only a song's title, artist, album text and length to LRCLIB (lrclib.net), and only when you open the lyrics panel. `.lrc` files and lyrics in your tags are never sent. Turn it off with **Settings → Lyrics → Find Lyrics Online**.
 - 🔊 **Identify by Sound** (only with your own AcoustID key) sends a short fingerprint of the first two minutes and the song's length to AcoustID. The fingerprint is worked out on your computer; the audio itself is never sent.
 - 🔄 **Update check** (saved copies only) downloads a small version file from the Localify site once a day. Nothing is sent with it. Turn it off with **Settings → App → Check for Updates**.
@@ -211,6 +226,12 @@ When you pick more than one song, a bar at the bottom lets you play them, queue 
 <summary><b>Songs aren't being filled in</b></summary>
 
 Check that you're online. The music database is sometimes busy, so filling in songs can take around 10 seconds each. Localify keeps retrying on its own. Songs waiting their turn show up under **Unsorted**.
+</details>
+
+<details>
+<summary><b>Music stops when I lock my iPhone</b></summary>
+
+Turn off **Settings → Audio → Sound Effects**. iOS stops the equalizer, leveling, crossfade and reverb when the screen locks. With the switch on, Localify moves the song to a plain player when you lock the phone or leave, and brings the effects back with your first tap. If that switch fails on your iPhone, turning the effects off means songs always play the plain way.
 </details>
 
 <details>

@@ -2,6 +2,10 @@
 
 ## 1.0.1 — polish
 
+- **iPhone and iPad playback is rebuilt** to keep playing when you lock the phone or switch apps, without the stutter and looping. The lock screen shows previous and next song. The equalizer, leveling, crossfade and reverb can't run while an iPhone is locked, so there they're off until you turn on **Settings → Audio → Sound Effects**. With it on, they switch off when you lock the phone or leave Localify and come back with your first tap.
+- **Send songs with a code, no account.** In **Settings → Account & Transfer**, press **Show a Code** on one device and type it on the other. Songs go straight across, both ways. A song's **⋯** menu has **Send to Another Device**, and **Share or AirDrop** where the device supports it.
+- **Song Lab listens to you.** It first asks what your music is like (artists, kind of music, how folders and files are named) and uses that for every lookup. Then each song has its own thread: answer its question, or give a clue like "Time by Hans Zimmer" or "from Interstellar" and pick from what it finds. Open one for any song with **⋯ → Ask Song Lab**, or choose **Edit by Hand**.
+- Song Lab asks about the artist when only a song's title matched online, instead of filling in a guess.
 - **Settings in a better order**: General first, then Appearance, Audio, Your Data and Account & Transfer. Sleep Timer now sits in General, and Reset All Settings sits at the end of Your Data.
 - **A tidier build line** at the bottom of Settings: when the app was updated and when it last checked now share one short line, and on phones the Check button is a round icon.
 - **Account & Transfer looks cleaner**: text boxes and menus match the rest of Settings, with a clear focus ring, and your devices sit in their own small cards.
