@@ -1013,6 +1013,28 @@
     .recent-folder-icon .fd-emoji { font-size: 17px; line-height: 1; }
 
     .recent-folder-edit { right: 32px !important; }
+    /* [Folder recheck] a third button on each folder, "Check for New Songs" */
+    .recent-folder-sync { right: 58px !important; }
+    .recent-folder-item.has-sync:hover .recent-folder-info,
+    .recent-folder-item.has-sync:focus-within .recent-folder-info { padding-right: 80px; }
+    /* Busy or just answered: stays in view (in the accent colour) until the answer fades */
+    .recent-folder-sync.is-checking, .recent-folder-sync.is-done, .recent-folder-sync.has-new {
+      opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); color: var(--accent);
+    }
+    /* New songs from this folder wait in Song Lab: a small dot on the corner of its refresh icon */
+    .recent-folder-sync.has-new::after {
+      content: ""; position: absolute; top: -1px; right: -1px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 0 2px var(--bg-base, #121212), 0 0 8px rgba(var(--accent-rgb), 0.7);
+      animation: rcDot 1.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes rcDot { 0% { transform: scale(0); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+    .recent-folder-item:has(.recent-folder-sync.has-new) .recent-folder-info { padding-right: 80px; }
+    /* Touch screens have no hover: the folder's buttons stay out */
+    @media (hover: none) {
+      .recent-folder-item .recent-folder-remove { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
+      .recent-folder-item.has-sync .recent-folder-info { padding-right: 80px; }
+    }
 
     /* [Playlists] sidebar area */
     .pl-list { display: flex; flex-direction: column; gap: 2px; }
@@ -1033,7 +1055,6 @@
     .pl-icon.pl-liked { color: #fff; background: linear-gradient(135deg, #450af5 0%, #c4efd9 100%); }
     .pl-icon.pl-liked svg { fill: currentColor; }
     .pl-icon.pl-all { color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #1e3264 100%); }
-    .pl-row.pl-fixed:hover .nav-count, .pl-row.pl-fixed:focus-within .nav-count { opacity: 1; }
     /* Reordering: the picked-up row lifts and follows the pointer, the rest glide out of its way */
     #plList > .pl-row { touch-action: pan-y; }
     #plList.is-sorting, #plList.is-sorting * { cursor: grabbing !important; user-select: none; }
@@ -1163,6 +1184,52 @@
       background: rgba(var(--accent-rgb), 0.16);
     }
     .fd-preview svg { width: 26px; height: 26px; }
+    /* [Looks] the big icon beside the name is the button for Emoji / Picture */
+    .fd-pick { position: relative; flex-shrink: 0; padding: 0; border-radius: var(--radius-md); transition: transform 160ms var(--ease-out, ease); }
+    .fd-pick:hover { transform: scale(1.04); }
+    .fd-pick:active { transform: scale(0.97); }
+    .fd-pick:hover .fd-preview, .fd-pick[aria-expanded="true"] .fd-preview { box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.6); }
+    .fd-pick-badge {
+      position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px;
+      display: grid; place-items: center; border-radius: 50%;
+      background: var(--accent); color: var(--on-accent, #000);
+      box-shadow: 0 0 0 3px var(--bg-elevated, #181818);
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .fd-pick:hover .fd-pick-badge { transform: rotate(-12deg) scale(1.1); }
+    .ip-sheet {
+      margin: 10px 0 4px; border-radius: 14px; overflow: hidden;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      transform-origin: top left; animation: emo-in .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .ip-sheet.is-leaving { animation: emo-out .14s ease-in forwards; }
+    .ip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 0; border-bottom: 1px solid var(--border-subtle); }
+    .ip-tabs { display: flex; gap: 2px; }
+    .ip-tab { position: relative; padding: 8px 10px 10px; font-size: 13px; font-weight: 650; color: var(--text-secondary); border-radius: 6px 6px 0 0; }
+    .ip-tab:hover { color: var(--text-primary); }
+    .ip-tab[aria-selected="true"] { color: var(--text-primary); }
+    .ip-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .ip-remove { padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .ip-remove:hover { color: var(--danger); background: rgba(var(--fg-rgb), 0.06); }
+    .ip-search-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 4px; }
+    .ip-body { position: relative; height: 232px; overflow-y: auto; padding: 0 6px 8px; overscroll-behavior: contain; }
+    .ip-body:focus { outline: none; }
+    .ip-sec-title { position: sticky; top: 0; z-index: 1; padding: 8px 6px 4px; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-elevated); }
+    .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); }
+    .ip-cell { height: 34px; border-radius: 6px; font-size: 22px; line-height: 1; display: grid; place-items: center; transition: background .12s, transform .15s cubic-bezier(.34,1.56,.64,1); }
+    .ip-cell:hover, .ip-cell:focus-visible { background: rgba(var(--fg-rgb), 0.08); transform: scale(1.12); outline: none; }
+    .ip-cats { display: flex; justify-content: space-between; gap: 2px; padding: 4px 6px; border-top: 1px solid var(--border-subtle); }
+    .ip-cats[hidden] { display: none; }
+    .ip-cat { flex: 1; height: 30px; border-radius: 6px; font-size: 16px; filter: grayscale(1); opacity: 0.6; transition: filter .15s, opacity .15s, background .15s; }
+    .ip-cat:hover, .ip-cat.is-on { filter: none; opacity: 1; }
+    .ip-cat.is-on { background: rgba(var(--fg-rgb), 0.07); }
+    @media (prefers-reduced-motion: reduce) {
+      .fd-pick, .fd-pick-badge { transition: none; }
+      .fd-pick:hover, .fd-pick:hover .fd-pick-badge { transform: none; }
+      .ip-sheet, .ip-sheet.is-leaving { animation: none; }
+      .ip-cell:hover { transform: none; }
+    }
     /* All Tracks: the folder a song came from */
     .track-artist.has-src { display: flex; align-items: center; min-width: 0; }
     .track-artist-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
@@ -7530,7 +7597,7 @@
     .toast.af-toast { max-width: min(520px, calc(100vw - 32px)); }
     /* [/AcoustID] */
     .tg-dialog.af-qa { width: min(900px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 32px)); margin: auto; }
-    .tg-dialog.af-qa.sl-steering { width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); }
+    .tg-dialog.af-qa.qt-steering { width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); }
     .af-qa .toast-container { bottom: 24px; }
     .af-qa .toast.af-toast { display: none; }   /* "Review" / "Answer" prompts don't belong over the Q&A itself */
     .af-qa-song { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); }
@@ -7538,50 +7605,50 @@
     .af-qa-meta .tg-fname { margin-bottom: 0; }
     .af-qa-meta .tg-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
     .af-qa-play { flex-shrink: 0; }
-    .sl-head-btns { margin-left: auto; display: flex; gap: 4px; flex-shrink: 0; }
-    .sl-steer { display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 20px; overflow: auto; }
-    .sl-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
-    .sl-field input, .sl-compose input {
+    .qt-head-btns { margin-left: auto; display: flex; gap: 4px; flex-shrink: 0; }
+    .qt-steer { display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 20px; overflow: auto; }
+    .qt-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .qt-field input, .qt-compose input {
       width: 100%; min-width: 0; height: 40px; padding: 0 12px; box-sizing: border-box; border-radius: var(--radius-sm, 6px);
       border: 1px solid var(--border-subtle); background: var(--bg-base); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 400;
     }
-    .sl-field input:focus, .sl-compose input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
-    .sl-field .segmented { width: 100%; }
-    .sl-field .segmented button { flex: 1; }
-    .sl-steer-foot { display: flex; justify-content: flex-end; gap: 8px; }
-    .sl-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); border-top: 1px solid var(--border-subtle); }
-    .sl-list { overflow: auto; padding: 8px; border-right: 1px solid var(--border-subtle); }
-    .sl-list h3 { margin: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-    .sl-song { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border: 0; border-radius: var(--radius-sm, 6px); background: none; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
-    .sl-song:hover { background: rgba(var(--fg-rgb), 0.06); }
-    .sl-song[aria-current="true"] { background: var(--accent-dim); }
-    .sl-song:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .sl-song > span:first-child { flex: 1; min-width: 0; }
-    .sl-song b, .sl-song small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sl-song b { font-size: 13px; font-weight: 600; }
-    .sl-song small { font-size: 12px; color: var(--text-secondary); }
-    .sl-n { flex: none; min-width: 20px; padding: 1px 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; text-align: center; box-sizing: border-box; }
-    .sl-more { padding: 8px; font-size: 12px; color: var(--text-muted); }
-    .sl-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    .sl-log { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-    .sl-log:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .sl-bubble { margin: 0; max-width: min(500px, 92%); padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
-    .sl-lab { background: rgba(var(--fg-rgb), 0.07); border-bottom-left-radius: 4px; }
-    .sl-user { align-self: flex-end; background: var(--accent-dim); border-bottom-right-radius: 4px; }
-    .sl-bubble b { display: block; font-weight: 700; }
-    .sl-steer .sl-bubble { max-width: none; }
-    .sl-opts { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
-    .sl-matches { display: flex; flex-direction: column; gap: 6px; width: min(500px, 100%); }
-    .sl-match { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--btn-fill); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
-    .sl-match:hover, .sl-match:focus-visible { border-color: var(--accent); }
-    .sl-match > span { min-width: 0; flex: 1; }
-    .sl-match b, .sl-match small { display: block; overflow-wrap: anywhere; }
-    .sl-match b { font-size: 13.5px; font-weight: 700; }
-    .sl-match small { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
-    .sl-fit { flex: none !important; font-size: 11.5px; font-weight: 600; color: var(--accent); white-space: nowrap; }
-    .sl-compose { display: flex; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--border-subtle); }
-    .sl-compose button { flex-shrink: 0; }
-    .sl-back { display: none; }
+    .qt-field input:focus, .qt-compose input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+    .qt-field .segmented { width: 100%; }
+    .qt-field .segmented button { flex: 1; }
+    .qt-steer-foot { display: flex; justify-content: flex-end; gap: 8px; }
+    .qt-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); border-top: 1px solid var(--border-subtle); }
+    .qt-list { overflow: auto; padding: 8px; border-right: 1px solid var(--border-subtle); }
+    .qt-list h3 { margin: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .qt-song { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border: 0; border-radius: var(--radius-sm, 6px); background: none; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
+    .qt-song:hover { background: rgba(var(--fg-rgb), 0.06); }
+    .qt-song[aria-current="true"] { background: var(--accent-dim); }
+    .qt-song:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .qt-song > span:first-child { flex: 1; min-width: 0; }
+    .qt-song b, .qt-song small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qt-song b { font-size: 13px; font-weight: 600; }
+    .qt-song small { font-size: 12px; color: var(--text-secondary); }
+    .qt-n { flex: none; min-width: 20px; padding: 1px 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; text-align: center; box-sizing: border-box; }
+    .qt-more { padding: 8px; font-size: 12px; color: var(--text-muted); }
+    .qt-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .qt-log { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .qt-log:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .qt-bubble { margin: 0; max-width: min(500px, 92%); padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+    .qt-lab { background: rgba(var(--fg-rgb), 0.07); border-bottom-left-radius: 4px; }
+    .qt-user { align-self: flex-end; background: var(--accent-dim); border-bottom-right-radius: 4px; }
+    .qt-bubble b { display: block; font-weight: 700; }
+    .qt-steer .qt-bubble { max-width: none; }
+    .qt-opts { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+    .qt-matches { display: flex; flex-direction: column; gap: 6px; width: min(500px, 100%); }
+    .qt-match { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--btn-fill); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+    .qt-match:hover, .qt-match:focus-visible { border-color: var(--accent); }
+    .qt-match > span { min-width: 0; flex: 1; }
+    .qt-match b, .qt-match small { display: block; overflow-wrap: anywhere; }
+    .qt-match b { font-size: 13.5px; font-weight: 700; }
+    .qt-match small { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+    .qt-fit { flex: none !important; font-size: 11.5px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .qt-compose { display: flex; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--border-subtle); }
+    .qt-compose button { flex-shrink: 0; }
+    .qt-back { display: none; }
     .af-opt {
       padding: 8px 14px; border-radius: var(--radius-full); border: 1px solid var(--border-subtle);
       color: var(--text-primary); font-size: 13px; font-weight: 600; text-align: left; overflow-wrap: anywhere;
@@ -7594,18 +7661,18 @@
       .topbar:has(.af-chip:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
       .af-chip { order: 10; flex: 0 0 auto; max-width: 100%; padding: 0 12px; }
       /* Song Lab fills the phone: the song list and the open thread take turns */
-      .tg-dialog.af-qa, .tg-dialog.af-qa.sl-steering { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing: border-box; }
-      .sl-main { grid-template-columns: minmax(0, 1fr); }
-      .sl-list { display: none; border-right: 0; }
-      .sl-main.sl-show-list .sl-list { display: block; }
-      .sl-main.sl-show-list .sl-thread { display: none; }
-      .sl-back { display: inline-flex; padding: 0 6px; }
+      .tg-dialog.af-qa, .tg-dialog.af-qa.qt-steering { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing: border-box; }
+      .qt-main { grid-template-columns: minmax(0, 1fr); }
+      .qt-list { display: none; border-right: 0; }
+      .qt-main.qt-show-list .qt-list { display: block; }
+      .qt-main.qt-show-list .qt-thread { display: none; }
+      .qt-back { display: inline-flex; padding: 0 6px; }
       .af-qa-song { flex-wrap: wrap; padding: 10px 14px; gap: 8px 10px; }
       .af-qa-play { width: 100%; }
-      .sl-log { padding: 14px; }
-      .sl-compose { flex-wrap: wrap; justify-content: flex-end; padding: 10px 14px; }
-      .sl-field input, .sl-compose input { font-size: 16px; }   /* smaller text makes iOS zoom the page */
-      .sl-field .segmented { flex-wrap: wrap; }
+      .qt-log { padding: 14px; }
+      .qt-compose { flex-wrap: wrap; justify-content: flex-end; padding: 10px 14px; }
+      .qt-field input, .qt-compose input { font-size: 16px; }   /* smaller text makes iOS zoom the page */
+      .qt-field .segmented { flex-wrap: wrap; }
     }
     /* ---- end [AI Tagger] ---- */
 
@@ -8293,6 +8360,24 @@
     .hero-tool:hover .ht-shuffle { transform: scaleX(-1); }
     .hero-tool:hover .ht-repeat { transform: rotate(180deg); }
     .hero-tool:hover .ht-folder { transform: translateY(-1px) rotate(-8deg) scale(1.08); }
+    .hero-tool:hover .ht-recheck { transform: rotate(180deg); }   /* [Folder recheck] */
+    .hero-tool[hidden] { display: none; }
+    .recent-folder-sync svg { transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .recent-folder-sync:hover svg { transform: rotate(180deg); }
+    /* Spins while it reads the folders, then answers in place: "+3 New", "−1" or a tick */
+    .hero-tool.is-checking { color: var(--accent); }
+    .hero-tool.is-checking svg, .recent-folder-sync.is-checking svg { animation: recheck-spin 0.8s linear infinite; }
+    @keyframes recheck-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    /* Done: a tick takes the icon's place for a moment */
+    .rc-tick { display: none; }
+    .is-done > svg:first-child { display: none; }
+    .is-done > .rc-tick { display: grid; place-items: center; animation: recheck-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .hero-tool.is-done { color: var(--accent); }
+    @keyframes recheck-pop {
+      0% { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+      60% { opacity: 1; transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
     .hero-tool .ht-tag { transform-origin: 25% 25%; }
     .hero-tool:hover .ht-tag { transform: rotate(-16deg) scale(1.08); }
 
@@ -8442,7 +8527,10 @@
       .hero-tool:hover svg, .search-box:hover .search-icon, .search-box:focus-within .search-icon,
       .lp-chip:hover .lp-avatar { transform: none; }
       .hero-tool.is-on svg, .focus-btn:hover svg, .focus-btn[aria-expanded="true"] svg,
+      .hero-tool.is-checking svg, .recent-folder-sync.is-checking svg, .is-done > .rc-tick, .recent-folder-sync.has-new::after,
       .search-clear.visible { animation: none; }
+      .recent-folder-sync svg { transition: none; }
+      .recent-folder-sync:hover svg { transform: none; }
     }
     /* [/Lively] */
 
@@ -9091,6 +9179,57 @@
       font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
     }
     @media (prefers-reduced-motion: reduce) { .lab-ping::after { animation: none; } }
+    /* [Song log] what was added and changed, newest first */
+    .lab-new[hidden] { display: none; }
+    .lab-pop .lab-set > .focus-alarm-body.lab-log { padding: 10px 12px 12px; }
+    .sl-empty { margin: 2px 0; font-size: 12.5px; color: var(--fp-hint); line-height: 1.4; }
+    .sl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .sl-entry { padding: 10px; border-radius: 10px; background: rgba(var(--fg-rgb), 0.04); }
+    .sl-entry.is-new { background: rgba(var(--accent-rgb), 0.1); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.4); }
+    .sl-head { display: flex; align-items: center; gap: 10px; }
+    .sl-ico {
+      flex: 0 0 28px; width: 28px; height: 28px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: rgba(var(--accent-rgb), 0.14); color: var(--accent);
+    }
+    .sl-ico.is-quiet { background: rgba(var(--fg-rgb), 0.08); color: var(--text-muted); }
+    .sl-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .sl-what b { font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .sl-what small { font-size: 11.5px; color: var(--fp-hint); }
+    .sl-tag {
+      flex-shrink: 0; padding: 3px 7px; border-radius: 999px;
+      background: var(--accent); color: var(--on-accent, #000);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .sl-songs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 1px; }
+    .sl-song {
+      display: flex; flex-direction: column; gap: 1px; width: 100%; padding: 5px 8px;
+      border: 0; border-radius: 7px; background: none; color: var(--text-primary);
+      font: inherit; text-align: left; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .sl-song:hover:not(:disabled) { background: rgba(var(--fg-rgb), 0.07); }
+    .sl-song:disabled { cursor: default; opacity: 0.6; }
+    .sl-t, .sl-a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sl-t { font-size: 12.5px; font-weight: 600; }
+    .sl-a { font-size: 11.5px; color: var(--fp-hint); }
+    .sl-todo { color: var(--accent); font-weight: 600; }
+    .sl-more { padding: 3px 8px 0; font-size: 11.5px; color: var(--fp-hint); }
+    .sl-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sl-btn {
+      height: 28px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--border-subtle); background: rgba(var(--fg-rgb), 0.06);
+      color: var(--text-primary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform 160ms ease;
+    }
+    .sl-btn:hover { background: rgba(var(--accent-rgb), 0.16); border-color: rgba(var(--accent-rgb), 0.45); }
+    .sl-btn.is-main { background: var(--accent); border-color: transparent; color: var(--on-accent, #000); }
+    .sl-btn.is-main:hover { filter: brightness(1.08); }
+    .sl-btn:active { transform: scale(0.96); }
+    .sl-btn:focus-visible, .sl-song:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .sl-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .sl-foot .sl-btn { color: var(--text-muted); }
+    @media (prefers-reduced-motion: reduce) { .sl-btn:active { transform: none; } }
     /* Tidy / Lyrics Settings: expanders built as cards that match the action cards above */
     .lab-pop .lab-set {
       margin: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
@@ -9160,104 +9299,38 @@
       .lab-act:hover:not(:disabled) .lab-act-ico { transform: none; }
     }
 
-    /* [Update check] Settings footer: live "Updated …" stamp + Check for Updates */
+    /* [Update check] Settings footer: one quiet line of version text + a Check for Updates link */
     .set-update {
-      position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; gap: 12px;
-      margin: 20px 0 6px; padding: 12px 12px 12px 12px;
-      border-radius: 16px;
-      background:
-        radial-gradient(120% 140% at 0% 0%, rgba(var(--accent-rgb), 0.22), transparent 55%),
-        radial-gradient(90% 120% at 100% 100%, rgba(var(--accent-rgb), 0.10), transparent 60%),
-        rgba(var(--fg-rgb), 0.03);
-      border: 1px solid rgba(var(--accent-rgb), 0.28);
-      box-shadow: 0 10px 28px -14px rgba(var(--accent-rgb), 0.55), inset 0 1px 0 rgba(var(--fg-rgb), 0.06);
-      transition: border-color 300ms ease, box-shadow 300ms ease;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      column-gap: 8px; row-gap: 4px;
+      margin: 22px 0 8px; padding: 0 8px;
+      font-size: 12px; line-height: 1.5; color: var(--text-muted);
+      font-variant-numeric: tabular-nums; text-align: center;
     }
-    /* a slow light sweep so the card never sits still */
-    .set-update::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(105deg, transparent 35%, rgba(var(--fg-rgb), 0.07) 50%, transparent 65%);
-      background-size: 250% 100%;
-      animation: suSheen 6s ease-in-out infinite;
+    .su-meta { white-space: nowrap; }
+    .su-dot { color: var(--text-muted); opacity: 0.7; }
+    .su-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 4px; margin: 0 -4px; border-radius: 6px;
+      font: inherit; color: var(--text-secondary);
+      transition: color 160ms ease;
     }
-    @keyframes suSheen { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
-    .set-update:hover { border-color: rgba(var(--accent-rgb), 0.5); box-shadow: 0 14px 34px -14px rgba(var(--accent-rgb), 0.75), inset 0 1px 0 rgba(var(--fg-rgb), 0.08); }
-
-    /* Art tile: equalizer bars that dance; a tick or alert replaces them after a check */
-    .su-art {
-      position: relative; flex: 0 0 40px; width: 40px; height: 40px;
-      display: grid; place-items: center;
-      border-radius: 12px;
-      background: linear-gradient(145deg, var(--accent), var(--accent-deep, var(--accent)));
-      color: var(--on-accent, #000);
-      box-shadow: 0 6px 18px -4px rgba(var(--accent-rgb), 0.6);
+    .su-btn:hover:not(:disabled) { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+    .su-btn:disabled { cursor: default; }
+    .su-btn svg { transition: transform 500ms ease; }
+    .su-btn:hover:not(:disabled) svg { transform: rotate(180deg); }
+    .su-status { white-space: nowrap; transition: color 200ms ease; }
+    @media (max-width: 480px) {   /* phones: version on one line, the link under it */
+      .set-update { flex-direction: column; }
+      .set-update > .su-dot { display: none; }
     }
-    .su-art::after {
-      content: ""; position: absolute; inset: -4px; border-radius: 16px;
-      border: 2px solid rgba(var(--accent-rgb), 0.55);
-      animation: suRing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-      pointer-events: none;
-    }
-    @keyframes suRing { 0% { transform: scale(0.92); opacity: 0.9; } 70%, 100% { transform: scale(1.22); opacity: 0; } }
-    .su-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-    .su-eq i {
-      display: block; width: 4px; height: 100%; border-radius: 2px;
-      background: currentColor; transform-origin: 50% 100%;
-      animation: suBar 1.1s ease-in-out infinite;
-    }
-    .su-eq i:nth-child(1) { animation-delay: -0.2s; }
-    .su-eq i:nth-child(2) { animation-delay: -0.65s; animation-duration: 0.9s; }
-    .su-eq i:nth-child(3) { animation-delay: -0.4s; animation-duration: 1.25s; }
-    .su-eq i:nth-child(4) { animation-delay: -0.85s; }
-    @keyframes suBar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
-    .su-ico { position: absolute; display: none; }
-
-    .su-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-    .su-eyebrow {
-      display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
-      color: var(--accent);
-    }
-    .su-eyebrow > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-    .su-live { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: suBlink 1.6s ease-in-out infinite; }
-    @keyframes suBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    /* One line: "Updated 3d Ago · Checked 2m Ago"; a check's result takes the whole line for a moment */
-    .su-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .su-when { flex: none; font-size: 13.5px; font-weight: 750; letter-spacing: -0.01em; color: var(--text-primary); }
-    .su-sep { flex: none; color: var(--text-muted); }
-    .su-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: var(--text-secondary); transition: color 200ms ease; }
-    .set-update[data-note] .su-when, .set-update[data-note] .su-sep { display: none; }
-    .set-update[data-note] .su-status { font-size: 13px; }
-    .su-btn { flex-shrink: 0; gap: 6px; white-space: nowrap; }
-    @media (max-width: 480px) {
-      .su-btn { width: 38px; height: 38px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
-      .su-btn > span { display: none; }
-    }
-    .su-btn svg { flex-shrink: 0; transition: transform 500ms ease; }
-    .su-btn:hover svg { transform: rotate(180deg); }
-
-    /* States */
     .set-update[data-state="checking"] .su-btn svg { animation: suSpin 0.8s linear infinite; }
-    .set-update[data-state="checking"] .su-eq i { animation-duration: 0.45s; }
-    .set-update[data-state="checking"] .su-art::after { animation-duration: 1s; }
-    .set-update[data-state="ok"] .su-status, .set-update[data-state="new"] .su-status { color: var(--accent); font-weight: 650; }
-    .set-update[data-state="ok"] .su-eq, .set-update[data-state="error"] .su-eq { display: none; }
-    .set-update[data-state="ok"] .su-ico-ok, .set-update[data-state="error"] .su-ico-err { display: block; animation: suPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes suPop { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    .set-update[data-state="new"] { border-color: var(--accent); }
-    .set-update[data-state="new"] .su-art { animation: suBounce 1.2s ease-in-out infinite; }
-    @keyframes suBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    .set-update[data-state="error"] { border-color: rgba(233, 20, 41, 0.45); }
+    .set-update[data-state="ok"] .su-status, .set-update[data-state="new"] .su-status { color: var(--accent); font-weight: 600; }
     .set-update[data-state="error"] .su-status { color: var(--danger); }
-    .set-update[data-state="error"] .su-art { background: var(--danger); color: #fff; box-shadow: 0 6px 18px -4px rgba(233, 20, 41, 0.6); }
-    .set-update[data-state="error"] .su-art::after { border-color: rgba(233, 20, 41, 0.5); }
     @keyframes suSpin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
-      .set-update::before, .su-art::after, .su-eq i, .su-live,
-      .set-update[data-state="checking"] .su-btn svg, .set-update[data-state="new"] .su-art { animation: none; }
-      .su-eq i:nth-child(odd) { transform: scaleY(0.55); }
-      .su-btn:hover svg { transform: none; }
+      .set-update[data-state="checking"] .su-btn svg { animation: none; }
+      .su-btn:hover:not(:disabled) svg { transform: none; }
     }
     /* [/Song Lab] [/Update check] */
   </style>
@@ -9449,22 +9522,22 @@
         <h2 id="qaTitle">Song Lab</h2>
         <div class="tg-sub" id="qaCount"></div>
       </div>
-      <div class="sl-head-btns">
+      <div class="qt-head-btns">
         <button type="button" class="btn-ghost" id="qaSteer">Guide the Search</button>
         <button type="button" class="btn-ghost tg-close" id="qaClose">Close</button>
       </div>
     </div>
 
     <!-- First: what the whole library is like -->
-    <form class="sl-steer" id="slSteer" hidden>
-      <p class="sl-bubble sl-lab">Before I look things up, tell me about your music. Everything here is optional, and I use it for every song. After this I’ll ask about songs one at a time.</p>
-      <label class="sl-field"><span>Artists you have a lot of</span>
+    <form class="qt-steer" id="slSteer" hidden>
+      <p class="qt-bubble qt-lab">Before I look things up, tell me about your music. Everything here is optional, and I use it for every song. After this I’ll ask about songs one at a time.</p>
+      <label class="qt-field"><span>Artists you have a lot of</span>
         <input type="text" id="slArtists" autocomplete="off" maxlength="600" placeholder="Hans Zimmer, Daft Punk, Joji">
       </label>
-      <label class="sl-field"><span>What kind of music is it?</span>
+      <label class="qt-field"><span>What kind of music is it?</span>
         <input type="text" id="slWords" autocomplete="off" maxlength="120" placeholder="anime openings, film scores, lo-fi">
       </label>
-      <div class="sl-field"><span id="slFoldersLabel">Your folders are named after</span>
+      <div class="qt-field"><span id="slFoldersLabel">Your folders are named after</span>
         <div class="segmented" id="slFolders" role="radiogroup" aria-labelledby="slFoldersLabel">
           <button type="button" role="radio" data-value="">Not Sure</button>
           <button type="button" role="radio" data-value="album">Albums</button>
@@ -9472,24 +9545,24 @@
           <button type="button" role="radio" data-value="none">Neither</button>
         </div>
       </div>
-      <div class="sl-field"><span id="slOrderLabel">Names like “A - B” are usually</span>
+      <div class="qt-field"><span id="slOrderLabel">Names like “A - B” are usually</span>
         <div class="segmented" id="slOrder" role="radiogroup" aria-labelledby="slOrderLabel">
           <button type="button" role="radio" data-value="artist-title">Artist - Title</button>
           <button type="button" role="radio" data-value="title-artist">Title - Artist</button>
         </div>
       </div>
-      <div class="sl-steer-foot">
+      <div class="qt-steer-foot">
         <button type="button" class="btn-ghost" id="slSteerSkip">Skip</button>
         <button type="submit" class="btn-primary">Save and Continue</button>
       </div>
     </form>
 
     <!-- Then: one thread per song -->
-    <div class="sl-main" id="slMain">
-      <nav class="sl-list" id="slList" aria-label="Songs"></nav>
-      <div class="sl-thread" id="slThread">
+    <div class="qt-main" id="slMain">
+      <nav class="qt-list" id="slList" aria-label="Songs"></nav>
+      <div class="qt-thread" id="slThread">
         <div class="af-qa-song">
-          <button type="button" class="btn-ghost sl-back" id="slBack" aria-label="All Songs">‹ Songs</button>
+          <button type="button" class="btn-ghost qt-back" id="slBack" aria-label="All Songs">‹ Songs</button>
           <div class="tg-cover" id="qaCover" aria-hidden="true"></div>
           <div class="af-qa-meta">
             <div class="tg-fname" id="qaName"></div>
@@ -9497,8 +9570,8 @@
           </div>
           <button type="button" class="btn-secondary af-qa-play" id="qaPlay" aria-pressed="false">Play Preview</button>
         </div>
-        <div class="sl-log" id="slLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages About This Song"></div>
-        <form class="sl-compose" id="slForm">
+        <div class="qt-log" id="slLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages About This Song"></div>
+        <form class="qt-compose" id="slForm">
           <input type="text" id="slInput" autocomplete="off" maxlength="200" aria-label="Your Answer or Clue">
           <button type="button" class="btn-secondary" id="slSave" hidden>Save</button>
           <button type="submit" class="btn-primary" id="slSearch">Search</button>
@@ -9620,6 +9693,7 @@
                 <span class="pl-name">All Tracks</span>
                 <span class="nav-count" id="countAll">0</span>
               </button>
+              <button type="button" class="pl-edit" data-pl-edit="all" title="Change Icon or Color" aria-label="Edit All Tracks"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>
             </div>
             <div class="pl-row" data-lib-id="liked">
               <button type="button" class="pl-item" data-view="liked" id="navLiked">
@@ -9776,6 +9850,11 @@
               <span class="hero-tools-sep" aria-hidden="true"></span>
               <button type="button" class="hero-tool" id="btnAddMoreHero" data-tip="Load Folder" aria-label="Load Folder">
                 <svg class="ht-folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </button>
+              <!-- [Folder recheck] -->
+              <button type="button" class="hero-tool" id="btnRecheckHero" data-tip="Check for New Songs" aria-label="Check for New Songs" hidden>
+                <svg class="ht-recheck" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+                <span class="rc-tick" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
               </button>
               <!-- [AI Tagger] -->
               <button type="button" class="hero-tool" id="btnTidyHero" data-tip="Tidy Names &amp; Tags" aria-label="Tidy names and tags of the songs shown">
@@ -10491,18 +10570,11 @@
 
       <!-- [Update check] Last updated stamp + Check for Updates -->
       <div class="set-update" id="setUpdate">
-        <span class="su-art" aria-hidden="true">
-          <span class="su-eq"><i></i><i></i><i></i><i></i></span>
-          <svg class="su-ico su-ico-ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
-          <svg class="su-ico su-ico-err" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6"></path><path d="M12 17h.01"></path></svg>
-        </span>
-        <span class="su-text">
-          <span class="su-eyebrow"><span class="su-live" aria-hidden="true"></span><span id="suBuild">Localify</span></span>
-          <span class="su-line"><span class="su-when" id="suWhen">Localify</span><span class="su-sep" aria-hidden="true">·</span><span class="su-status" id="suStatus" aria-live="polite">Never Checked</span></span>
-        </span>
-        <button type="button" class="btn-secondary su-btn" id="suCheck" title="Check for Updates" aria-label="Check for Updates">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
-          <span>Check</span>
+        <span class="su-meta"><span id="suBuild">Localify</span> <span class="su-dot" aria-hidden="true">·</span> <span id="suWhen"></span></span>
+        <span class="su-dot" aria-hidden="true">·</span>
+        <button type="button" class="su-btn" id="suCheck">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+          <span class="su-status" id="suStatus" aria-live="polite">Check for Updates</span>
         </button>
       </div>
     </div>
@@ -10518,6 +10590,12 @@
       </button>
     </div>
     <div class="lab-actions">
+      <!-- [Song log] new songs found in your folders -->
+      <button type="button" class="lab-act lab-q lab-new" id="labNew" hidden>
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v7"></path><circle cx="6" cy="18" r="3"></circle><path d="M18 15v6M15 18h6"></path></svg></span>
+        <span class="lab-act-text"><b id="labNewText">New Songs Added</b><small id="labNewHint">See which songs and what to do with them</small></span>
+        <span class="lab-q-count" id="labNewCount" aria-hidden="true">0</span>
+      </button>
       <button type="button" class="lab-act lab-q" id="labQuestions" hidden>
         <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"></path><path d="M12 17.6h.01"></path></svg></span>
         <span class="lab-act-text"><b id="labQText">Questions About Your Songs</b><small>Answer a few so Localify can finish their details</small></span>
@@ -10537,6 +10615,16 @@
         <span class="kbd" aria-hidden="true">Y</span>
       </button>
     </div>
+
+    <!-- [Song log] -->
+    <details class="focus-alarm lab-set" id="labLogSet">
+      <summary class="focus-alarm-sum">
+        <span class="lab-act-ico lab-set-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+        <span class="lab-set-text"><span class="focus-alarm-title">Song Log</span><span class="focus-alarm-name" id="labLogName">Songs added and edited</span></span>
+        <span class="lab-set-chev" aria-hidden="true"><svg class="focus-alarm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+      </summary>
+      <div class="focus-alarm-body lab-log" id="labLog"></div>
+    </details>
 
     <details class="focus-alarm lab-set" id="labTidySet">
       <summary class="focus-alarm-sum">
@@ -10738,6 +10826,10 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
       <span>Add Audio Files</span>
     </button>
+    <button type="button" class="lp-menu-item" role="menuitem" tabindex="-1" data-act="recheck" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+      <span>Check for New Songs</span>
+    </button>
     <div class="lp-menu-sep" role="separator" data-full></div>
     <button type="button" class="lp-menu-item" role="menuitem" tabindex="-1" data-act="shortcuts" data-full>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="8" y1="16" x2="16" y2="16"></line></svg>
@@ -10889,7 +10981,7 @@
       <h2 class="lp-dialog-title" id="fdTitle">Name This Folder</h2>
       <p class="fd-sub" id="fdSub"></p>
       <div class="lp-editor-top">
-        <span class="fd-preview" id="fdPreview" aria-hidden="true"></span>
+        <button type="button" class="fd-pick" id="fdPick" aria-haspopup="dialog" aria-expanded="false" aria-label="Change Icon" title="Change Icon"><span class="fd-preview" id="fdPreview" aria-hidden="true"></span><span class="fd-pick-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></button>
         <label class="lp-field">
           <span>Name</span>
           <input type="text" id="fdName" maxlength="40" autocomplete="off" spellcheck="false">
@@ -10934,7 +11026,7 @@
     <form id="plForm" method="dialog" novalidate>
       <h2 class="lp-dialog-title" id="plTitle">New Playlist</h2>
       <div class="lp-editor-top">
-        <span class="fd-preview" id="plPreview" aria-hidden="true"></span>
+        <button type="button" class="fd-pick" id="plPick" aria-haspopup="dialog" aria-expanded="false" aria-label="Change Icon" title="Change Icon"><span class="fd-preview" id="plPreview" aria-hidden="true"></span><span class="fd-pick-badge" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></button>
         <label class="lp-field">
           <span>Name</span>
           <input type="text" id="plName" maxlength="40" autocomplete="off" spellcheck="false" placeholder="My playlist">
@@ -11214,7 +11306,129 @@
         return b;
       }
 
-      return { button: button, toggle: toggle, close: close, firstGlyph: firstGlyph };
+      /** [Looks] Notion-style icon sheet: Emoji / Picture tabs, Remove, a search box and one
+       *  scrolling grid with a heading per group, and category jumps along the bottom.
+       *  o: { onPick(glyph), onPicture(), onRemove() | null } -> element */
+      function sheet(o) {
+        var el = document.createElement('div');
+        el.className = 'ip-sheet';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-label', 'Change Icon');
+        el.innerHTML =
+          '<div class="ip-head">' +
+            '<div class="ip-tabs" role="tablist">' +
+              '<button type="button" class="ip-tab" role="tab" aria-selected="true" data-t="emoji">Emoji</button>' +
+              '<button type="button" class="ip-tab" role="tab" aria-selected="false" data-t="picture">Picture</button>' +
+            '</div>' +
+            (o.onRemove ? '<button type="button" class="ip-remove">Remove</button>' : '') +
+          '</div>' +
+          '<div class="ip-search-row"><input type="text" class="emo-search ip-search" autocomplete="off" spellcheck="false" aria-label="Search emoji, or type one" placeholder="Search emoji…">' +
+            (isWin ? '<span class="emo-hint" title="Opens the Windows emoji keyboard; what you pick lands here"><kbd>⊞ Win</kbd><kbd>.</kbd></span>' : '') +
+          '</div>' +
+          '<div class="ip-body" tabindex="-1"></div>' +
+          '<div class="ip-cats"></div>';
+        var body = el.querySelector('.ip-body');
+        var search = el.querySelector('.ip-search');
+        var cats = el.querySelector('.ip-cats');
+        var groups = GROUPS.slice();
+        var rec = recent();
+        if (rec.length) groups.unshift({ id: 'recent', label: 'Recent', icon: '🕘', items: rec.map(function (e) { return { e: e, k: '' }; }) });
+
+        function cell(it) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ip-cell';
+          b.textContent = it.e;
+          b.title = it.k ? it.k.split(' ')[0] : it.e;
+          return b;
+        }
+        function section(id, label, items) {
+          var sec = document.createElement('div');
+          sec.className = 'ip-sec';
+          sec.dataset.g = id;
+          var h = document.createElement('div');
+          h.className = 'ip-sec-title';
+          h.textContent = label;
+          var grid = document.createElement('div');
+          grid.className = 'ip-grid';
+          items.forEach(function (it) { grid.appendChild(cell(it)); });
+          sec.appendChild(h); sec.appendChild(grid);
+          return sec;
+        }
+        function markCat() {
+          var top = body.scrollTop + 8, on = groups[0].id;
+          if (body.offsetParent) {   // not laid out yet (still being built): the first group
+            body.querySelectorAll('.ip-sec').forEach(function (x) { if (x.offsetTop - body.firstChild.offsetTop <= top) on = x.dataset.g; });
+          }
+          Array.prototype.forEach.call(cats.children, function (c) { c.classList.toggle('is-on', c.dataset.g === on); });
+        }
+        function showAll() {
+          body.textContent = '';
+          groups.forEach(function (g) { body.appendChild(section(g.id, g.label, g.items)); });
+          cats.hidden = false;
+          markCat();
+        }
+        groups.forEach(function (g) {
+          var t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'ip-cat';
+          t.dataset.g = g.id;
+          t.textContent = g.icon;
+          t.title = g.label;
+          t.setAttribute('aria-label', g.label);
+          cats.appendChild(t);
+        });
+        cats.addEventListener('click', function (e) {
+          var t = e.target.closest('.ip-cat');
+          if (!t) return;
+          if (search.value) { search.value = ''; showAll(); }
+          var sec = body.querySelector('.ip-sec[data-g="' + t.dataset.g + '"]');
+          if (sec) body.scrollTo({ top: sec.offsetTop - body.firstChild.offsetTop, behavior: 'smooth' });
+        });
+        body.addEventListener('scroll', markCat, { passive: true });
+        body.addEventListener('click', function (e) {
+          var b = e.target.closest('.ip-cell');
+          if (b) { remember(b.textContent); o.onPick(b.textContent); }
+        });
+        el.querySelector('.ip-tabs').addEventListener('click', function (e) {
+          var t = e.target.closest('.ip-tab');
+          if (t && t.dataset.t === 'picture') o.onPicture();
+        });
+        var rm = el.querySelector('.ip-remove');
+        if (rm) rm.addEventListener('click', function () { o.onRemove(); });
+        search.addEventListener('input', function () {
+          var v = search.value;
+          if (PICTO.test(v)) {   // an emoji typed straight in (Windows key + ., a phone keyboard, a paste)
+            var seg = v;
+            if (window.Intl && Intl.Segmenter) {
+              for (var it = new Intl.Segmenter().segment(v)[Symbol.iterator](), x = it.next(); !x.done; x = it.next()) {
+                if (PICTO.test(x.value.segment)) { seg = x.value.segment; break; }
+              }
+            }
+            var g = firstGlyph(seg); remember(g); o.onPick(g);
+            return;
+          }
+          var q = v.trim().toLowerCase();
+          if (!q) { showAll(); return; }
+          var seen = {};
+          var hits = ALL.filter(function (it) { if (seen[it.e] || it.k.indexOf(q) < 0) return false; seen[it.e] = 1; return true; });
+          body.textContent = '';
+          cats.hidden = true;
+          if (!hits.length) {
+            var p = document.createElement('p'); p.className = 'emo-empty';
+            p.textContent = isWin ? 'Nothing here. Try Windows key + . for every emoji.' : 'Nothing here. Try your emoji keyboard.';
+            body.appendChild(p);
+          } else body.appendChild(section('results', 'Results', hits));
+          body.scrollTop = 0;
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); var f = body.querySelector('.ip-cell'); if (f) { remember(f.textContent); o.onPick(f.textContent); } }
+        });
+        showAll();
+        return el;
+      }
+
+      return { button: button, toggle: toggle, close: close, firstGlyph: firstGlyph, sheet: sheet };
     })();
   </script>
   <script>
@@ -11270,9 +11484,12 @@
         SONG_STEER: 'localify_song_steer_v1',       // [Song Lab] { asked, prompted, artists: [], words, folders }: what the user said about the whole library
         SONG_THREADS: 'localify_song_threads_v1',   // [Song Lab] { "likekey|size": { log: [{ w: 'u'|'l', t }], hint, at } }
         ACOUSTID: 'localify_acoustid_v1',           // [AcoustID] { key }: the user's own AcoustID application key
+        ALL_LOOK: 'localify_all_look_v1',           // [Looks] All Tracks' own { icon, image, accent }
         FOLDER_LOOKS: 'localify_folder_looks_v1',   // [Folder looks] { folderName: { label, icon, accent } }
         PLAYLISTS: 'localify_playlists_v1',         // [Playlists] [{ id, name, icon, accent, keys: [likeKey], created }]
-        SKIPPED: 'localify_skipped_v1'              // [Queue] [likeKey]: songs crossed out in the queue, never auto-played
+        SKIPPED: 'localify_skipped_v1',             // [Queue] [likeKey]: songs crossed out in the queue, never auto-played
+        SONG_LOG: 'localify_song_log_v1',           // [Song log] [{ id, at, kind, where, n, songs: [{ k, t, a }], fresh, seen }]
+        SONG_KNOWN: 'localify_song_known_v1'        // [Song log] { folder: "hash,hash,…" }: the songs each folder had last time
       };
       // The Audacity helper was removed: forget the folder paths it saved.
       try { localStorage.removeItem(window.LocalifyProfiles.key('localify_audacity_roots_v1')); } catch (e) {}
@@ -11569,9 +11786,291 @@
         close: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
         edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>',
         trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>',
+        tick: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',   // [Folder recheck]
+        recheck: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>',   // [Folder recheck]
         tag: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>',   // [AI Tagger]
         eqBars: (paused) => `<div class="eq-bars${paused ? ' paused' : ''}" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>`
       };
+
+      /* [Folder recheck] The refresh buttons come alive: they spin while folders are read, then
+         answer in place for a moment ("+3 New", "−1", or a tick when nothing changed).
+         '*' is All Tracks (the button next to Play); anything else is a folder's name. */
+      const Recheck = (() => {
+        const busy = new Set();
+        const button = (key) => key === '*' ? document.getElementById('btnRecheckHero')
+          : document.querySelector(`.recent-folder-sync[data-sync-folder="${CSS.escape(key)}"]`);
+        let live = null;
+        function say(text) {   // for screen readers: the tick alone says nothing
+          if (!live) {
+            live = document.createElement('div');
+            live.className = 'sr-only';
+            live.setAttribute('role', 'status');
+            document.body.appendChild(live);
+          }
+          live.textContent = '';
+          setTimeout(() => { live.textContent = text; }, 50);
+        }
+        function start(key) {
+          busy.add(key);
+          const b = button(key);
+          if (b) { clearTimeout(b._recheckTimer); b.classList.remove('is-done'); b.classList.add('is-checking'); }
+        }
+        /** r: { added, removed }. The folder list may have been drawn again meanwhile, so look the button up now. */
+        function done(key, r) {
+          busy.delete(key);
+          const added = (r && r.added) || 0;
+          if (!added) say('No new songs');   // new songs get their own message with a way to see them
+          const b = button(key);
+          if (!b) return;
+          b.classList.remove('is-checking');
+          b.classList.add('is-done');
+          clearTimeout(b._recheckTimer);
+          b._recheckTimer = setTimeout(() => b.classList.remove('is-done'), 1400);
+        }
+        return { isChecking: (key) => busy.has(key), start, done };
+      })();
+
+      /* [Song log] Song Lab keeps a log of songs added to (or gone from) your folders and of the
+         changes Localify made to them (Tidy, filled-in details, audio edits). New songs found in a
+         folder you already had are "new" until you look at them in Song Lab: until then the folder's
+         refresh icon has a dot and Song Lab's button lights up. Each folder's songs are remembered
+         (as short hashes of their paths), so songs added while Localify was closed count as new too. */
+      const SongLog = (() => {
+        const MAX_ENTRIES = 150, MAX_SONGS = 60, MERGE_MS = 90000;
+        let log = null, known = null;
+        const entries = () => {
+          if (!log) { log = loadJSON(STORAGE_KEYS.SONG_LOG, []); if (!Array.isArray(log)) log = []; }
+          return log;
+        };
+        const knownSets = () => {
+          if (!known) { known = loadJSON(STORAGE_KEYS.SONG_KNOWN, {}); if (!known || typeof known !== 'object' || Array.isArray(known)) known = {}; }
+          return known;
+        };
+        const hashOf = (rel) => hashString(String(rel).toLowerCase()).toString(36);
+        const save = () => saveJSON(STORAGE_KEYS.SONG_LOG, entries());
+        const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+        /** Note something that happened to these songs. kind: added | removed | tidy | filled | audio */
+        function add(kind, tracks, where, { fresh = false, count } = {}) {
+          const n = count != null ? count : tracks.length;
+          if (!n) return;
+          const list = entries();
+          const now = Date.now();
+          const songs = tracks.map(t => ({ k: t.likeKey, t: t.title, a: t.artist }));
+          const last = list[0];
+          if (last && last.kind === kind && last.where === (where || null) && !!last.fresh === fresh &&
+              now - last.at < MERGE_MS && (!fresh || !last.seen)) {
+            last.n += n;
+            last.songs = last.songs.concat(songs).slice(0, MAX_SONGS);
+            last.at = now;
+          } else {
+            list.unshift({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), at: now, kind, where: where || null,
+              n, songs: songs.slice(0, MAX_SONGS), fresh, seen: !fresh });
+            if (list.length > MAX_ENTRIES) list.length = MAX_ENTRIES;
+          }
+          save();
+          changed();
+        }
+
+        /** After a folder's songs were read: compare with what it had last time. New ones are logged as
+            new (and announced); a folder seen for the first time is logged as added only when you added it. */
+        function syncFolder(name, { importing = false, skipRemoved = false } = {}) {
+          const sets = knownSets();
+          const now = new Map();
+          for (const t of state.tracks) if (t.rootName === name && t.relPath) now.set(hashOf(t.relPath), t);
+          const before = sets[name];
+          if (typeof before === 'string') {
+            const old = new Set(before ? before.split(',') : []);
+            const fresh = [];
+            for (const [h, t] of now) if (!old.has(h)) fresh.push(t);
+            if (fresh.length) { add('added', fresh, name, { fresh: true }); announce(name, fresh.length); }
+            if (!skipRemoved) {
+              let gone = 0;
+              for (const h of old) if (!now.has(h)) gone++;
+              if (gone) add('removed', [], name, { count: gone });
+            }
+          } else if (importing && now.size) {
+            add('added', [...now.values()], name);
+          }
+          sets[name] = [...now.keys()].join(',');
+          saveJSON(STORAGE_KEYS.SONG_KNOWN, sets);
+        }
+        function forgetFolder(name) {
+          const sets = knownSets();
+          if (!(name in sets)) return;
+          delete sets[name];
+          saveJSON(STORAGE_KEYS.SONG_KNOWN, sets);
+          let touched = false;
+          for (const e of entries()) if (e.where === name && e.fresh && !e.seen) { e.seen = true; touched = true; }
+          if (touched) { save(); changed(); }
+        }
+
+        /** "2 new songs added to “Songs”", with a way to see them. Folders found close together share one message. */
+        let pending = [], pendingTimer = 0;
+        function announce(name, n) {
+          pending.push([name, n]);
+          clearTimeout(pendingTimer);
+          pendingTimer = setTimeout(() => {
+            const all = pending; pending = [];
+            const total = all.reduce((a, [, k]) => a + k, 0);
+            const names = [...new Set(all.map(([f]) => f))];
+            actionToast(`${plural(total, 'new song', 'new songs')} added ${names.length === 1 ? `to “${folderLabel(names[0])}”` : `across ${names.length} folders`}`,
+              'See in Song Lab', () => SongLab.open({ section: 'log' }));
+          }, 500);
+        }
+
+        const unseenList = () => entries().filter(e => e.fresh && !e.seen);
+        const unseen = () => unseenList().reduce((a, e) => a + e.n, 0);
+        const newIn = (name) => unseenList().reduce((a, e) => a + (e.where === name ? e.n : 0), 0);
+        function markSeen() {
+          let touched = false;
+          for (const e of entries()) if (e.fresh && !e.seen) { e.seen = true; touched = true; }
+          if (touched) { save(); changed({ keepList: true }); }   // the open list keeps its New tags until next time
+        }
+
+        /** Keep the dots, the Song Lab light and its New Songs card in step. */
+        let changeTimer = 0, redraw = false;
+        function changed({ keepList = false } = {}) {
+          if (!keepList) redraw = true;
+          clearTimeout(changeTimer);
+          changeTimer = setTimeout(() => {
+            try { renderRecentFolders(); } catch (e) {}
+            syncCard();
+            const set = document.getElementById('labLogSet');
+            if (redraw && set && set.open && !document.getElementById('labPop').hidden) render();
+            redraw = false;
+          }, 0);
+        }
+        function syncCard() {
+          const card = document.getElementById('labNew');
+          if (!card) return;
+          const list = unseenList(), n = list.reduce((a, e) => a + e.n, 0);
+          card.hidden = !n;
+          document.getElementById('labNewCount').textContent = n;
+          document.getElementById('labNewText').textContent = n === 1 ? '1 New Song Added' : `${n} New Songs Added`;
+          const folders = [...new Set(list.map(e => e.where).filter(Boolean))];
+          document.getElementById('labNewHint').textContent =
+            (folders.length === 1 ? `In “${folderLabel(folders[0])}”. ` : folders.length ? `In ${folders.length} folders. ` : '') + 'See them and tidy their details';
+          let qs = 0;
+          try { qs = AutoFill.questionCount(); } catch (e) {}
+          const ping = document.getElementById('labPing');
+          if (ping) ping.hidden = !(qs || n);
+        }
+
+        /* ---- Song Lab's Song Log ---- */
+        const ICONS = {
+          added: '<path d="M9 18V5l12-2v7"></path><circle cx="6" cy="18" r="3"></circle><path d="M18 15v6M15 18h6"></path>',
+          removed: '<path d="M9 18V5l12-2v7"></path><circle cx="6" cy="18" r="3"></circle><path d="M15 18h6"></path>',
+          tidy: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle>',
+          filled: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path>',
+          audio: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"></path>'
+        };
+        const SHOW = 6;
+        function when(at) {
+          const d = new Date(at), now = new Date();
+          const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+          const diff = Math.round((day(now) - day(d)) / 86400000);
+          if (diff === 0) return `Today, ${time}`;
+          if (diff === 1) return `Yesterday, ${time}`;
+          return `${d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' })}, ${time}`;
+        }
+        function title(e) {
+          const where = e.where ? `“${folderLabel(e.where)}”` : '';
+          switch (e.kind) {
+            case 'added': return e.fresh
+              ? `${plural(e.n, 'New Song', 'New Songs')}${where ? ` in ${where}` : ''}`
+              : `Added ${plural(e.n, 'Song', 'Songs')}${where ? ` from ${where}` : ''}`;
+            case 'removed': return `${plural(e.n, 'Song', 'Songs')} Gone${where ? ` from ${where}` : ''}`;
+            case 'tidy': return `Tidied ${plural(e.n, 'Song', 'Songs')}`;
+            case 'filled': return `Filled In Details for ${plural(e.n, 'Song', 'Songs')}`;
+            case 'audio': return e.n === 1 && e.songs[0] ? `Edited the Audio of “${e.songs[0].t}”` : `Edited the Audio of ${plural(e.n, 'Song', 'Songs')}`;
+            default: return plural(e.n, 'Song', 'Songs');
+          }
+        }
+        /** What to do next with a song that just arrived. */
+        function todo(t) {
+          if (!t.enriched) return 'Reading its tags…';
+          let st = '';
+          try { st = AutoFill.statusOf(t); } catch (e) {}
+          if (st === 'question') return 'Has a question for you';
+          if (st === 'unsorted') return 'Details come when you’re online';
+          if (!t.artist || t.artist === t.folder || /^unknown/i.test(t.artist)) return 'Needs an artist: try Tidy';
+          return '';
+        }
+        function render() {
+          const box = document.getElementById('labLog');
+          if (!box) return;
+          const list = entries();
+          document.getElementById('labLogName').textContent = list.length
+            ? `Last: ${when(list[0].at)}` : 'Songs added and edited';
+          if (!list.length) {
+            box.innerHTML = '<p class="sl-empty">Nothing yet. Songs you add, songs found in your folders and changes made to them show up here.</p>';
+            return;
+          }
+          const byKey = new Map();
+          for (const t of state.tracks) if (!byKey.has(t.likeKey)) byKey.set(t.likeKey, t);
+          box.innerHTML = `<ol class="sl-list">${list.map(e => {
+            const live = e.songs.map(s => byKey.get(s.k)).filter(Boolean);
+            const songs = e.songs.slice(0, SHOW).map(s => {
+              const t = byKey.get(s.k);
+              const hint = t && e.kind === 'added' ? todo(t) : '';
+              const sub = [t ? t.artist : s.a].filter(Boolean).join('');
+              return `<li><button type="button" class="sl-song" ${t ? `data-sl-track="${escapeHtml(t.id)}"` : 'disabled'} title="${t ? 'Open its details' : 'No longer in your library'}">
+                <span class="sl-t">${escapeHtml(t ? t.title : s.t || '')}</span>
+                <span class="sl-a">${escapeHtml(sub)}${hint ? `${sub ? ' · ' : ''}<span class="sl-todo">${escapeHtml(hint)}</span>` : ''}</span></button></li>`;
+            }).join('');
+            const more = e.n - Math.min(e.songs.length, SHOW);
+            const asks = e.kind === 'added' && live.some(t => { try { return AutoFill.statusOf(t) === 'question'; } catch (x) { return false; } });
+            const acts = live.length && (e.kind === 'added' || e.kind === 'filled')
+              ? `<div class="sl-acts">
+                  <button type="button" class="sl-btn is-main" data-sl-tidy="${e.id}">Tidy ${live.length === 1 ? 'It' : `These ${live.length}`}</button>
+                  ${asks ? `<button type="button" class="sl-btn" data-sl-ask="${e.id}">Answer Questions</button>` : ''}
+                  <button type="button" class="sl-btn" data-sl-play="${e.id}">Play</button>
+                </div>` : '';
+            const quiet = e.kind === 'removed';
+            return `<li class="sl-entry${e.fresh && !e.seen ? ' is-new' : ''}">
+              <div class="sl-head">
+                <span class="sl-ico${quiet ? ' is-quiet' : ''}" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.kind] || ICONS.added}</svg></span>
+                <span class="sl-what"><b>${escapeHtml(title(e))}</b><small>${when(e.at)}</small></span>
+                ${e.fresh && !e.seen ? '<span class="sl-tag">New</span>' : ''}
+              </div>
+              ${songs ? `<ul class="sl-songs">${songs}</ul>` : ''}
+              ${more > 0 && e.songs.length ? `<div class="sl-more">and ${plural(more, 'more song', 'more songs')}</div>` : ''}
+              ${acts}
+            </li>`;
+          }).join('')}</ol>
+          <div class="sl-foot"><button type="button" class="sl-btn" data-sl-clear>Clear Log</button></div>`;
+        }
+        function liveTracks(id) {
+          const e = entries().find(x => x.id === id);
+          if (!e) return [];
+          const keys = new Set(e.songs.map(s => s.k));
+          return state.tracks.filter(t => keys.has(t.likeKey));
+        }
+        function onClick(ev) {
+          const b = ev.target.closest('button');
+          if (!b || !document.getElementById('labLog').contains(b)) return;
+          if (b.dataset.slTrack) { SongLab.close(false); Tagger.openForTrack(b.dataset.slTrack); return; }
+          if (b.dataset.slTidy) { const ts = liveTracks(b.dataset.slTidy); if (ts.length) { SongLab.close(false); Tagger.open(ts); } return; }
+          if (b.dataset.slAsk) {
+            const t = liveTracks(b.dataset.slAsk).find(x => { try { return AutoFill.statusOf(x) === 'question'; } catch (e) { return false; } });
+            SongLab.close(false); AutoFill.openQuestions(t);
+            return;
+          }
+          if (b.dataset.slPlay) {
+            const ts = liveTracks(b.dataset.slPlay);
+            if (ts.length) { SongLab.close(false); startPlaybackFromList(ts); }
+            return;
+          }
+          if ('slClear' in b.dataset) {
+            askConfirm({ title: 'Clear the song log?', body: 'The list of added and edited songs is emptied. Your songs and their details stay as they are.', ok: 'Clear' })
+              .then(ok => { if (ok) { log = []; save(); render(); changed(); } });
+          }
+        }
+
+        return { add, syncFolder, forgetFolder, unseen, newIn, markSeen, render, syncCard, onClick, _entries: entries };
+      })();
 
       /* ========================================================================
          Small utilities
@@ -11659,18 +12158,6 @@
           clearTimeout(timer);
           timer = setTimeout(() => fn.apply(this, args), delay);
         };
-      }
-
-      function formatRelativeTime(timestamp) {
-        const seconds = Math.floor((Date.now() - timestamp) / 1000);
-        if (seconds < 60) return 'just now';
-        const minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return `${minutes}m ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        if (days < 30) return `${days}d ago`;
-        return `${Math.floor(days / 30)}mo ago`;
       }
 
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -11962,6 +12449,24 @@
       /* [/Toasts] */
 
       /** [Queue] A toast with an Undo button; Undo works once, while the toast is up. */
+      /** [Song log] A toast with one action button (like Song Lab's "Review"). */
+      function actionToast(message, label, fn, { ms = 8000 } = {}) {
+        const toast = document.createElement('div');
+        toast.className = 'toast af-toast';
+        toast.setAttribute('role', 'status');
+        const msg = document.createElement('span');
+        msg.className = 'toast-msg';
+        msg.textContent = message;
+        toast.appendChild(msg);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'af-toast-btn';
+        b.textContent = label;
+        b.addEventListener('click', () => { dismissToast(toast); fn(); });
+        toast.appendChild(b);
+        return mountToast(toast, { kind: 'ok', ms });
+      }
+
       function undoToast(message, undo) {
         const toast = document.createElement('div');
         toast.className = 'toast has-action';
@@ -12674,7 +13179,25 @@
           }).catch(() => {});
         }
 
-        return { supported, save, restore, remove };
+        /** [Folder recheck] Forget the saved copies of these songs ("sub/file.mp3" inside a folder). */
+        function forget(folderName, relPaths) {
+          if (!supported || !relPaths.length) return;
+          chain = chain.then(async () => {
+            const base = await root();
+            let top;
+            try { top = await base.getDirectoryHandle(cleanName(folderName)); } catch (e) { return; }
+            for (const rel of relPaths) {
+              const parts = rel.split('/').map(cleanName);
+              try {
+                let dir = top;
+                for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+                await dir.removeEntry(parts[parts.length - 1]);
+              } catch (e) { /* never saved */ }
+            }
+          }).catch(() => {});
+        }
+
+        return { supported, save, restore, remove, forget };
       })();
 
       function rememberSessionFolder(name) {
@@ -12732,12 +13255,22 @@
           }
         }
 
-        /** Adds "your own icon" and "your own picture" to an icon row.
-         *  o: { icon, image, presets, setIcon(glyph), setImage(dataUrl) } */
+        /** The big icon beside the name opens a Notion-style sheet under the name row:
+         *  Emoji (search + every emoji), Picture (straight to the file picker) and Remove.
+         *  o: { pick, icon, image, setIcon(glyph), setImage(dataUrl), reset() } */
+        let open = null;   // { el, owner, outside, key }
+        function closeSheet(refocus) {
+          if (!open) return;
+          const c = open; open = null;
+          c.owner.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('pointerdown', c.outside, true);
+          const d = c.owner.closest('dialog');
+          if (d) d.removeEventListener('keydown', c.key, true);
+          c.el.classList.add('is-leaving');
+          setTimeout(() => c.el.remove(), 140);
+          if (refocus) c.owner.focus();
+        }
         function addControls(row, o) {
-          const custom = o.icon && !o.presets.includes(o.icon) && !o.image ? o.icon : '';
-          row.appendChild(EmojiPicker.button({ row, custom, radio: true, onPick: (g) => o.setIcon(g) }));
-
           const file = document.createElement('input');
           file.type = 'file';
           file.accept = 'image/*';
@@ -12747,27 +13280,31 @@
             if (!f) return;
             try { o.setImage(await fromFile(f)); } catch (e) { showToast(e.message); }
           });
-          const pic = document.createElement('button');
-          pic.type = 'button';
-          pic.className = 'lp-img-btn';
-          pic.setAttribute('role', 'radio');
-          pic.setAttribute('aria-checked', String(!!safe(o.image)));
-          pic.setAttribute('aria-label', safe(o.image) ? 'Your picture. Press to pick another.' : 'Use your own picture');
-          pic.title = safe(o.image) ? 'Pick another picture' : 'Use your own picture';
-          pic.innerHTML = safe(o.image) ? img(o.image) : PIC;
-          pic.addEventListener('click', () => file.click());
-          row.appendChild(pic);
           row.appendChild(file);
-          if (safe(o.image)) {
-            const rm = document.createElement('button');
-            rm.type = 'button';
-            rm.className = 'lp-img-remove';
-            rm.setAttribute('aria-label', 'Remove picture');
-            rm.title = 'Remove picture';
-            rm.textContent = '✕';
-            rm.addEventListener('click', () => o.setImage(''));
-            row.appendChild(rm);
-          }
+          const pick = o.pick;
+          pick.onclick = () => {
+            if (open && open.owner === pick) { closeSheet(false); return; }
+            closeSheet(false);
+            const el = EmojiPicker.sheet({
+              onPick: (g) => { closeSheet(true); o.setIcon(g); },
+              onPicture: () => { closeSheet(false); file.click(); },
+              onRemove: (o.icon || safe(o.image)) ? () => { closeSheet(true); o.reset(); } : null
+            });
+            const top = pick.closest('.lp-editor-top') || pick;
+            top.insertAdjacentElement('afterend', el);
+            const dialog = pick.closest('dialog');
+            const outside = (e) => { if (!el.contains(e.target) && !pick.contains(e.target)) closeSheet(false); };
+            const key = (e) => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); closeSheet(true); } };
+            document.addEventListener('pointerdown', outside, true);
+            if (dialog) {
+              dialog.addEventListener('keydown', key, true);
+              dialog.addEventListener('close', () => closeSheet(false), { once: true });
+            }
+            pick.setAttribute('aria-expanded', 'true');
+            open = { el, owner: pick, outside, key };
+            el.querySelector('.ip-search').focus({ preventScroll: true });
+            if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          };
         }
 
         return { safe, img, addControls };
@@ -12805,21 +13342,22 @@
             icons.appendChild(b);
           });
           LookArt.addControls(icons, {
-            icon, image, presets: FOLDER_ICONS,
+            pick: $('fdPick'), icon, image,
             setIcon: (g) => { icon = g; image = ''; paint(); },
-            setImage: (u) => { image = u; paint(); }
+            setImage: (u) => { image = u; paint(); },
+            reset: () => { icon = ''; image = ''; paint(); }
           });
           const colors = $('fdColors');
           colors.textContent = '';
-          [{ id: '', name: 'Same as the app' }].concat(ACCENTS).forEach((a) => {
+          ACCENTS.forEach((a) => {   // no pick = the app's own accent; pressing the chosen one again clears it
             const b = document.createElement('button');
             b.type = 'button';
-            if (a.id) b.dataset.accent = a.id; else b.className = 'fd-auto';
+            b.dataset.accent = a.id;
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(accent === a.id));
             b.setAttribute('aria-label', a.name);
-            b.title = a.name;
-            b.addEventListener('click', () => { accent = a.id; paint(); });
+            b.title = accent === a.id ? a.name + ' (press again to use the app color)' : a.name;
+            b.addEventListener('click', () => { accent = accent === a.id ? '' : a.id; paint(); });
             colors.appendChild(b);
           });
         }
@@ -12833,7 +13371,10 @@
           $('fdTitle').textContent = isNew ? 'Name This Folder' : 'Edit Folder';
           $('fdSub').textContent = isNew
             ? `You added “${name}”. Give it a name and a look. It's remembered after you reload.`
-            : `Folder on your device: “${name}”`;
+            : `Folder on your device: “${name}”` + (() => {
+              const added = folderAddedText(state.recentFolders.find(x => x.name === name));
+              return added ? ` · ${added}` : '';
+            })();
           $('fdName').value = look.label || name;
           $('fdSkip').textContent = isNew ? 'Skip' : 'Cancel';
           paint();
@@ -13031,6 +13572,7 @@
           .map(p => ({ ...p, keys: Array.isArray(p.keys) ? Array.from(new Set(p.keys.filter(k => typeof k === 'string'))) : [] }));
 
         const dlg = $('plDialog');
+        let editingAll = false;   // [Looks] the dialog is styling All Tracks
         let editing = null, icon = '', accent = '', image = '', pendingTrack = null;
 
         const byId = (id) => lists.find(p => p.id === id) || null;
@@ -13041,6 +13583,26 @@
         function save() {
           if (!saveJSONChecked(STORAGE_KEYS.PLAYLISTS, lists)) showToast('Couldn’t save playlists: this browser’s storage is full. Try removing a picture.');
         }
+        /* [Looks] All Tracks keeps its name but can take an icon, a picture and a color */
+        let allLook = loadJSON(STORAGE_KEYS.ALL_LOOK, {});
+        if (!allLook || typeof allLook !== 'object' || Array.isArray(allLook)) allLook = {};
+        const ALL_SVG = (n) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`;
+        function paintAll() {
+          const el = document.querySelector('#navAll .pl-icon');
+          if (!el) return;
+          const custom = !!(LookArt.safe(allLook.image) || allLook.icon || allLook.accent);
+          el.classList.toggle('pl-all', !custom);   // the default gradient tile until you style it
+          if (allLook.accent) el.dataset.accent = allLook.accent; else delete el.dataset.accent;
+          el.innerHTML = LookArt.img(allLook.image) || (allLook.icon ? escapeHtml(allLook.icon) : ALL_SVG(16));
+        }
+        /** The hero cover for All Tracks: your picture or icon, else the note. */
+        function allHero(banner, cover) {
+          if (allLook.accent) { banner.dataset.accent = allLook.accent; banner.style.setProperty('--tint-rgb', 'var(--accent-rgb)'); }
+          if (LookArt.safe(allLook.image)) { cover.innerHTML = LookArt.img(allLook.image); return true; }
+          if (allLook.icon) { cover.innerHTML = `<span class="pl-hero-emoji">${escapeHtml(allLook.icon)}</span>`; return true; }
+          return false;
+        }
+
         function iconHTML(p, big) {
           if (LookArt.safe(p.image)) return LookArt.img(p.image);
           if (p.icon) return escapeHtml(p.icon);
@@ -13166,7 +13728,7 @@
         function paint() {
           const prev = $('plPreview');
           if (accent) prev.dataset.accent = accent; else delete prev.dataset.accent;
-          prev.innerHTML = LookArt.img(image) || (icon ? escapeHtml(icon) : SVG.playlist);
+          prev.innerHTML = LookArt.img(image) || (icon ? escapeHtml(icon) : editingAll ? ALL_SVG(26) : SVG.playlist);
           const icons = $('plIcons');
           icons.textContent = '';
           FOLDER_ICONS.forEach((em) => {
@@ -13174,49 +13736,55 @@
             b.type = 'button';
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(!image && icon === em));
-            if (em) b.textContent = em; else b.innerHTML = SVG.playlist;
-            b.setAttribute('aria-label', em ? 'Icon ' + em : 'Playlist icon');
+            if (em) b.textContent = em; else b.innerHTML = editingAll ? ALL_SVG(16) : SVG.playlist;
+            b.setAttribute('aria-label', em ? 'Icon ' + em : editingAll ? 'All Tracks icon' : 'Playlist icon');
             b.title = b.getAttribute('aria-label');
             b.addEventListener('click', () => { icon = em; image = ''; paint(); });
             icons.appendChild(b);
           });
           LookArt.addControls(icons, {
-            icon, image, presets: FOLDER_ICONS,
+            pick: $('plPick'), icon, image,
             setIcon: (g) => { icon = g; image = ''; paint(); },
-            setImage: (u) => { image = u; paint(); }
+            setImage: (u) => { image = u; paint(); },
+            reset: () => { icon = ''; image = ''; paint(); }
           });
           const colors = $('plColors');
           colors.textContent = '';
-          [{ id: '', name: 'Same as the app' }].concat(ACCENTS).forEach((a) => {
+          ACCENTS.forEach((a) => {   // no pick = the app's own accent; pressing the chosen one again clears it
             const b = document.createElement('button');
             b.type = 'button';
-            if (a.id) b.dataset.accent = a.id; else b.className = 'fd-auto';
+            b.dataset.accent = a.id;
             b.setAttribute('role', 'radio');
             b.setAttribute('aria-checked', String(accent === a.id));
             b.setAttribute('aria-label', a.name);
-            b.title = a.name;
-            b.addEventListener('click', () => { accent = a.id; paint(); });
+            b.title = accent === a.id ? a.name + ' (press again to use the app color)' : a.name;
+            b.addEventListener('click', () => { accent = accent === a.id ? '' : a.id; paint(); });
             colors.appendChild(b);
           });
         }
 
         function openDialog(p, track) {
           if (dlg.open) return;
-          editing = p;
+          const isAll = p === 'all';
+          editingAll = isAll;
+          if (isAll) p = { name: 'All Tracks', icon: allLook.icon, image: allLook.image, accent: allLook.accent };
+          editing = isAll ? null : p;
           pendingTrack = track ? [].concat(track) : null;   // one song or several
           // [Liked] with Liked Songs deleted, a new playlist starts as "Liked Songs" with a heart
           const suggestLiked = !p && state.likedOff;
           icon = p ? p.icon || '' : suggestLiked ? '❤️' : '';
           image = p ? LookArt.safe(p.image) : '';
           accent = p ? p.accent || '' : '';
-          $('plTitle').textContent = p ? 'Edit Playlist' : 'New Playlist';
+          $('plTitle').textContent = isAll ? 'Edit All Tracks' : p ? 'Edit Playlist' : 'New Playlist';
           $('plName').value = p ? p.name : suggestLiked ? 'Liked Songs' : '';
+          $('plName').readOnly = isAll;   // All Tracks keeps its name
+          $('plName').title = isAll ? 'All Tracks always keeps its name' : '';
           $('plSave').textContent = p ? 'Save' : 'Create';
-          $('plDelete').hidden = !p;
+          $('plDelete').hidden = !p || isAll;
           paint();
           dlg.showModal();
-          $('plName').focus();
-          $('plName').select();
+          if (isAll) focusSurface(dlg);
+          else { $('plName').focus(); $('plName').select(); }
         }
 
         function uniqueName(base) {
@@ -13230,6 +13798,18 @@
         $('plForm').addEventListener('submit', (e) => {
           e.preventDefault();
           let name = $('plName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (editingAll) {
+            allLook = {};
+            if (icon) allLook.icon = icon;
+            if (image) allLook.image = image;
+            if (accent) allLook.accent = accent;
+            if (!saveJSONChecked(STORAGE_KEYS.ALL_LOOK, allLook)) showToast('Couldn’t save that: this browser’s storage is full. Try without the picture.');
+            paintAll();
+            if (state.activeView === 'all') renderHeroHeader();
+            dlg.close();
+            showToast('All Tracks Updated');
+            return;
+          }
           if (editing) {
             editing.name = name || editing.name;
             if (icon) editing.icon = icon; else delete editing.icon;
@@ -13290,19 +13870,19 @@
             showToast(`Deleted “${gone.name}”. Your songs are still in your library.`);
           });
         });
-        dlg.addEventListener('close', () => { editing = null; pendingTrack = null; });
+        dlg.addEventListener('close', () => { editing = null; editingAll = false; pendingTrack = null; $('plName').readOnly = false; $('plName').title = ''; });
 
         $('btnNewPlaylist').addEventListener('click', () => openDialog(null));
         $('plList').addEventListener('click', (e) => {
           const edit = e.target.closest('[data-pl-edit]');
-          if (edit) { openDialog(byId(edit.dataset.plEdit)); return; }
+          if (edit) { openDialog(edit.dataset.plEdit === 'all' ? 'all' : byId(edit.dataset.plEdit)); return; }
           const item = e.target.closest('.pl-user .pl-item');
           if (item) switchView(item.dataset.view);
         });
 
         return {
           all: () => lists,
-          byId, fromView, viewOf, iconHTML, tracksOf, has, hasAll, toggle, addMany, removeMany, removeFromCurrent, renameKey,
+          byId, fromView, viewOf, iconHTML, allHero, paintAll, tracksOf, has, hasAll, toggle, addMany, removeMany, removeFromCurrent, renameKey,
           render, updateCounts,
           create: (track) => openDialog(null, track),
           isView: (view) => !!fromView(view)
@@ -13702,8 +14282,11 @@
 
       /* ---- Folder history (sidebar) ---- */
       function saveFolderToHistory(name, trackCount) {
+        const prev = state.recentFolders.find(f => f.name === name);
+        const now = Date.now();
+        const addedAt = (prev && (prev.addedAt || prev.lastUsed)) || now;   // when it was first added; re-adding keeps it
         state.recentFolders = state.recentFolders.filter(f => f.name !== name);
-        state.recentFolders.unshift({ name, trackCount, lastUsed: Date.now() });
+        state.recentFolders.unshift({ name, trackCount, lastUsed: now, addedAt });
         if (state.recentFolders.length > MAX_RECENT_FOLDERS) {
           state.recentFolders.length = MAX_RECENT_FOLDERS;
         }
@@ -13720,6 +14303,7 @@
         removeFolderHandle(name);
         LibraryCopy.remove(name);
         FolderWatch.unwatch(name);   // [Folder watch]
+        SongLog.forgetFolder(name);  // [Song log]
         dropFolderTracks(name);
         updateReconnectUI();
         renderRecentFolders();
@@ -13814,8 +14398,9 @@
             ingestFiles(fresh.concat(entries.filter(e => Lyrics.isLrcName(e.file.name))), { folderName: name, quiet: true });
             added = state.tracks.length - before;
           }
+          if (gone.size) SongLog.add('removed', state.tracks.filter(t => gone.has(t.id)), name);   // [Song log]
           const removed = gone.size ? dropTracks(gone) : 0;
-          if (removed) saveFolderCount(name);
+          if (removed) { saveFolderCount(name); SongLog.syncFolder(name, { skipRemoved: true }); }
           return { added, removed };
         }
 
@@ -13829,11 +14414,21 @@
         }
 
         const tell = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-        async function scan(only) {
-          if (!supportsDirectoryPicker || startupLoading) return;
-          if (busy) { again = true; return; }
+        /** Resolves to { changed (folders), added, removed }. manual: a button asked, so wait for a run in progress. */
+        let running = null;
+        function scan(only, { manual = false } = {}) {
+          if (!supportsDirectoryPicker || startupLoading) return Promise.resolve({ changed: 0, added: 0, removed: 0 });
+          if (busy) {
+            if (manual) return running.then(() => scan(only, { manual }));
+            again = true;
+            return running;
+          }
+          return (running = run(only));
+        }
+        async function run(only) {
           busy = true;
           lastRun = Date.now();
+          const total = { changed: 0, added: 0, removed: 0 };
           try {
             const names = only ? [only] : state.sessionFolders.slice();
             const news = [];
@@ -13844,15 +14439,16 @@
             }
             if (news.length) {
               const a = news.reduce((n, [, r]) => n + r.added, 0), d = news.reduce((n, [, r]) => n + r.removed, 0);
-              const bits = [];
-              if (a) bits.push(tell(a, 'new song', 'new songs'));
-              if (d) bits.push(tell(d, 'song removed', 'songs removed'));
-              showToast(`${bits.join(', ')} ${news.length === 1 ? `in “${folderLabel(news[0][0])}”` : `across ${news.length} folders`}`);
+              Object.assign(total, { changed: news.length, added: a, removed: d });
+              // New songs are announced by the song log (with a way to see them); removals here
+              const lost = news.filter(([, r]) => r.removed);
+              if (d) showToast(`${tell(d, 'song', 'songs')} gone ${lost.length === 1 ? `from “${folderLabel(lost[0][0])}”` : `from ${lost.length} folders`}`);
             }
           } finally {
             busy = false;
             if (again) { again = false; scan(); }
           }
+          return total;
         }
 
         /** Instant updates where the browser offers them. */
@@ -13895,7 +14491,7 @@
 
       async function handleRecentFolderClick(folderName) {
         if (!supportsDirectoryPicker) {
-          dom.folderInput.click();
+          checkForNewSongs(folderName);   // [Folder recheck]
           return;
         }
         if (state.pendingReconnect.some(p => p.name === folderName)) {
@@ -13913,8 +14509,25 @@
         openFolderPicker();
       }
 
+      /** "Added 3 Dec 2026" for a folder record, or '' if it has no date. */
+      function folderAddedText(f) {
+        const t = f && (f.addedAt || f.lastUsed);
+        return t ? 'Added ' + new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      }
+
+      /** [Folder recheck] A folder's refresh button, with a dot while its new songs wait in Song Lab. */
+      function recheckButtonHTML(name) {
+        const fresh = SongLog.newIn(name);
+        const cls = (Recheck.isChecking(name) ? ' is-checking' : '') + (fresh ? ' has-new' : '');
+        const tip = (supportsDirectoryPicker ? 'Check for New Songs' : 'Check for New Songs (pick the folder again)') +
+          (fresh ? ` · ${fresh} new ${fresh === 1 ? 'song' : 'songs'} in Song Lab` : '');
+        const label = `Check ${folderLabel(name)} for New Songs` + (fresh ? `, ${fresh} new ${fresh === 1 ? 'song' : 'songs'} waiting in Song Lab` : '');
+        return `<button class="recent-folder-remove recent-folder-sync${cls}" data-sync-folder="${escapeHtml(name)}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(label)}">${SVG.recheck}<span class="rc-tick" aria-hidden="true">${SVG.tick}</span></button>`;
+      }
+
       function renderRecentFolders() {
         const n = state.recentFolders.length;
+        updateRecheckButtons();   // [Folder recheck]
         document.getElementById('libFoldersEmpty').hidden = n > 0;
         if (n === 0) {
           dom.recentFoldersSection.style.display = 'none';
@@ -13922,12 +14535,13 @@
         }
         dom.recentFoldersSection.style.display = 'block';
         dom.recentFoldersList.innerHTML = state.recentFolders.map(f => `
-          <div class="recent-folder-item" role="button" tabindex="0" data-folder-name="${escapeHtml(f.name)}" aria-label="Open folder ${escapeHtml(folderLabel(f.name))}">
+          <div class="recent-folder-item has-sync" role="button" tabindex="0" data-folder-name="${escapeHtml(f.name)}" aria-label="${supportsDirectoryPicker ? 'Open folder' : 'Check for new songs in'} ${escapeHtml(folderLabel(f.name))}">
             ${folderIconHTML(f.name)}
             <div class="recent-folder-info">
               <div class="recent-folder-name" title="${escapeHtml(folderLabel(f.name) === f.name ? f.name : folderLabel(f.name) + ' (' + f.name + ')')}">${escapeHtml(folderLabel(f.name))}</div>
-              <div class="recent-folder-meta">${f.trackCount} track${f.trackCount !== 1 ? 's' : ''} &bull; ${formatRelativeTime(f.lastUsed)}</div>
+              <div class="recent-folder-meta" title="${escapeHtml(folderAddedText(f))}">${f.trackCount} Track${f.trackCount !== 1 ? 's' : ''}</div>
             </div>
+            ${recheckButtonHTML(f.name)}
             <button class="recent-folder-remove recent-folder-edit" data-edit-folder="${escapeHtml(f.name)}" title="Rename or Restyle" aria-label="Edit ${escapeHtml(folderLabel(f.name))}">${SVG.edit}</button>
             <button class="recent-folder-remove recent-folder-del" data-remove-folder="${escapeHtml(f.name)}" title="Remove Folder" aria-label="Remove ${escapeHtml(folderLabel(f.name))}">${SVG.trash}</button>
           </div>`).join('');
@@ -14070,6 +14684,7 @@
         const byPath = new Map();
         for (const t of state.tracks) if (t.rootName && t.relPath) byPath.set(pathKey(t.rootName, t.relPath), t);
         let addedCount = 0, updatedCount = 0;
+        const newTracks = [];   // [Song log]
 
         for (const entry of valid) {
           const file = entry.file;
@@ -14132,6 +14747,7 @@
           state.trackMap.set(track.id, track);
           if (track.rootName && track.relPath) byPath.set(pathKey(track.rootName, track.relPath), track);
           enrichQueue.push(track);
+          newTracks.push(track);
           addedCount++;
         }
 
@@ -14167,6 +14783,13 @@
         renderAll();
         pumpEnrichment();
         maybeCueResumeTrack();
+
+        // [Song log] Folder songs are compared with what the folder had last time; loose songs
+        // are logged when you (or another device) added them, not when they're reloaded.
+        const roots = new Set(newTracks.map(t => t.rootName).filter(Boolean));
+        for (const r of roots) SongLog.syncFolder(r, { importing: !opts.quiet && !opts.fromCopy });
+        const loose = newTracks.filter(t => !t.rootName);
+        if (loose.length && !opts.fromCopy && (!opts.quiet || opts.log)) SongLog.add('added', loose, opts.folderName || null);
         return addedCount;
       }
 
@@ -14174,7 +14797,7 @@
       // (kept between visits where the browser allows). Returns how many were new.
       window.LocalifyLibrary = {
         addReceived(files) {
-          const added = ingestFiles(files.map(f => ({ file: f, folderName: 'Received' })), { keepCopy: true, quiet: true });
+          const added = ingestFiles(files.map(f => ({ file: f, folderName: 'Received' })), { keepCopy: true, quiet: true, log: true });
           noteNotKept(added);
           return added;
         },
@@ -15321,6 +15944,7 @@
           dom.heroType.textContent = 'Waiting for Details';
           dom.heroTitle.textContent = 'Unsorted';
         }
+        if (state.activeView === 'all' && Playlists.allHero(dom.heroBanner, dom.heroCover)) return;   // [Looks]
         dom.heroCover.innerHTML = isLiked ? SVG.heartFilled64 : SVG.note(64, '#ffffff');
       }
 
@@ -16044,6 +16668,8 @@
           if (opener === btn) { close(); return; }
           close();
           menu.querySelectorAll('[data-full]').forEach(el => { el.hidden = !full; });
+          // [Folder recheck] only where folders can't be watched, once there's a folder to check
+          menu.querySelector('[data-act="recheck"]').hidden = supportsDirectoryPicker || !state.recentFolders.length;
           menu.hidden = false;
           place(btn);
           opener = btn;
@@ -16058,7 +16684,8 @@
           const b = e.target.closest('.lp-menu-item');
           if (!b) return;   // (Clear Library may already have disabled itself by now)
           close();
-          const run = { folder: openFolderPicker, files: openFilePicker, shortcuts: openShortcuts }[b.dataset.act];
+          const recheck = () => checkForNewSongs('*');   // [Folder recheck]
+          const run = { folder: openFolderPicker, files: openFilePicker, recheck, shortcuts: openShortcuts }[b.dataset.act];
           if (run) run();   // Clear Library keeps its own listener (dom.btnClearLibrary)
         });
         menu.addEventListener('keydown', e => {
@@ -16095,10 +16722,82 @@
         const files = Array.from(e.target.files || [])
           .map(f => ({ file: f, folderName: null, path: f.webkitRelativePath || f.name }))
           .sort((a, b) => collator.compare(a.path, b.path));
-        noteNotKept(ingestFiles(files, { keepCopy: true }));
         e.target.value = '';
         closeMobileSidebar();
+        // [Folder recheck] A folder that's already in the library: bring it in line with the disk
+        const cut = files.length ? files[0].path.indexOf('/') : -1;
+        const root = cut > 0 ? files[0].path.slice(0, cut) : '';
+        if (root && state.tracks.some(t => t.rootName === root)) { syncPickedFolder(root, files); return; }
+        noteNotKept(ingestFiles(files, { keepCopy: true }));
       });
+
+      /* ---- [Folder recheck] browsers that can't look into folders by themselves ----
+         Firefox and Safari only see a folder when you pick it, so FolderWatch can't notice
+         songs you add or delete there. "Check for New Songs" (folder row, library menu)
+         asks you to pick the folder again and merges it: new songs come in, songs gone
+         from the folder leave, and the songs already there stay as they are (likes,
+         playlists and play counts included). */
+      function checkFolderAgain(name) {
+        const which = name ? `“${name}”` : 'your music folder';
+        showNotice(name ? `Pick “${name}” Again` : 'Pick Your Folder Again',
+          `This browser can’t look inside your folders by itself. Choose ${which} in the window that opens and Localify adds its new songs. Your files stay on your device.`,
+          { ms: 9000 });
+        dom.folderInput.click();
+      }
+
+      /** [Folder recheck] Which button asked for the folder to be picked again ('*' or a folder name). */
+      let recheckAsker = null;
+
+      /** Check one folder (its ↻ button) or every folder ('*', the button next to Play). Where
+          folders can be watched this reads them now; elsewhere it asks you to pick the folder again. */
+      async function checkForNewSongs(key = '*') {
+        if (!supportsDirectoryPicker) {
+          recheckAsker = key;
+          checkFolderAgain(key !== '*' ? key : state.recentFolders.length === 1 ? state.recentFolders[0].name : null);
+          return;
+        }
+        const one = key !== '*';
+        if (one ? state.pendingReconnect.some(p => p.name === key) : state.pendingReconnect.length) { reconnectPendingFolders(); return; }
+        if (one ? !state.sessionFolders.includes(key) : !state.sessionFolders.length) {
+          // Not open in this visit (no folder access saved): ask for it, or let you pick it
+          if (one) handleRecentFolderClick(key); else openFolderPicker();
+          return;
+        }
+        if (Recheck.isChecking(key)) return;
+        Recheck.start(key);
+        let r = null;
+        try { r = await FolderWatch.scan(one ? key : null, { manual: true }); }
+        finally { Recheck.done(key, r); }
+      }
+      function updateRecheckButtons() {
+        const hero = document.getElementById('btnRecheckHero');
+        if (hero) hero.hidden = state.recentFolders.length === 0;
+      }
+      document.getElementById('btnRecheckHero').addEventListener('click', (e) => { e.stopPropagation(); checkForNewSongs('*'); });
+
+      function syncPickedFolder(root, files) {
+        const picked = new Set();
+        for (const e of files) if (e.path.startsWith(root + '/')) picked.add(e.path.slice(root.length + 1).toLowerCase());
+        // Gone from the folder. The song playing now stays until it's done.
+        const gone = new Set(), goneRel = [];
+        for (const t of state.tracks) {
+          if (t.rootName !== root || !t.relPath || picked.has(t.relPath.toLowerCase())) continue;
+          if (t.id === state.currentTrackId && state.isPlaying) continue;
+          gone.add(t.id);
+          goneRel.push(t.relPath);
+        }
+        const added = ingestFiles(files, { folderName: root, keepCopy: true, quiet: true });
+        if (gone.size) SongLog.add('removed', state.tracks.filter(t => gone.has(t.id)), root);   // [Song log]
+        const removed = dropTracks(gone);
+        if (removed) SongLog.syncFolder(root, { skipRemoved: true });
+        if (goneRel.length) LibraryCopy.forget(root, goneRel);
+        saveFolderToHistory(root, folderSongCount(root, 0));
+        noteNotKept(added);
+        // [Folder recheck] answer on the button next to Play if you pressed it, else on the picked folder's own row
+        Recheck.done(recheckAsker === '*' ? '*' : root, { added, removed });
+        recheckAsker = null;
+        if (removed) showToast(`${removed === 1 ? '1 song' : `${removed} songs`} gone from “${folderLabel(root)}”`);   // new songs: the song log says so
+      }
 
       /** Songs added without a folder link can't be reopened after a reload: say so once per visit. */
       let toldNotKept = false;
@@ -16410,7 +17109,8 @@
         const removeBtn = e.target.closest('.recent-folder-remove');
         if (removeBtn) {
           e.stopPropagation();
-          if (removeBtn.dataset.editFolder) FolderLook.edit(removeBtn.dataset.editFolder);
+          if (removeBtn.dataset.syncFolder) checkForNewSongs(removeBtn.dataset.syncFolder);   // [Folder recheck]
+          else if (removeBtn.dataset.editFolder) FolderLook.edit(removeBtn.dataset.editFolder);
           else if (removeBtn.dataset.removeFolder) {
             const name = removeBtn.dataset.removeFolder;
             const f = state.recentFolders.find(x => x.name === name);
@@ -19403,11 +20103,12 @@
 
           if (el.addToLib.checked) {
             const file = new File([blob], name, { type: 'audio/wav', lastModified: Date.now() });
-            const added = ingestFiles([{ file, folderName: ed.track.folder }], { quiet: true });
+            const added = ingestFiles([{ file, folderName: ed.track.folder }], { quiet: true, log: true });
             done += added ? ' Added it to your library.' : ' A file with that name and size is already in your library.';
           }
           setStatus(done);
           showToast(done);
+          SongLog.add('audio', [ed.track]);   // [Song log]
         }
 
         /* ---------------------------------------------------------------- Open / close */
@@ -21079,6 +21780,7 @@
           }
           buildSearchText(track);
           if (hooks.applied) hooks.applied(track, before);
+          SongLog.add('tidy', [track]);   // [Song log]
         }
 
         function moveLike(from, to) {
@@ -22068,6 +22770,7 @@ self.onmessage = async (e) => {
             });
           }
           if (s.filled) {
+            SongLog.add('filled', s.tracks.filter(t => state.trackMap.has(t.id)));   // [Song log]
             notify(`Filled details for ${s.filled} ${s.filled === 1 ? 'song' : 'songs'}`, 'Review',
               () => Tagger.open(s.tracks.filter(t => state.trackMap.has(t.id))));
           }
@@ -23007,7 +23710,7 @@ self.onmessage = async (e) => {
           chat.busy = '';
           say(key, 'l', reply.trim());
           renderThread();
-          if (chat.key === key && qa.dialog.open) (qa.log.querySelector('.sl-match') || qa.input).focus();
+          if (chat.key === key && qa.dialog.open) (qa.log.querySelector('.qt-match') || qa.input).focus();
         }
 
         async function pickMatch(key, m) {
@@ -23057,14 +23760,14 @@ self.onmessage = async (e) => {
         function askedSongs() { return state.tracks.filter(t => { const e = entryOf(t); return e && e.q && e.q.length; }); }
         function songRow(t) {
           const key = keyOf(t), e = entryOf(t), n = e && e.q ? e.q.length : 0;
-          return `<button type="button" class="sl-song" data-key="${escapeHtml(key)}" aria-current="${key === chat.key}"><span><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.artist || t.fileName)}</small></span>${n ? `<span class="sl-n" aria-label="${n} ${n === 1 ? 'question' : 'questions'}">${n}</span>` : ''}</button>`;
+          return `<button type="button" class="qt-song" data-key="${escapeHtml(key)}" aria-current="${key === chat.key}"><span><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.artist || t.fileName)}</small></span>${n ? `<span class="qt-n" aria-label="${n} ${n === 1 ? 'question' : 'questions'}">${n}</span>` : ''}</button>`;
         }
         function renderList() {
           const asked = askedSongs(), seen = new Set(asked);
           const cur = trackForKey(chat.key);
           const earlier = state.tracks.filter(t => !seen.has(t) && (t === cur || threadOf(keyOf(t)).log.length))
             .sort((a, b) => threadOf(keyOf(b)).at - threadOf(keyOf(a)).at);
-          const part = (title, list) => (list.length ? `<h3>${title}</h3>${list.slice(0, LIST_MAX).map(songRow).join('')}${list.length > LIST_MAX ? `<div class="sl-more">and ${list.length - LIST_MAX} more</div>` : ''}` : '');
+          const part = (title, list) => (list.length ? `<h3>${title}</h3>${list.slice(0, LIST_MAX).map(songRow).join('')}${list.length > LIST_MAX ? `<div class="qt-more">and ${list.length - LIST_MAX} more</div>` : ''}` : '');
           const top = qa.list.scrollTop;
           const hadFocus = qa.list.contains(document.activeElement);
           qa.list.innerHTML = part('Has Questions', asked) + part('Talked About', earlier);
@@ -23085,19 +23788,19 @@ self.onmessage = async (e) => {
           qa.cover.innerHTML = artHTML(track, 28);
           qa.name.textContent = `${track.title}${track.artist ? ' · ' + track.artist : ''}`;
           qa.file.textContent = qa.file.title = track.relPath || track.fileName;
-          const bubble = (w, html) => `<p class="sl-bubble ${w === 'u' ? 'sl-user' : 'sl-lab'}">${html}</p>`;
+          const bubble = (w, html) => `<p class="qt-bubble ${w === 'u' ? 'qt-user' : 'qt-lab'}">${html}</p>`;
           const th = threadOf(key);
           let html = th.log.map(m => bubble(m.w, escapeHtml(m.t))).join('');
           const q = questionOf(key), matches = chat.matches.get(key);
           const asking = !!q && !matches && chat.busy !== key;
           if (chat.busy === key) html += bubble('l', 'Searching…');
           else if (matches) {
-            html += `<div class="sl-matches">${matches.map((m, i) => `<button type="button" class="sl-match" data-match="${i}"><span><b>${escapeHtml(m.title)}</b><small>${escapeHtml([m.artist, m.album, m.year].filter(Boolean).join(' · '))}</small></span>${m.fit > 0 ? '<span class="sl-fit">Same Length</span>' : ''}</button>`).join('')}</div>`
-              + '<div class="sl-opts"><button type="button" class="af-opt" data-none>None of These</button></div>';
+            html += `<div class="qt-matches">${matches.map((m, i) => `<button type="button" class="qt-match" data-match="${i}"><span><b>${escapeHtml(m.title)}</b><small>${escapeHtml([m.artist, m.album, m.year].filter(Boolean).join(' · '))}</small></span>${m.fit > 0 ? '<span class="qt-fit">Same Length</span>' : ''}</button>`).join('')}</div>`
+              + '<div class="qt-opts"><button type="button" class="af-opt" data-none>None of These</button></div>';
           } else if (q) {
             const now = e.orig[q.field] || '';
             html += bubble('l', `<b>${escapeHtml(askText(q))}</b>${escapeHtml(q.why || '')}`)
-              + `<div class="sl-opts" role="group" aria-label="Suggested Answers">${q.options.map((o, i) => `<button type="button" class="af-opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}<button type="button" class="af-opt" data-leave>${now ? `Leave as “${escapeHtml(now.length > 24 ? now.slice(0, 23) + '…' : now)}”` : 'Leave It Blank'}</button></div>`;
+              + `<div class="qt-opts" role="group" aria-label="Suggested Answers">${q.options.map((o, i) => `<button type="button" class="af-opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}<button type="button" class="af-opt" data-leave>${now ? `Leave as “${escapeHtml(now.length > 24 ? now.slice(0, 23) + '…' : now)}”` : 'Leave It Blank'}</button></div>`;
           } else {
             const have = [track.title, track.artist, track.album, track.year].filter(Boolean).join(' · ');
             html += bubble('l', `<b>${escapeHtml(have)}</b>${th.log.length ? 'This is what I have now. Tell me if something’s still wrong.' : 'This is what I have. If something’s wrong, give me a clue and I’ll search again.'}`);
@@ -23112,9 +23815,9 @@ self.onmessage = async (e) => {
         function openThread(key) {
           if (key !== chat.key) { stopPreview(); qa.input.value = ''; }
           chat.key = key;
-          qa.main.classList.remove('sl-show-list');
+          qa.main.classList.remove('qt-show-list');
           renderThread();
-          const first = qa.log.querySelector('.af-opt, .sl-match') || qa.input;
+          const first = qa.log.querySelector('.af-opt, .qt-match') || qa.input;
           first.focus({ preventScroll: true });
         }
         function nextSong() {
@@ -23139,13 +23842,13 @@ self.onmessage = async (e) => {
           qa.steerSkip.textContent = steer.asked ? 'Cancel' : 'Skip';
           qa.steer.hidden = false;
           qa.main.hidden = qa.steerBtn.hidden = true;
-          qa.dialog.classList.add('sl-steering');
+          qa.dialog.classList.add('qt-steering');
           qa.artists.focus();
         }
         function leaveSteer() {
           qa.steer.hidden = true;
           qa.main.hidden = qa.steerBtn.hidden = false;
-          qa.dialog.classList.remove('sl-steering');
+          qa.dialog.classList.remove('qt-steering');
           const first = askedSongs()[0];
           const key = trackForKey(chat.then) ? chat.then : first ? keyOf(first) : '';
           if (key) openThread(key); else closeQuestions();
@@ -23207,7 +23910,7 @@ self.onmessage = async (e) => {
         qa.steerSkip.addEventListener('click', () => { steer.asked = true; saveSteer(); leaveSteer(); });
         qa.steerBtn.addEventListener('click', () => showSteer(chat.key));
         qa.list.addEventListener('click', (e) => { const b = e.target.closest('[data-key]'); if (b) openThread(b.dataset.key); });
-        qa.back.addEventListener('click', () => { qa.main.classList.add('sl-show-list'); const on = qa.list.querySelector('[aria-current="true"]'); if (on) on.focus(); });
+        qa.back.addEventListener('click', () => { qa.main.classList.add('qt-show-list'); const on = qa.list.querySelector('[aria-current="true"]'); if (on) on.focus(); });
         qa.log.addEventListener('click', (e) => {
           const b = e.target.closest('button');
           const key = chat.key;
@@ -23297,7 +24000,7 @@ self.onmessage = async (e) => {
           const ping = $('labPing'), card = $('labQuestions');
           if (!ping || !card) return;
           const label = `${qs} ${qs === 1 ? 'Question' : 'Questions'} About Your Songs`;
-          ping.hidden = !qs;
+          ping.hidden = !qs && !SongLog.unseen();   // [Song log] new songs light it up too
           card.hidden = !qs;
           $('labQCount').textContent = qs;
           $('labQText').textContent = label;
@@ -23433,6 +24136,16 @@ self.onmessage = async (e) => {
       const SongLab = (() => {
         const btn = $('labBtn'), pop = $('labPop');
         const tidySet = $('labTidySet'), lySet = $('labLyricsSet');
+        const logSet = $('labLogSet');   // [Song log]
+        let seenTimer = 0;
+        $('labNew').addEventListener('click', () => open({ section: 'log' }));
+        $('labLog').addEventListener('click', SongLog.onClick);
+        logSet.addEventListener('toggle', () => {
+          clearTimeout(seenTimer);
+          if (!logSet.open) return;
+          SongLog.render();
+          seenTimer = setTimeout(() => SongLog.markSeen(), 600);   // looked at: the dots can go (the New tags stay until next time)
+        });
         const lyBtn = $('labLyrics'), lyHint = $('labLyricsHint');
         let returnFocus = null, modelChecked = false;
         $('labQuestions').addEventListener('click', () => { close(false); AutoFill.openQuestions(); });
@@ -23462,6 +24175,8 @@ self.onmessage = async (e) => {
             syncAll();
             tidySet.open = opts.section === 'tidy';
             lySet.open = opts.section === 'lyrics';
+            logSet.open = opts.section === 'log';
+            SongLog.syncCard();
             pop.scrollTop = 0;
             pop.hidden = false;
             place();
@@ -23469,8 +24184,9 @@ self.onmessage = async (e) => {
           } else {
             if (opts.section === 'tidy') tidySet.open = true;
             if (opts.section === 'lyrics') lySet.open = true;
+            if (opts.section === 'log') logSet.open = true;
           }
-          const sec = opts.section === 'tidy' ? tidySet : opts.section === 'lyrics' ? lySet : null;
+          const sec = opts.section === 'tidy' ? tidySet : opts.section === 'lyrics' ? lySet : opts.section === 'log' ? logSet : null;
           const f = opts.focus ? pop.querySelector(opts.focus) : null;
           if (sec) sec.scrollIntoView({ block: 'nearest' });
           if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
@@ -25937,6 +26653,7 @@ self.onmessage = async (e) => {
       updateVolumeUI();
       updatePlayerBarUI();
       Playlists.render();   // [Playlists]
+      Playlists.paintAll();   // [Looks] All Tracks' own icon and color
       applyLikedShown();    // [Liked]
       switchView(state.activeView === 'liked' || Playlists.isView(state.activeView) || Browse.isBrowseView(state.activeView) ? state.activeView : 'all');   // [Looks] + browse views
       renderAll();
@@ -26800,15 +27517,15 @@ self.onmessage = async (e) => {
           var note = '';   // the last check's result, until the next render tick replaces "Checked …"
           function renderStamp() {
             if (!su.wrap || document.hidden) return;   // no ticking in a background tab
-            if (su.build) su.build.textContent = isDev ? 'Dev Build' : 'Build ' + build.slice(0, 7);
+            if (su.build) su.build.textContent = 'Localify ' + (isDev ? 'Dev Build' : build.slice(0, 7));
             if (isNaN(stamp)) su.when.textContent = isDev ? 'Development Copy' : 'Localify';
             else su.when.textContent = (isDev ? 'Edited ' : 'Updated ') + agoShort(stamp);
             if (!isNaN(stamp)) su.when.title = (isDev ? 'Edited ' : 'Updated ') + ago(stamp) + ' · ' + new Date(stamp).toLocaleString();
             if (su.wrap.dataset.state === 'checking') return;
             var last = Number(get(K_LAST)) || 0;
             su.wrap.toggleAttribute('data-note', !!note);
-            su.status.textContent = note || (last ? 'Checked ' + agoShort(last) : 'Never Checked');
-            su.status.title = note || (last ? 'Last Checked ' + ago(last) : '');
+            su.status.textContent = note || 'Check for Updates';
+            su.btn.title = last ? 'Last Checked ' + ago(last) : 'Check for Updates';
           }
           function finish(state, text) {
             su.wrap.dataset.state = state;
