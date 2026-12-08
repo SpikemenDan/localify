@@ -1,6 +1,7 @@
 # Accounts and sending songs between devices
 
-Localify works with no account. Accounts are optional: someone who signs in on their phone and
+Localify works with no account, and songs can be sent with a code without any of this setup
+(**Settings → Account & Transfer → Show a Code**). Accounts are optional and add an inbox for when the other device is off: someone who signs in on their phone and
 their PC can send MP3s from one to the other in **Settings → Account & Transfer**.
 
 - **Direct first.** If the other device has Localify open and is signed in, the song goes
@@ -16,7 +17,7 @@ their PC can send MP3s from one to the other in **Settings → Account & Transfe
 
 Accounts run on [Supabase](https://supabase.com) (free plan). Passwords are handled by Supabase
 Auth, which stores only a bcrypt hash; Localify never keeps a password. Until the steps below are
-done, the Account section says accounts aren't switched on and nothing is sent anywhere.
+done, the account part of that section stays hidden.
 
 ## One-time setup (about 15 minutes)
 

@@ -7596,39 +7596,83 @@
     /* [AcoustID] Sound results are longer: let them use more of the screen width */
     .toast.af-toast { max-width: min(520px, calc(100vw - 32px)); }
     /* [/AcoustID] */
-    .tg-dialog.af-qa { width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; }
+    .tg-dialog.af-qa { width: min(900px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 32px)); margin: auto; }
+    .tg-dialog.af-qa.qt-steering { width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); }
     .af-qa .toast-container { bottom: 24px; }
     .af-qa .toast.af-toast { display: none; }   /* "Review" / "Answer" prompts don't belong over the Q&A itself */
-    .af-qa-body { padding: 8px 20px 4px; overflow: auto; min-height: 0; }
-    .af-qa-song { display: flex; align-items: center; gap: 12px; padding: 10px 0 14px; border-bottom: 1px solid var(--border-subtle); }
+    .af-qa-song { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); }
     .af-qa-meta { flex: 1; min-width: 0; }
-    .af-qa-meta .tg-sub { overflow-wrap: anywhere; }
+    .af-qa-meta .tg-fname { margin-bottom: 0; }
+    .af-qa-meta .tg-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
     .af-qa-play { flex-shrink: 0; }
-    .af-qa-q { font-size: 16px; font-weight: 700; margin: 16px 0 2px; }
-    .af-qa-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .qt-head-btns { margin-left: auto; display: flex; gap: 4px; flex-shrink: 0; }
+    .qt-steer { display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 20px; overflow: auto; }
+    .qt-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .qt-field input, .qt-compose input {
+      width: 100%; min-width: 0; height: 40px; padding: 0 12px; box-sizing: border-box; border-radius: var(--radius-sm, 6px);
+      border: 1px solid var(--border-subtle); background: var(--bg-base); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 400;
+    }
+    .qt-field input:focus, .qt-compose input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+    .qt-field .segmented { width: 100%; }
+    .qt-field .segmented button { flex: 1; }
+    .qt-steer-foot { display: flex; justify-content: flex-end; gap: 8px; }
+    .qt-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); border-top: 1px solid var(--border-subtle); }
+    .qt-list { overflow: auto; padding: 8px; border-right: 1px solid var(--border-subtle); }
+    .qt-list h3 { margin: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .qt-song { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border: 0; border-radius: var(--radius-sm, 6px); background: none; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
+    .qt-song:hover { background: rgba(var(--fg-rgb), 0.06); }
+    .qt-song[aria-current="true"] { background: var(--accent-dim); }
+    .qt-song:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .qt-song > span:first-child { flex: 1; min-width: 0; }
+    .qt-song b, .qt-song small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qt-song b { font-size: 13px; font-weight: 600; }
+    .qt-song small { font-size: 12px; color: var(--text-secondary); }
+    .qt-n { flex: none; min-width: 20px; padding: 1px 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; text-align: center; box-sizing: border-box; }
+    .qt-more { padding: 8px; font-size: 12px; color: var(--text-muted); }
+    .qt-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .qt-log { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .qt-log:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .qt-bubble { margin: 0; max-width: min(500px, 92%); padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+    .qt-lab { background: rgba(var(--fg-rgb), 0.07); border-bottom-left-radius: 4px; }
+    .qt-user { align-self: flex-end; background: var(--accent-dim); border-bottom-right-radius: 4px; }
+    .qt-bubble b { display: block; font-weight: 700; }
+    .qt-steer .qt-bubble { max-width: none; }
+    .qt-opts { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+    .qt-matches { display: flex; flex-direction: column; gap: 6px; width: min(500px, 100%); }
+    .qt-match { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--btn-fill); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+    .qt-match:hover, .qt-match:focus-visible { border-color: var(--accent); }
+    .qt-match > span { min-width: 0; flex: 1; }
+    .qt-match b, .qt-match small { display: block; overflow-wrap: anywhere; }
+    .qt-match b { font-size: 13.5px; font-weight: 700; }
+    .qt-match small { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+    .qt-fit { flex: none !important; font-size: 11.5px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .qt-compose { display: flex; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--border-subtle); }
+    .qt-compose button { flex-shrink: 0; }
+    .qt-back { display: none; }
     .af-opt {
       padding: 8px 14px; border-radius: var(--radius-full); border: 1px solid var(--border-subtle);
       color: var(--text-primary); font-size: 13px; font-weight: 600; text-align: left; overflow-wrap: anywhere;
     }
     .af-opt:hover, .af-opt:focus-visible { border-color: var(--accent); color: var(--accent); }
-    .af-qa-none { font-size: 13px; color: var(--text-muted); }
-    .af-qa-free { display: flex; gap: 8px; }
-    .af-qa-free input {
-      flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: var(--radius-sm, 6px);
-      border: 1px solid var(--border-subtle); background: var(--bg-base); color: var(--text-primary); font: inherit; font-size: 13px;
-    }
-    .af-qa-free input:focus { outline: none; border-color: var(--accent); }
-    .af-qa-done { padding: 18px 0 6px; }
-    .af-qa-status { min-height: 1.4em; font-size: 12.5px; color: var(--accent); margin: 10px 0 0; }
-    .af-qa .tg-foot { justify-content: flex-end; }
+    .af-qa .tg-foot { justify-content: space-between; }
     @media (max-width: 640px) {
       /* No room beside the search and the round buttons: the chip gets its own line
          under them (only while it has something to say) instead of being cut short. */
       .topbar:has(.af-chip:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
       .af-chip { order: 10; flex: 0 0 auto; max-width: 100%; padding: 0 12px; }
-      .af-qa-body { padding: 8px 16px 4px; }
-      .af-qa-song { flex-wrap: wrap; }
+      /* Song Lab fills the phone: the song list and the open thread take turns */
+      .tg-dialog.af-qa, .tg-dialog.af-qa.qt-steering { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing: border-box; }
+      .qt-main { grid-template-columns: minmax(0, 1fr); }
+      .qt-list { display: none; border-right: 0; }
+      .qt-main.qt-show-list .qt-list { display: block; }
+      .qt-main.qt-show-list .qt-thread { display: none; }
+      .qt-back { display: inline-flex; padding: 0 6px; }
+      .af-qa-song { flex-wrap: wrap; padding: 10px 14px; gap: 8px 10px; }
       .af-qa-play { width: 100%; }
+      .qt-log { padding: 14px; }
+      .qt-compose { flex-wrap: wrap; justify-content: flex-end; padding: 10px 14px; }
+      .qt-field input, .qt-compose input { font-size: 16px; }   /* smaller text makes iOS zoom the page */
+      .qt-field .segmented { flex-wrap: wrap; }
     }
     /* ---- end [AI Tagger] ---- */
 
@@ -9472,41 +9516,71 @@
   </dialog>
 
   <!-- [AI Tagger] Questions about songs -->
-  <dialog id="qaDialog" class="tg-dialog af-qa" aria-labelledby="qaTitle" aria-describedby="qaQuestion">
+  <dialog id="qaDialog" class="tg-dialog af-qa" aria-labelledby="qaTitle">
     <div class="tg-head">
       <div>
-        <h2 id="qaTitle">Questions About Your Songs</h2>
+        <h2 id="qaTitle">Song Lab</h2>
         <div class="tg-sub" id="qaCount"></div>
       </div>
-      <button type="button" class="btn-ghost tg-close" id="qaClose">Stop for Now</button>
+      <div class="qt-head-btns">
+        <button type="button" class="btn-ghost" id="qaSteer">Guide the Search</button>
+        <button type="button" class="btn-ghost tg-close" id="qaClose">Close</button>
+      </div>
     </div>
-    <div class="af-qa-body">
-      <div class="af-qa-song">
-        <div class="tg-cover" id="qaCover" aria-hidden="true"></div>
-        <div class="af-qa-meta">
-          <div class="tg-fname" id="qaName"></div>
-          <div class="tg-sub" id="qaFile"></div>
+
+    <!-- First: what the whole library is like -->
+    <form class="qt-steer" id="slSteer" hidden>
+      <p class="qt-bubble qt-lab">Before I look things up, tell me about your music. Everything here is optional, and I use it for every song. After this I’ll ask about songs one at a time.</p>
+      <label class="qt-field"><span>Artists you have a lot of</span>
+        <input type="text" id="slArtists" autocomplete="off" maxlength="600" placeholder="Hans Zimmer, Daft Punk, Joji">
+      </label>
+      <label class="qt-field"><span>What kind of music is it?</span>
+        <input type="text" id="slWords" autocomplete="off" maxlength="120" placeholder="anime openings, film scores, lo-fi">
+      </label>
+      <div class="qt-field"><span id="slFoldersLabel">Your folders are named after</span>
+        <div class="segmented" id="slFolders" role="radiogroup" aria-labelledby="slFoldersLabel">
+          <button type="button" role="radio" data-value="">Not Sure</button>
+          <button type="button" role="radio" data-value="album">Albums</button>
+          <button type="button" role="radio" data-value="artist">Artists</button>
+          <button type="button" role="radio" data-value="none">Neither</button>
         </div>
-        <button type="button" class="btn-secondary af-qa-play" id="qaPlay" aria-pressed="false">Play Preview</button>
       </div>
-      <div id="qaAsk">
-        <h3 class="af-qa-q" id="qaQuestion"></h3>
-        <p class="tg-sub" id="qaWhy"></p>
-        <div class="af-qa-opts" id="qaOptions" role="group" aria-label="Suggested Answers"></div>
-        <form class="af-qa-free" id="qaFreeForm">
-          <input type="text" id="qaFree" autocomplete="off" aria-label="Your Answer" maxlength="200">
-          <button type="submit" class="btn-primary">Save</button>
+      <div class="qt-field"><span id="slOrderLabel">Names like “A - B” are usually</span>
+        <div class="segmented" id="slOrder" role="radiogroup" aria-labelledby="slOrderLabel">
+          <button type="button" role="radio" data-value="artist-title">Artist - Title</button>
+          <button type="button" role="radio" data-value="title-artist">Title - Artist</button>
+        </div>
+      </div>
+      <div class="qt-steer-foot">
+        <button type="button" class="btn-ghost" id="slSteerSkip">Skip</button>
+        <button type="submit" class="btn-primary">Save and Continue</button>
+      </div>
+    </form>
+
+    <!-- Then: one thread per song -->
+    <div class="qt-main" id="slMain">
+      <nav class="qt-list" id="slList" aria-label="Songs"></nav>
+      <div class="qt-thread" id="slThread">
+        <div class="af-qa-song">
+          <button type="button" class="btn-ghost qt-back" id="slBack" aria-label="All Songs">‹ Songs</button>
+          <div class="tg-cover" id="qaCover" aria-hidden="true"></div>
+          <div class="af-qa-meta">
+            <div class="tg-fname" id="qaName"></div>
+            <div class="tg-sub" id="qaFile"></div>
+          </div>
+          <button type="button" class="btn-secondary af-qa-play" id="qaPlay" aria-pressed="false">Play Preview</button>
+        </div>
+        <div class="qt-log" id="slLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages About This Song"></div>
+        <form class="qt-compose" id="slForm">
+          <input type="text" id="slInput" autocomplete="off" maxlength="200" aria-label="Your Answer or Clue">
+          <button type="button" class="btn-secondary" id="slSave" hidden>Save</button>
+          <button type="submit" class="btn-primary" id="slSearch">Search</button>
         </form>
+        <div class="tg-foot">
+          <button type="button" class="btn-ghost" id="slEdit">Edit by Hand</button>
+          <button type="button" class="btn-secondary" id="slNext">Next Song</button>
+        </div>
       </div>
-      <div class="af-qa-done" id="qaDone" hidden>
-        <strong>All done.</strong>
-        <p class="tg-sub">Thanks! Your answers are saved and used for related songs too. Press Apply in Tidy Names &amp; Tags to write them into the files.</p>
-      </div>
-      <p class="af-qa-status" id="qaStatus" aria-live="polite"></p>
-    </div>
-    <div class="tg-foot">
-      <button type="button" class="btn-ghost" id="qaSkip">Skip</button>
-      <button type="button" class="btn-secondary" id="qaLeave">Leave as Is</button>
     </div>
   </dialog>
   <!-- [/AI Tagger] -->
@@ -10064,7 +10138,7 @@
                   </span>
                   <button type="button" class="switch" id="pitchToggle" role="switch" aria-checked="true" aria-labelledby="pitchToggleLabel"></button>
                 </div>
-                <div class="pitch-toggle-row reverb-row" id="reverbRow">
+                <div class="pitch-toggle-row reverb-row" id="reverbRow" data-needs-fx>
                   <span class="reverb-head">
                     <span class="sp-row-text">
                       <span id="reverbLabel">Reverb</span>
@@ -10335,7 +10409,12 @@
       <section class="settings-section" aria-labelledby="setAudioTitle">
         <h3 class="settings-section-title" id="setAudioTitle" data-chip="Audio"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></span>Audio</h3>
 
-        <div class="settings-row stacked">
+        <div class="settings-row" id="setIosFxRow" hidden>
+          <span class="settings-label" id="setIosFxLabel">Sound Effects<span class="settings-hint">Equalizer, leveling, crossfade and reverb. They switch off when you lock the phone or leave Localify, and come back with your first tap. If the music stops when you lock, turn this off.</span></span>
+          <button type="button" class="switch" id="setIosFx" role="switch" aria-checked="false" aria-labelledby="setIosFxLabel"></button>
+        </div>
+
+        <div class="settings-row stacked" data-needs-fx>
           <span class="settings-label" id="setEqLabel">Equalizer</span>
           <div class="eq-bands" id="setEqBands">
             <label class="eq-band"><span>Bass</span><input type="range" class="speed-range-slider" data-band="0" min="-12" max="12" data-notch-every="1" data-notches="-6,0!,6" step="any" data-snap="1" data-precision="1" data-unit=" dB" data-chip="sibling" value="0" aria-label="Bass gain (dB)"><span class="settings-value">0 dB</span></label>
@@ -10344,12 +10423,12 @@
           </div>
         </div>
 
-        <div class="settings-row">
+        <div class="settings-row" data-needs-fx>
           <span class="settings-label" id="setLevelingLabel">Volume Leveling<span class="settings-hint">Evens Out Loud and Quiet Songs</span></span>
           <button type="button" class="switch" id="setLeveling" role="switch" aria-checked="false" aria-labelledby="setLevelingLabel"></button>
         </div>
 
-        <div class="settings-row stacked">
+        <div class="settings-row stacked" data-needs-fx>
           <div class="settings-row-head">
             <label class="settings-label" for="setCrossfade">Crossfade</label>
             <span class="settings-value" id="setCrossfadeValue">Off</span>
@@ -10405,10 +10484,43 @@
       <section class="settings-section" id="setAccount" aria-labelledby="setAccountTitle">
         <h3 class="settings-section-title" id="setAccountTitle" data-chip="Account"><span class="set-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>Account &amp; Transfer</h3>
 
-        <div class="settings-row stacked as-block acct-box" id="acctBox">
-          <span class="settings-label">Send Songs Between Your Devices<span class="settings-hint">Optional. Sign in on your phone and your PC to send MP3s from one to the other. Playing music never needs an account.</span></span>
+        <!-- [Share] pair two devices with a code; no account -->
+        <div class="settings-row stacked as-block acct-box" id="shareBox">
+          <span class="settings-label">Send Songs With a Code<span class="settings-hint">No account needed. Open Localify on both devices and keep it open until the songs arrive.</span></span>
 
-          <p id="acctOff" hidden>Accounts aren’t switched on in this copy of Localify. <a class="as-link" href="https://github.com/SpikemenDan/localify/blob/main/docs/ACCOUNTS.md" target="_blank" rel="noopener">How to switch them on</a></p>
+          <div class="acct-in" id="shareIdle">
+            <div class="share-pair">
+              <button type="button" class="btn-primary" id="shareHost">Show a Code</button>
+              <form class="share-join" id="shareJoin">
+                <input class="tg-settings-input share-code-in" id="shareCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Code from the other device" aria-label="Code from the Other Device">
+                <button type="submit" class="btn-secondary">Connect</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="acct-in" id="shareWait" hidden>
+            <span class="share-code" id="shareCode" hidden></span>
+            <div class="acct-line"><span id="shareWaitText"></span><button type="button" class="btn-ghost" id="shareCancel">Cancel</button></div>
+          </div>
+
+          <div class="acct-in" id="shareOn" hidden>
+            <div class="acct-line">
+              <span><span class="acct-dot share-dot" aria-hidden="true"></span>Connected to <span class="acct-who" id="sharePeer"></span></span>
+              <button type="button" class="btn-ghost" id="shareOff">Disconnect</button>
+            </div>
+            <div class="acct-actions"><button type="button" class="btn-primary" id="sharePick">Choose Songs to Send</button></div>
+            <span class="settings-hint">Or select songs in your library and choose Send to Another Device from their ⋯ menu.</span>
+          </div>
+          <input type="file" id="shareFiles" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav,.lrc" multiple hidden>
+
+          <div class="acct-line" id="shareReady" hidden><span id="shareReadyText"></span><button type="button" class="btn-ghost" id="shareClear">Clear</button></div>
+          <ul class="acct-xfers" id="shareXfers"></ul>
+          <p class="acct-status" id="shareStatus" role="status" aria-live="polite"></p>
+        </div>
+        <!-- [/Share] -->
+
+        <div class="settings-row stacked as-block acct-box" id="acctBox">
+          <span class="settings-label">Send Songs With an Account<span class="settings-hint">Optional. Sign in on your phone and your PC to send MP3s from one to the other, even when the other one is off.</span></span>
 
           <form class="acct-form" id="acctSignedOut" hidden novalidate>
             <input class="tg-settings-input" type="email" id="acctEmail" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" maxlength="254">
@@ -10489,6 +10601,10 @@
         <span class="lab-act-text"><b id="labQText">Questions About Your Songs</b><small>Answer a few so Localify can finish their details</small></span>
         <span class="lab-q-count" id="labQCount" aria-hidden="true">0</span>
       </button>
+      <button type="button" class="lab-act" id="labSteer">
+        <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg></span>
+        <span class="lab-act-text"><b>Guide the Search</b><small>Say what your music is like, so lookups guess better</small></span>
+      </button>
       <button type="button" class="lab-act" id="labTidy">
         <span class="lab-act-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
         <span class="lab-act-text"><b>Tidy Names &amp; Tags</b><small id="labTidyHint">Fix titles, artists and covers for the songs shown</small></span>
@@ -10551,7 +10667,7 @@
           <button type="button" class="switch" id="setAfOnline" role="switch" aria-checked="true" aria-labelledby="setAfOnlineLabel"></button>
         </div>
         <div class="settings-row">
-          <span class="settings-label" id="setAfMbLabel">Look Up Songs Online<span class="settings-hint">Asks MusicBrainz and iTunes for details, genres and covers. Only title and artist are sent, never files or audio. Covers come from coverartarchive.org or Apple. An AcoustID key adds matching by sound.</span></span>
+          <span class="settings-label" id="setAfMbLabel">Look Up Songs Online<span class="settings-hint">Asks MusicBrainz and iTunes for details, genres and covers. Only titles, artists and what you type in Song Lab are sent, never files or audio. Covers come from coverartarchive.org or Apple. An AcoustID key adds matching by sound.</span></span>
           <button type="button" class="switch" id="setAfMb" role="switch" aria-checked="true" aria-labelledby="setAfMbLabel"></button>
         </div>
         <!-- [AcoustID] -->
@@ -11365,6 +11481,8 @@
         TAGGER: 'localify_tagger_v1',    // [AI Tagger] { template, dashOrder, ai, autoFill, onlineOnly, autoApply, musicbrainz }
         SONG_DETAILS: 'localify_song_details_v1',   // [AI Tagger] auto-fill { "likekey|size": details | 'ok' }
         SONG_ANSWERS: 'localify_song_answers_v1',   // [AI Tagger] { artists: { name: spelling }, albums: { folder: { album, year } } }
+        SONG_STEER: 'localify_song_steer_v1',       // [Song Lab] { asked, prompted, artists: [], words, folders }: what the user said about the whole library
+        SONG_THREADS: 'localify_song_threads_v1',   // [Song Lab] { "likekey|size": { log: [{ w: 'u'|'l', t }], hint, at } }
         ACOUSTID: 'localify_acoustid_v1',           // [AcoustID] { key }: the user's own AcoustID application key
         ALL_LOOK: 'localify_all_look_v1',           // [Looks] All Tracks' own { icon, image, accent }
         FOLDER_LOOKS: 'localify_folder_looks_v1',   // [Folder looks] { folderName: { label, icon, accent } }
@@ -12195,13 +12313,21 @@
          ======================================================================== */
       // [Settings] Two identical elements so crossfade can overlap tracks. `audio` is always
       // the active one; with crossfade off only players[0] is ever used (same as before).
+      const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);   // [iOS]
+      const playerHandlers = [];   // [type, fn]: kept so a replaced element gets the same listeners
       function createPlayer() {
         const el = new Audio();
         el.preload = 'metadata';
-        el.volume = state.muted ? 0 : state.volume;
+        applyVolumeTo(el);
+        playerHandlers.forEach(([type, fn]) => el.addEventListener(type, fn));
         el.playbackRate = state.playbackRate;
         setPreservesPitch(el, !loadPitchSettings().pitchWithSpeed);   // [Pitch]
         return el;
+      }
+      /** iOS ignores .volume (only the side buttons change it), so mute has to be the real mute. */
+      function applyVolumeTo(el) {
+        el.volume = state.muted ? 0 : state.volume;
+        el.muted = !!state.muted;
       }
       const players = [createPlayer(), createPlayer()];
       let audio = players[0];
@@ -14675,7 +14801,8 @@
           noteNotKept(added);
           return added;
         },
-        toast: (message, opts) => showToast(message, opts)
+        toast: (message, opts) => showToast(message, opts),
+        openShare: () => openSettings({ section: 'setAccount' })   // [Share]
       };
 
       function pumpEnrichment() {
@@ -14984,9 +15111,94 @@
       /* ========================================================================
          Core playback
          ======================================================================== */
+      /* [iOS] On iPhone and iPad songs play straight from the <audio> element, not through Web Audio.
+         iOS stops an AudioContext when the screen locks or you leave the app (so the music stopped),
+         and repeats its last bit of sound when the phone is busy (the stutter and looping).
+         The equalizer, leveling, crossfade and reverb need Web Audio, so there they're opt-in
+         (Settings → Audio → Sound Effects) and only run while Localify is on screen:
+         - hidden: leaveWebAudio() moves the song to a plain player that was made ready earlier
+         - back again: the first tap brings the effects back (iOS may keep a context silent without one) */
+      const iosFx = { away: false, spare: null, ctx: null };
+      function playsDirect() { return IS_IOS && (!settings.prefs.iosEffects || iosFx.away); }
+
+      /** Swap in plain <audio> elements. One that was ever connected to Web Audio can't be disconnected. */
+      function leaveWebAudio() {
+        if (!state.audioCtx) return;
+        if (xf.active) finishCrossfade(true);
+        const old = players.slice(), ctx = state.audioCtx;
+        const at = audio.currentTime || 0, wasPlaying = !audio.paused;
+        state.audioCtx = state.analyser = state.sourceNode = state.fx = null;
+        if (pitchFx) { clearTimeout(pitchFx.convTimer); pitchFx = null; }
+        sleep.fading = false;
+        const fresh = iosFx.spare || [createPlayer(), createPlayer()];
+        iosFx.spare = null;
+        players[0] = fresh[0];
+        players[1] = fresh[1];
+        players.forEach(applyVolumeTo);
+        audio = players[0];
+        applyPitchToPlayers();
+        if (currentAudioUrl) {
+          const el = audio, id = state.currentTrackId;
+          const seek = () => { if (el === audio && state.currentTrackId === id && at > 0) el.currentTime = at; };
+          if (el.src !== currentAudioUrl) el.src = currentAudioUrl;
+          if (el.readyState >= 1) seek();   // the spare already has this song
+          else el.addEventListener('loadedmetadata', seek, { once: true });
+          if (wasPlaying) playAudio();      // before the old one stops, so iOS sees no silence
+          else updatePlayStateUI();
+        }
+        old.forEach(p => { p.pause(); p.removeAttribute('src'); p.load(); });
+        ctx.close().catch(() => {});
+      }
+
+      /** Give the spare player the current song, so the switch doesn't have to wait for it. */
+      function fillSpare() {
+        if (!iosFx.spare || !currentAudioUrl || iosFx.spare[0].src === currentAudioUrl) return;
+        iosFx.spare[0].preload = 'auto';
+        iosFx.spare[0].src = currentAudioUrl;
+      }
+
+      /** Every tap: iOS only lets a player start by itself later if it was loaded during one. */
+      function iosFxOnTap() {
+        if (!settings.prefs.iosEffects || document.hidden) return;
+        if (!iosFx.spare) {
+          iosFx.spare = [createPlayer(), createPlayer()];
+          fillSpare();
+          iosFx.spare.forEach(p => p.load());
+        }
+        if (iosFx.away) bringFxBack();
+      }
+
+      /** Connect the song to the effects again, but only once iOS really runs the context. */
+      function bringFxBack() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx || state.audioCtx) return;
+        const ctx = iosFx.ctx || (iosFx.ctx = new Ctx());
+        ctx.resume().then(() => {
+          if (iosFx.ctx !== ctx || ctx.state !== 'running' || !iosFx.away || document.hidden || !settings.prefs.iosEffects) return;
+          iosFx.ctx = null;
+          iosFx.away = false;
+          initWebAudio(ctx);
+        }).catch(() => { /* the next tap tries again */ });
+      }
+
+      function iosFxOnVisibility() {
+        if (!IS_IOS) return;
+        if (document.hidden) {
+          iosFx.away = true;
+          if (iosFx.ctx) { iosFx.ctx.close().catch(() => {}); iosFx.ctx = null; }
+          leaveWebAudio();
+        } else if (!settings.prefs.iosEffects) iosFx.away = false;
+      }
+      if (IS_IOS) ['click', 'keydown'].forEach(t => document.addEventListener(t, iosFxOnTap, true));
+
       function ensureAudioContext() {
+        if (IS_IOS && navigator.audioSession) {
+          try { navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS */ }   // music, not a web-page sound
+        }
+        if (playsDirect()) return;
         initWebAudio();
-        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        // iOS also has 'interrupted' (a call, Siri, the lock screen)
+        if (state.audioCtx && state.audioCtx.state !== 'running' && state.audioCtx.state !== 'closed') {
           state.audioCtx.resume().catch(() => {});
         }
       }
@@ -14997,12 +15209,14 @@
         state.currentTrackId = track.id;
         settingsOnTrackChange();   // [Settings] cancel a crossfade/sleep fade that no longer applies
 
-        if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+        const oldUrl = currentAudioUrl;
         currentAudioUrl = URL.createObjectURL(track.file);
         audio.src = currentAudioUrl;
+        fillSpare();   // [iOS]
+        if (oldUrl) URL.revokeObjectURL(oldUrl);   // only once the players have let go of it
         audio.playbackRate = state.playbackRate;
         applyPitchToPlayers();   // [Pitch] a new src can reset rate/pitch handling; reapply on both players
-        audio.volume = state.muted ? 0 : state.volume;
+        applyVolumeTo(audio);
 
         prepareCurrentArtwork(track);
         if (prevId) { const prev = state.trackMap.get(prevId); if (prev) patchTrackEverywhere(prev); }
@@ -15031,6 +15245,7 @@
           // A file the browser can't decode also fires the player's 'error' event, which
           // says which song failed and skips it: one toast for one failure
           if ((err && err.name === 'NotSupportedError') || audio.error) return;
+          if (audio.paused && state.isPlaying) showPaused();
           showToast('Playback failed: ' + ((err && err.message) || 'Unable to play this track'));
         });
       }
@@ -15164,7 +15379,7 @@
         const clamped = Math.max(0, Math.min(1, val));
         state.volume = clamped;
         state.muted = clamped === 0;
-        players.forEach(p => { p.volume = state.muted ? 0 : state.volume; });
+        players.forEach(applyVolumeTo);
         saveJSON(STORAGE_KEYS.VOLUME, state.volume);
         saveJSON(STORAGE_KEYS.MUTED, state.muted);
         updateVolumeUI();
@@ -15173,7 +15388,7 @@
       function toggleMute() {
         state.muted = !state.muted;
         if (!state.muted && state.volume === 0) state.volume = 0.5;
-        players.forEach(p => { p.volume = state.muted ? 0 : state.volume; });
+        players.forEach(applyVolumeTo);
         saveJSON(STORAGE_KEYS.MUTED, state.muted);
         saveJSON(STORAGE_KEYS.VOLUME, state.volume);
         updateVolumeUI();
@@ -15364,12 +15579,12 @@
       /* ========================================================================
          Web Audio visualizer
          ======================================================================== */
-      function initWebAudio() {
+      function initWebAudio(ready) {   // ready: [iOS] a context that's already running
         if (state.audioCtx) return;
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
-          state.audioCtx = new Ctx();
+          state.audioCtx = ready || new Ctx();
           state.analyser = state.audioCtx.createAnalyser();
           state.analyser.fftSize = 256;
           state.analyser.smoothingTimeConstant = 0.82;
@@ -15457,6 +15672,17 @@
         if (state.analyser && state.isPlaying) {
           state.analyser.getByteFrequencyData(freq);
           state.analyser.getByteTimeDomainData(time);
+        } else if (state.isPlaying && playsDirect()) {
+          // [iOS] no Web Audio, so nothing to measure: a gentle made-up movement instead
+          const t = audio.currentTime;
+          const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2)), 3);
+          for (let i = 0; i < freq.length; i++) {
+            const slope = Math.max(0, 1 - i / 58);
+            const wave = 0.5 + 0.25 * Math.sin(t * 2.3 + i * 0.55) + 0.25 * Math.sin(t * 3.7 - i * 0.31);
+            const target = 215 * slope * (0.35 + 0.5 * wave + (i < 8 ? 0.25 * beat : 0));
+            freq[i] += (Math.min(255, target) - freq[i]) * 0.25;
+            time[i] = 128 + 34 * Math.sin(i * 0.16 + t * 5) * (0.6 + 0.4 * Math.sin(i * 0.05 + t * 1.7));
+          }
         } else {
           // Idle decay, then stop the loop once everything is flat
           active = false;
@@ -15565,8 +15791,11 @@
         on('stop', () => { pause(); seekTo(0); });
         on('previoustrack', playPrevTrack);
         on('nexttrack', () => playNextTrack(false));
-        on('seekbackward', (d) => seekBy(-((d && d.seekOffset) || 10)));
-        on('seekforward', (d) => seekBy((d && d.seekOffset) || 10));
+        // [iOS] with these set, the lock screen shows ±10 s instead of previous / next song
+        if (!IS_IOS) {
+          on('seekbackward', (d) => seekBy(-((d && d.seekOffset) || 10)));
+          on('seekforward', (d) => seekBy((d && d.seekOffset) || 10));
+        }
         on('seekto', (d) => {
           if (d && Number.isFinite(d.seekTime)) {
             if (d.fastSeek && 'fastSeek' in audio) audio.fastSeek(d.seekTime);
@@ -17002,7 +17231,9 @@
       // Audio element events are the single source of truth for play state.
       // [Settings] Both players get the listeners; only the active one (`audio`) counts.
       function onPlayers(type, fn) {
-        players.forEach(p => p.addEventListener(type, (e) => { if (e.currentTarget === audio) fn(e); }));
+        const h = (e) => { if (e.currentTarget === audio) fn(e); };
+        playerHandlers.push([type, h]);
+        players.forEach(p => p.addEventListener(type, h));
       }
       onPlayers('timeupdate', () => {
         updateSeekUI();
@@ -17021,9 +17252,14 @@
         }
       });
       onPlayers('ended', () => {
-        if (sleepStopsAtTrackEnd()) return;   // [Settings] sleep timer: "End of track"
-        playNextTrack(true);
+        if (!sleepStopsAtTrackEnd()) playNextTrack(true);   // [Settings] sleep timer: "End of track"
+        if (audio.paused) showPaused();   // nothing came next
       });
+      function showPaused() {
+        state.isPlaying = false;
+        updatePlayStateUI();
+        saveResumePoint(true);
+      }
       onPlayers('play', () => {
         Editor.onMainPlay();
         state.isPlaying = true;
@@ -17031,9 +17267,10 @@
       });
       onPlayers('pause', () => {
         settingsOnPause();   // [Settings] pausing mid-crossfade finishes it
-        state.isPlaying = false;
-        updatePlayStateUI();
-        saveResumePoint(true);
+        // A song that ran out also "pauses", just before 'ended'. Don't report that: telling a locked
+        // iPhone the music is paused between two songs can make it put the page to sleep.
+        if (audio.ended) return;
+        showPaused();
       });
       onPlayers('ratechange', updateMediaSessionPlayback);
       onPlayers('seeked', () => { updateMediaSessionPlayback(); if (!audio.paused) return; saveResumePoint(true); });
@@ -17152,8 +17389,14 @@
         }).observe(dom.mainScroll);
       }
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) stopVisualizerLoop();
-        else startVisualizerLoop();
+        iosFxOnVisibility();   // [iOS]
+        if (document.hidden) { stopVisualizerLoop(); saveResumePoint(true); return; }
+        startVisualizerLoop();
+        // Back from the lock screen or another app: show what the player is really doing
+        if (!state.currentTrackId) return;
+        if (!audio.paused) ensureAudioContext();
+        if (state.isPlaying === audio.paused) { state.isPlaying = !audio.paused; updatePlayStateUI(); }
+        updateSeekUI();
       });
       window.addEventListener('pagehide', () => saveResumePoint(true));
 
@@ -17190,7 +17433,7 @@
 
       const DEFAULT_APPEARANCE = { mode: 'dark', accent: 'green', density: 'comfortable' };
       const DEFAULT_FX = { eq: [0, 0, 0], leveling: false, crossfade: 0 };
-      const DEFAULT_PREFS = { resumeOnStartup: true, confirmClearHistory: true };
+      const DEFAULT_PREFS = { resumeOnStartup: true, confirmClearHistory: true, iosEffects: false };
 
       function loadAppearance() {
         let a = loadJSON(STORAGE_KEYS.APPEARANCE, null);
@@ -17225,7 +17468,8 @@
         const p = loadJSON(STORAGE_KEYS.PREFS, null) || {};
         return {
           resumeOnStartup: p.resumeOnStartup !== false,
-          confirmClearHistory: p.confirmClearHistory !== false
+          confirmClearHistory: p.confirmClearHistory !== false,
+          iosEffects: p.iosEffects === true   // [iOS] see playsDirect()
         };
       }
 
@@ -17251,6 +17495,9 @@
         eqBands: $('setEqBands'),
         leveling: $('setLeveling'),
         crossfade: $('setCrossfade'),
+        iosFxRow: $('setIosFxRow'),
+        iosFx: $('setIosFx'),
+        fxRows: document.querySelectorAll('[data-needs-fx]'),
         crossfadeValue: $('setCrossfadeValue'),
         sleep: $('setSleep'),
         sleepHint: $('setSleepHint'),
@@ -17501,6 +17748,7 @@
         if (xf.active) finishCrossfade(true);
         audio.pause();
         sleep.mode = 'off';
+        sleep.endAt = 0;
         // Restore the level after the pause has taken effect
         setTimeout(cancelSleepFade, 100);
         updateSleepUI();
@@ -17545,6 +17793,7 @@
 
       function settingsOnTimeUpdate() {
         maybeStartCrossfade();
+        if (sleep.endAt && Date.now() >= sleep.endAt) { sleepTick(); return; }   // timers run late on a locked phone
         if (sleep.mode === 'track') {
           const left = (audio.duration - audio.currentTime) / (audio.playbackRate || 1);
           if (left <= SLEEP_FADE_SECONDS && !audio.paused && !audio.seeking) startSleepFade(left);
@@ -17578,6 +17827,7 @@
         settings.appearance = { ...DEFAULT_APPEARANCE };
         settings.fx = { ...DEFAULT_FX, eq: DEFAULT_FX.eq.slice() };
         settings.prefs = { ...DEFAULT_PREFS };
+        if (playsDirect()) leaveWebAudio();   // [iOS]
         [STORAGE_KEYS.APPEARANCE, STORAGE_KEYS.AUDIO_FX, STORAGE_KEYS.PREFS, STORAGE_KEYS.SPEED, STORAGE_KEYS.THEME]
           .forEach(removeJSON);   // [Profiles] namespaced
         applyAppearance();
@@ -17628,6 +17878,11 @@
         setDom.crossfadeValue.textContent = fx.crossfade ? `${fx.crossfade} s` : 'Off';
         setRadioGroup(setDom.sleep, sleep.mode);
         setSwitch(setDom.resume, prefs.resumeOnStartup);
+        // [iOS] effects need Web Audio, which iOS stops when the phone locks
+        setDom.iosFxRow.hidden = !IS_IOS;
+        setSwitch(setDom.iosFx, prefs.iosEffects);
+        const fxOff = IS_IOS && !prefs.iosEffects;   // not playsDirect(): they stay usable while the effects are on their way back
+        setDom.fxRows.forEach(r => { r.inert = fxOff; r.classList.toggle('fx-off', fxOff); });
         syncPitchFocusSettingsUI();   // [Pitch]/[Focus]
       }
 
@@ -17829,6 +18084,14 @@
           saveFx();
         });
         wireRadioGroup(setDom.sleep, setSleepTimer);
+        setDom.iosFx.addEventListener('click', () => {   // [iOS]
+          settings.prefs.iosEffects = !settings.prefs.iosEffects;
+          iosFx.away = false;
+          if (settings.prefs.iosEffects) iosFxOnTap();   // this tap also readies the spare player
+          savePrefs();
+          if (playsDirect()) leaveWebAudio();
+          else if (!audio.paused) ensureAudioContext();
+        });
 
         // General
         setDom.resume.addEventListener('click', () => {
@@ -20970,7 +21233,7 @@
         }
 
         async function aiSuggest(item) {
-          const input = { fileName: item.track.fileName, tags: { ...item.old }, rules: { ...item.rules } };
+          const input = { fileName: item.track.fileName, tags: { ...item.old }, rules: { ...item.rules }, note: item.note || '', context: item.context || '' };
           const stub = stubEngine();
           let raw;
           if (stub) {
@@ -20981,7 +21244,8 @@
               { role: 'system', content: AI_SYSTEM },
               { role: 'user', content: AI_EXAMPLE_USER },
               { role: 'assistant', content: AI_EXAMPLE_REPLY },
-              { role: 'user', content: `File name: ${input.fileName}\nTags: ${describeTags(input.tags)}\nRule guess: title=${input.rules.title}; artist=${input.rules.artist}` }
+              { role: 'user', content: `File name: ${input.fileName}\nTags: ${describeTags(input.tags)}\nRule guess: title=${input.rules.title}; artist=${input.rules.artist}` +
+                (item.context ? `\nThe whole library: ${item.context}` : '') + (item.note ? `\nThe listener says: ${item.note}` : '') }   // [Song Lab]
             ];
             const t0 = performance.now();
             const out = await gen(messages, { max_new_tokens: 80, do_sample: false, return_full_text: false });
@@ -21003,7 +21267,7 @@
          */
         function validateAI(raw, item) {
           if (!raw || typeof raw !== 'object') return null;
-          const source = norm([item.track.fileName, ...Object.values(item.old)].join(' '));
+          const source = norm([item.track.fileName, ...Object.values(item.old), item.note || ''].join(' '));
           const out = {};
           const str = (v) => (typeof v === 'string' || typeof v === 'number' ? collapse(String(v)).slice(0, 200) : '');
           const grounded = (v) => {
@@ -21911,7 +22175,8 @@
           hooks, autoApply,
           // Undo the songs auto-apply saved since the last manual batch
           undoAuto: async () => { if (!ui.lastBatch || !ui.lastBatch.auto || !ui.lastBatch.undoable) return false; await undoLast(); return true; },
-          internals: { readItem, aiSuggest, mergeAI, norm, sameish, aiAvailable, prefs: () => prefs },
+          internals: { readItem, aiSuggest, mergeAI, norm, sameish, aiAvailable, fixCase, prefs: () => prefs,
+            setDashOrder: (v) => { prefs.dashOrder = v; savePrefs(); syncSettings(); } },
           // Pure helpers, exposed for testing in the console
           _test: { stripNoise, fixCase, splitFeat, parseName, suggestRules, renderTemplate, buildFileName, listFrames, retag, readLayout, validateAI, makeZip }
         };
@@ -22224,7 +22489,7 @@ self.onmessage = async (e) => {
         const LABEL = { title: 'title', artist: 'artist', album: 'album', year: 'year', genre: 'genre', track: 'track number' };
         // How much each source is trusted (0..1). MusicBrainz is scaled by its own match score,
         // iTunes by how well its result matches. nameAlt: the other way round of an "A - B" file name.
-        const CONF = { user: 1, hint: 0.98, tag: 1, ripped: 0.85, mb: 0.95, itunes: 0.9, ai: 0.7, name: 0.6, nameAlt: 0.5, folder: 0.45, sound: 0.96 };
+        const CONF = { user: 1, hint: 0.98, tag: 1, ripped: 0.85, mb: 0.95, itunes: 0.9, ai: 0.7, name: 0.6, nameAlt: 0.5, folder: 0.45, sound: 0.96, steer: 0.85 };
         const SOUND_SURE = 0.8;    // [AcoustID] weaker matches by sound become questions instead
         const MIN_SOUND = 0.4;     // [AcoustID] below this, a match by sound is ignored
         const ASK_GAP = 0.2;       // two different values closer than this → ask
@@ -22304,6 +22569,50 @@ self.onmessage = async (e) => {
         }
         const saveAnswers = () => saveJSON(STORAGE_KEYS.SONG_ANSWERS, answers);
 
+        /* ---------------- [Song Lab] What the user said about the whole library ---------------- */
+        function loadSteer() {
+          const x = loadJSON(STORAGE_KEYS.SONG_STEER, null) || {};
+          return {
+            asked: x.asked === true, prompted: x.prompted === true,
+            artists: Array.isArray(x.artists) ? x.artists.filter(a => typeof a === 'string' && a.trim()).slice(0, 60) : [],
+            words: typeof x.words === 'string' ? x.words.slice(0, 120) : '',
+            folders: ['album', 'artist', 'none'].includes(x.folders) ? x.folders : ''
+          };
+        }
+        let steer = loadSteer();
+        const saveSteer = () => saveJSON(STORAGE_KEYS.SONG_STEER, steer);
+        const steerText = () => [steer.words, steer.artists.length ? `artists include ${steer.artists.slice(0, 12).join(', ')}` : ''].filter(Boolean).join('; ');
+
+        /** Artists the user named: back them up when the name or tags mention one. */
+        function steerCands(track, orig, cands, add) {
+          const raw = `${track.fileName.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')} ${orig.title} ${orig.artist}`.toLowerCase();
+          const esc = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const hits = [];
+          for (const a of steer.artists) {
+            // Whole words only: "Sia" isn't in "Asia"
+            const re = new RegExp(`(^|[^\\p{L}\\p{N}])${esc(a.toLowerCase())}(?![\\p{L}\\p{N}])`, 'iu');
+            if (!re.test(raw)) continue;
+            // "LCD Soundsystem - Daft Punk Is Playing…": someone else is named as the artist, so it's part of the title
+            if (cands.artist.length && !cands.artist.some(c => norm(c.v) === norm(a))) continue;
+            hits.push(a);
+            // "hans zimmer time" with no dash: the rest is the title
+            for (const c of cands.title.slice()) {
+              if (c.src !== 'name' || norm(c.v) === norm(a)) continue;
+              const rest = c.v.replace(re, ' ').replace(/^[\s\-–—_,.]+|[\s\-–—_,.]+$/g, '').replace(/\s+/g, ' ');
+              if (rest !== c.v && norm(rest).length >= 2) add('title', rest, 'steer', CONF.steer);
+            }
+          }
+          hits.forEach(a => add('artist', a, 'steer', hits.length === 1 ? 0.97 : CONF.steer, hits.length === 1 ? { sure: true } : null));
+          if (!hits.length && steer.artists.length === 1 && !cands.artist.length) add('artist', steer.artists[0], 'steer', CONF.name);
+        }
+        /** Does a result fit the kind of music the user described? */
+        function fitsWords(r, words) {
+          const list = String(words || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
+          const hay = norm([r.title, r.artist, r.album, r.genre].join(' '));
+          return list.filter(w => hay.includes(norm(w).replace(/s$/, ''))).length;
+        }
+        const answeredByUser = (e) => !!(e && typeof e === 'object' && e.src && Object.values(e.src).some(x => x === 'user' || x === 'leave'));
+
         const keyOf = (t) => `${t.likeKey}|${t.size}`;
         const dirOf = (t) => (t.relPath && t.relPath.includes('/') ? t.relPath.split('/').slice(0, -1).join('/') : '');
         const folderKey = (t) => (t.rootName ? `${t.rootName}/${dirOf(t)}` : `drop:${t.folder || ''}`);
@@ -22341,6 +22650,7 @@ self.onmessage = async (e) => {
           const set = new Set(tagArtists);
           const put = (v) => { const n = norm(v); if (n && n.length >= 2) set.add(n); };
           for (const v of Object.values(answers.artists)) put(v);
+          steer.artists.forEach(put);   // [Song Lab]
           for (const t of state.tracks) {
             const d = details[keyOf(t)];
             if (d === 'ok') { if (t.artist && t.artist !== t.folder) put(t.artist); }   // checked: the tags were complete
@@ -22421,8 +22731,14 @@ self.onmessage = async (e) => {
           if (pumping || !queue.length) return;
           pumping = true;
           updateChip();
+          if (!steer.asked && !steer.prompted && pref().autoFill) {   // [Song Lab] the first thing it asks, once
+            steer.prompted = true;
+            saveSteer();
+            notify('Tell Song Lab about your music and it will guess better', 'Tell It', () => openSteer());
+          }
           try {
             while (queue.length) {
+              while (chat.busy) await sleep(250);   // a search someone is waiting for goes first
               if (!pref().autoFill) { queue.length = 0; queued.clear(); break; }
               if (!(await canRun())) { markQueuedUnsorted(); break; }
               const batch = queue.splice(0, BATCH);
@@ -22501,7 +22817,9 @@ self.onmessage = async (e) => {
         async function processTrack(track, opts = {}) {
           if (!state.trackMap.has(track.id)) return null;
           const key = keyOf(track);
+          const before = details[key];
           const item = await T.readItem(track, { raw: true });
+          item.context = steerText();   // [Song Lab]
           const orig = {};
           for (const k of FIELDS) orig[k] = String(item.old[k] || '').trim();
           if (orig.artist && norm(orig.artist)) { tagArtists.add(norm(orig.artist)); knownCache.at = 0; }
@@ -22520,9 +22838,13 @@ self.onmessage = async (e) => {
             if (s === 'tag') add(k, v, 'tag', String(v).trim() === orig[k] ? CONF.tag : CONF.ripped);
             else add(k, v, 'name', CONF.name);
           }
-          if (track.rootName && dirOf(track)) add('album', track.folder, 'folder', CONF.folder);
+          if (track.rootName && dirOf(track)) {   // [Song Lab] the user can say what folders are named after
+            if (steer.folders === 'artist') add('artist', track.folder, 'folder', 0.82);
+            else if (steer.folders !== 'none') add('album', track.folder, 'folder', steer.folders === 'album' ? 0.72 : CONF.folder);
+          }
           const pair = item.ruleAlt;   // "A - B" that could be either way round
           if (pair) { add('title', pair.title, 'name', CONF.nameAlt); add('artist', pair.artist, 'name', CONF.nameAlt); }
+          steerCands(track, orig, cands, add);
 
           // 2. The in-browser AI, only if it's on and already downloaded (never downloads by itself)
           if (item.mp3 && await T.aiAvailable()) {
@@ -22586,7 +22908,10 @@ self.onmessage = async (e) => {
               const needGenre = !groupCands(cands.genre).some(g => g.src === 'tag');
               if (mbGood < 0.8 || needGenre || (!track.cover && !groupCands(cands.album).some(g => g.mbid))) {
                 const term = readings.length > 1 ? `${pair.artist} ${pair.title}` : `${readings[0].artist} ${readings[0].title}`;
-                const hits = await itSearch(term.trim());
+                let hits = await itSearch(term.trim());
+                // [Song Lab] nothing fits: try again with the kind of music the user described
+                if (steer.words && !hits.some(r => readings.some(rd => fits(r, rd)))) hits = await itSearch(`${term.trim()} ${steer.words}`);
+                if (steer.words) hits = hits.slice().sort((a, b) => fitsWords(b, steer.words) - fitsWords(a, steer.words));
                 let best = null;
                 for (const r of hits) {
                   const x = readings.find(rd => fits(r, rd));
@@ -22661,6 +22986,12 @@ self.onmessage = async (e) => {
                 : 'No year in the tags.' });
               continue;
             }
+            // Only the title matched, and not even the same recording: plenty of songs share a title, so ask
+            if (!sure && k === 'artist' && !orig[k] && top.conf >= MIN_OPTION && top.conf < CONF.name && (top.src === 'itunes' || top.src === 'mb')) {
+              f[k] = '';
+              q.push({ field: k, options: options.map(g => g.v), why: 'A song with this title turned up online, but it may not be yours.' });
+              continue;
+            }
             if (top.conf < MIN_OPTION && !orig[k]) { f[k] = ''; continue; }
             f[k] = top.v;
             src[k] = top.src;
@@ -22707,6 +23038,9 @@ self.onmessage = async (e) => {
           }
 
           if (!state.trackMap.has(track.id) || keyOf(track) !== key) return null;
+          // [Song Lab] answered in its thread while this was searching: the answer stands
+          const nowE = details[key];
+          if (!opts.manual && (answeredByUser(nowE) || (nowE === 'ok' && before !== 'ok'))) return null;
           const changed = FIELDS.some(k => (f[k] || '') !== orig[k]);
           if (!q.length && !changed) {
             details[key] = 'ok';
@@ -22805,7 +23139,7 @@ self.onmessage = async (e) => {
         }
 
         function whyDisagree(k, options) {
-          const srcName = { tag: 'the tags', ripped: 'the tags', name: 'the file name', ai: 'the AI', mb: 'MusicBrainz', itunes: 'iTunes', folder: 'the folder name', hint: 'an earlier answer', sound: 'the sound' };
+          const srcName = { tag: 'the tags', ripped: 'the tags', name: 'the file name', ai: 'the AI', mb: 'MusicBrainz', itunes: 'iTunes', folder: 'the folder name', hint: 'an earlier answer', sound: 'the sound', steer: 'what you told me' };
           const from = [...new Set(options.map(o => srcName[o.src] || o.src))];
           return from.length > 1
             ? `${from.slice(0, -1).join(', ')} and ${from[from.length - 1]} don't agree on the ${LABEL[k]}.`
@@ -23142,48 +23476,421 @@ self.onmessage = async (e) => {
           return n;
         }
 
-        /* ---------------- Q&A dialog ---------------- */
+        /* ---------------- [Song Lab] One thread per song ----------------
+           First the user can say what the whole library is like (steer). Then every song has its own
+           thread: Localify's questions, the user's answers and clues, and the matches found with them.
+           Threads are saved, so a song can be picked up again later, or edited by hand in Tidy. */
         const qa = {
-          dialog: $('qaDialog'), count: $('qaCount'), close: $('qaClose'), cover: $('qaCover'), name: $('qaName'), file: $('qaFile'),
-          play: $('qaPlay'), question: $('qaQuestion'), why: $('qaWhy'), options: $('qaOptions'), form: $('qaFreeForm'),
-          free: $('qaFree'), done: $('qaDone'), ask: $('qaAsk'), status: $('qaStatus'), skip: $('qaSkip'), leave: $('qaLeave')
+          dialog: $('qaDialog'), count: $('qaCount'), close: $('qaClose'), cover: $('qaCover'), name: $('qaName'), file: $('qaFile'), play: $('qaPlay'),
+          steerBtn: $('qaSteer'), steer: $('slSteer'), artists: $('slArtists'), words: $('slWords'), folders: $('slFolders'), order: $('slOrder'), steerSkip: $('slSteerSkip'),
+          main: $('slMain'), list: $('slList'), back: $('slBack'), log: $('slLog'), form: $('slForm'), input: $('slInput'), save: $('slSave'),
+          search: $('slSearch'), edit: $('slEdit'), next: $('slNext')
         };
-        const session = { list: [], answered: 0, cur: null, preview: null, previewUrl: '', opener: null };
+        const session = { preview: null, previewUrl: '', opener: null };
+        const chat = { key: '', busy: '', matches: new Map(), answered: 0, then: '' };   // busy: key of the song being searched
+        const LOG_MAX = 40, THREAD_MAX = 400, LIST_MAX = 150;
+        const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 
-        function buildSessionList(firstKey) {
-          const list = [];
-          for (const t of state.tracks) {
-            const e = entryOf(t);
-            if (!e || !e.q) continue;
-            for (const q of e.q) list.push({ key: keyOf(t), field: q.field });
+        let threads = (() => { const x = loadJSON(STORAGE_KEYS.SONG_THREADS, {}); return isObj(x) ? x : {}; })();
+        function threadOf(key) {
+          const t = threads[key];
+          return isObj(t) && Array.isArray(t.log) ? t : { log: [], hint: {}, at: 0 };
+        }
+        function say(key, w, text) {
+          const t = threadOf(key);
+          t.log.push({ w, t: String(text).slice(0, 400) });
+          if (t.log.length > LOG_MAX) t.log.splice(0, t.log.length - LOG_MAX);
+          t.at = Date.now();
+          threads[key] = t;
+          saveThreads();
+        }
+        function saveThreads() {
+          const keys = Object.keys(threads);
+          if (keys.length > THREAD_MAX) {
+            keys.sort((a, b) => (threads[a].at || 0) - (threads[b].at || 0)).slice(0, keys.length - THREAD_MAX).forEach(k => { delete threads[k]; });
           }
-          if (firstKey) list.sort((a, b) => (b.key === firstKey) - (a.key === firstKey));
-          return list;
+          saveJSON(STORAGE_KEYS.SONG_THREADS, threads);
         }
 
-        function openQuestions(firstTrack) {
-          if (!questionCount()) { showToast('No Questions Right Now'); return; }
-          session.list = buildSessionList(firstTrack ? keyOf(firstTrack) : '');
-          session.answered = 0;
+        /* ---- Reading what the user typed ---- */
+        const HINT_FIELD = { title: 'title', song: 'title', name: 'title', artist: 'artist', singer: 'artist', band: 'artist', album: 'album', year: 'year', genre: 'genre', track: 'track', 'track number': 'track' };
+        const HINT_LABEL = 'title|song|name|artist|singer|band|album|year|genre|track number|track';
+        const HINT_IS = '(?:\\s+is\\s+|\\s+should be\\s+|\\s*[=:]\\s*)';
+        const bare = (v) => String(v || '').replace(/^[\s"'(]+|[\s"',;)]+$/g, '').replace(/\.$/, '').trim();
+        /** "Time by Hans Zimmer", "artist is Joji, year: 2018", "the live version", "from Interstellar", "swap them"…
+         *  → { title, artist, album, year, genre, track, version, words, swap }. Anything else is search words. */
+        function parseHint(text) {
+          const h = {};
+          let s = String(text || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+          s = s.replace(/^(?:no|nope|wrong|not that one)\s*[,.!:;]\s*/i, '').replace(/^(?:actually|i think|maybe|pretty sure)[,\s]+/i, '');
+          if (/^(?:they'?re |it'?s |please )?(?:swap(?:ped)?(?: (?:them|it))?|the other way (?:a)?round)[.!]?$/i.test(s)) { h.swap = true; return h; }
+
+          const re = new RegExp(`(?:^|[,;.]\\s*|\\s+and\\s+)(?:the\\s+)?(${HINT_LABEL})${HINT_IS}(.+?)(?=\\s*[,;]|\\.\\s|\\.?$|\\s+and\\s+(?:the\\s+)?(?:${HINT_LABEL})${HINT_IS})`, 'gi');
+          s = s.replace(re, (all, label, v) => { v = bare(v); if (v) h[HINT_FIELD[label.toLowerCase()]] = v; return ' '; }).replace(/^[\s,;.]+|[\s,;.]+$/g, '');
+          if (!s) return tidyHint(h);
+
+          s = s.replace(/^(?:it'?s|its|this is|it is|that'?s)\s+(?:called\s+|named\s+)?/i, '').replace(/^(?:called|named)\s+/i, '');
+          const versions = (v) => [...new Set((v.match(RE_VERSION) || []).map(x => x.toLowerCase()))];
+          // Only words like "the live version": says which version, not what it's called
+          const generic = (v) => !norm(v.replace(RE_VERSION, ' ').replace(/\b(?:the|a|an|song|version|one|edit|track|of|it|not|original)\b/gi, ' '));
+          const takeFrom = (v) => v.replace(/(^|\s)(?:from|off)\s+(?:the\s+)?(?:(album)|movie|film|game|show|anime|series)?\s*(.+)$/i, (all, sp, album, rest) => {
+            if (album) h.album = bare(rest); else h.words = bare(rest);
+            return '';
+          });
+          const takeYear = (v) => v.replace(/[\s,(]+((?:19|20)\d{2})\)?$/, (all, y) => { h.year = y; return ''; });
+
+          const by = s.match(/^(.*?)(?:^|\s)by\s+((?:(?!\sby\s).)+)$/i);
+          if (by) {
+            h.artist = bare(takeFrom(takeYear(by[2])));
+            const left = bare(by[1]);
+            if (left && generic(left)) h.version = versions(left).join(' ');
+            else if (left) h.title = left;
+            return tidyHint(h);
+          }
+          if (/^(?:19|20)\d{2}$/.test(s)) { h.year = s; return tidyHint(h); }
+          const dash = s.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+          if (dash) {
+            const titleFirst = pref().dashOrder === 'title-artist';
+            h.title = bare(dash[titleFirst ? 1 : 2]); h.artist = bare(dash[titleFirst ? 2 : 1]);
+            return tidyHint(h);
+          }
+          if (generic(s)) { h.version = versions(s).join(' '); return tidyHint(h); }
+          const left = bare(takeFrom(s));
+          if (left && !generic(left)) h.words = [left, h.words].filter(Boolean).join(' ');
+          return tidyHint(h);
+        }
+        function tidyHint(h) {
+          for (const k of Object.keys(h)) {
+            if (FIELDS.includes(k)) {
+              h[k] = cleanAnswer(k, h[k]);
+              if (['title', 'artist', 'album'].includes(k) && h[k] && h[k] === h[k].toLowerCase()) h[k] = T.fixCase(h[k]);
+            }
+            if (!h[k]) delete h[k];
+          }
+          return h;
+        }
+
+        /* ---- Saving details the user gave or picked ---- */
+        async function ensureEntry(track) {
+          const key = keyOf(track);
+          const cur = details[key];
+          if (isObj(cur) && cur.f && cur.orig) return cur;
+          const item = await T.readItem(track, { raw: true });
+          if (isObj(details[key]) && details[key].f && details[key].orig) return details[key];
+          const orig = {};
+          for (const k of FIELDS) orig[k] = String(item.old[k] || '').trim();
+          const e = { state: 'filled', f: { ...orig }, src: {}, conf: {}, q: [], orig, at: Date.now(), lv: 1 };
+          for (const k of ['title', 'artist']) if (!e.f[k] && item.rules[k]) { e.f[k] = item.rules[k]; e.src[k] = 'name'; }
+          details[key] = e;
+          return e;
+        }
+        async function setFields(track, fields, extra) {
+          const key = keyOf(track);
+          const e = await ensureEntry(track);
+          const set = [];
+          for (const k of FIELDS) {
+            const v = cleanAnswer(k, fields[k]);
+            if (!v) continue;
+            e.f[k] = v; e.src[k] = 'user'; e.conf[k] = 1;
+            e.q = (e.q || []).filter(x => x.field !== k);
+            set.push(k);
+          }
+          if (extra) {   // a picked match brings its own cover
+            delete e.mbid; delete e.art;
+            if (extra.mbid) e.mbid = extra.mbid;
+            if (extra.art) e.art = extra.art;
+            track.afCoverTried = false;
+          }
+          if (set.includes('artist') && norm(e.f.artist)) { answers.artists[norm(e.f.artist)] = e.f.artist; saveAnswers(); }
+          const st = finishEntry(key, e);
+          if (st === 'ok') {   // same as the tags: show those again
+            for (const k of ['title', 'artist', 'album', 'year', 'genre']) if (e.orig[k]) track[k] = e.orig[k];
+            track.afState = undefined; buildSearchText(track); patchTrackEverywhere(track);
+          } else overlay(track, e);
+          if (st === 'filled') await maybeAutoApply(track);
+          saveDetails(true);
+          if (track.id === state.currentTrackId) updateCurrentTrackUI();
+          refresh();
+          return set;
+        }
+
+        /* ---- Searching with the user's clues ---- */
+        const matchId = (m) => `${norm(m.title)}|${norm(m.artist)}`;
+        async function findMatches(track, h) {
+          const e = entryOf(track) || {};
+          const f = e.f || {}, src = e.src || {};
+          const open = new Set((e.q || []).map(x => x.field));
+          const trust = (k) => !open.has(k) && ['tag', 'ripped', 'user', 'hint', 'mb', 'itunes', 'sound', 'steer'].includes(src[k]);
+          let title = h.title || (trust('title') || !(h.words || h.album) ? f.title || track.title : '');
+          const artist = h.artist || (trust('artist') && !h.words ? f.artist : '') || '';
+          const want = h.version && title && !sameVersion(title, `${title} (${h.version})`) ? `${title} (${h.version})` : title;
+          const terms = [[artist, want, h.album, h.words].filter(Boolean).join(' ')];
+          if (h.words || h.album) terms.push([h.artist, h.title, h.words || h.album].filter(Boolean).join(' '));
+          else if (steer.words) terms.push(`${terms[0]} ${steer.words}`);
+
+          const [mb, it] = await Promise.all([
+            want ? mbSearch(want, artist) : [],
+            (async () => {
+              let out = [];
+              for (const term of [...new Set(terms)]) { out = out.concat(await itSearch(term.trim())); if (out.length >= 3) break; }
+              return out;
+            })()
+          ]);
+          const dur = +track.duration || 0;
+          const no = new Set(h.no || []);
+          const found = new Map();
+          const take = (r, from) => {
+            if (!r.title || no.has(matchId(r))) return;
+            const artistOk = !!h.artist && T.sameish(r.artist, h.artist);
+            if (h.artist && !artistOk) return;
+            const fit = r.len > 0 && dur > 0 ? (lenFits(r.len, dur) ? 1 : -1) : 0;
+            let p = from === 'mb' ? (r.score || 0) / 100 : 1;
+            if (title && T.sameish(r.title, title)) p += norm(r.title) === norm(title) ? 4 : 3;
+            else if (h.title) p -= 4;
+            if (artistOk) p += 3; else if (artist && T.sameish(r.artist, artist)) p += 2;
+            p += fit * 2 + (want && sameVersion(r.title, want) ? 1 : -1);
+            if (h.album && T.sameish(r.album, h.album)) p += 2;
+            if (h.year && r.year === h.year) p += 1;
+            p += Math.min(3, fitsWords(r, h.words)) + (fitsWords(r, steer.words) ? 0.5 : 0);
+            const id = matchId(r), was = found.get(id);
+            const m = { title: r.title, artist: r.artist, album: r.album, year: r.year, genre: r.genre || '', track: r.single ? '' : r.track, mbid: r.mbid || '', art: r.art || '', fit, p };
+            if (!was) { found.set(id, m); return; }
+            const [a, b] = m.p > was.p ? [m, was] : [was, m];   // the better one, with gaps filled from the other
+            for (const k of ['album', 'year', 'genre', 'mbid', 'art']) if (!a[k]) a[k] = b[k];
+            found.set(id, a);
+          };
+          mb.forEach(r => take(r, 'mb'));
+          it.forEach(r => take(r, 'it'));
+          return [...found.values()].filter(m => m.p > 0).sort((a, b) => b.p - a.p).slice(0, 4);
+        }
+
+        const listed = (h) => FIELDS.filter(k => h[k]).map(k => `${LABEL[k]} “${h[k]}”`).join(', ');
+        async function runClue(key, text) {
+          const track = trackForKey(key);
+          if (!track || chat.busy) return;
+          say(key, 'u', text);
+          chat.busy = key;
+          chat.matches.delete(key);
+          renderThread();
+          let reply = '';
+          try {
+            const e = await ensureEntry(track);
+            let h = parseHint(text);
+            if (h.swap) {
+              const t = e.f.title || track.title, a = e.f.artist || track.artist;
+              h = { title: a, artist: t };
+            } else if (h.words && !FIELDS.some(k => h[k]) && await T.aiAvailable()) {
+              // Free text: the on-device AI may spot a title or artist in it
+              try {
+                const item = await T.readItem(track, { raw: true });
+                item.note = text; item.context = steerText();
+                const sug = await T.aiSuggest(item) || {};
+                for (const k of ['title', 'artist']) if (sug[k] && norm(text).includes(norm(sug[k]))) h[k] = sug[k];
+              } catch (err) { /* search with the words as they are */ }
+            }
+            const th = threadOf(key);
+            const old = isObj(th.hint) ? th.hint : {};
+            const hint = { ...old, ...h };
+            if (!h.words) delete hint.words;   // old search words would narrow the new clue
+            th.hint = hint;
+            threads[key] = th;
+            const given = {};
+            FIELDS.forEach(k => { if (h[k]) given[k] = h[k]; });
+            if (Object.keys(given).length) { await setFields(track, given); reply = `Saved ${listed(given)}. `; }
+            if (!pref().musicbrainz) reply += 'Look Up Songs Online is off in Tidy Settings, so I can’t search for the rest.';
+            else if (!(await isOnline(true))) reply += 'You’re offline, so I can’t search right now. Your clue is kept.';
+            else {
+              const list = await findMatches(track, hint);
+              if (list.length) { chat.matches.set(key, list); reply += list.length === 1 ? 'Is it this one?' : 'Is it one of these?'; }
+              else reply += 'I found nothing that fits. Try the artist’s name, or something like “Time by Hans Zimmer”. You can also fill it in with Edit by Hand.';
+            }
+          } catch (err) {
+            reply += 'That search didn’t work. Try again in a moment.';
+          }
+          chat.busy = '';
+          say(key, 'l', reply.trim());
+          renderThread();
+          if (chat.key === key && qa.dialog.open) (qa.log.querySelector('.qt-match') || qa.input).focus();
+        }
+
+        async function pickMatch(key, m) {
+          const track = trackForKey(key);
+          if (!track) return;
+          chat.matches.delete(key);
+          say(key, 'u', `${m.title}${m.artist ? ' by ' + m.artist : ''}`);
+          await setFields(track, m, m);
+          chat.answered++;
+          afterAnswer(key, 0);
+        }
+        function rejectMatches(key) {
+          const th = threadOf(key), list = chat.matches.get(key) || [];
+          th.hint = { ...(isObj(th.hint) ? th.hint : {}) };
+          th.hint.no = [...new Set([...(th.hint.no || []), ...list.map(matchId)])].slice(-40);
+          threads[key] = th;
+          chat.matches.delete(key);
+          say(key, 'u', 'None of these');
+          say(key, 'l', 'OK, I won’t suggest those again. Tell me something else about it: the artist, where it’s from, or which version it is.');
+          renderThread();
+          qa.input.focus();
+        }
+
+        /* ---- Localify's own questions, in the song's thread ---- */
+        const questionOf = (key) => { const e = details[key]; return isObj(e) && e.q && e.q[0] && trackForKey(key) ? e.q[0] : null; };
+        const askText = (q) => q.ask || `What’s the ${LABEL[q.field]} of this song?`;
+        function answerQuestion(key, value, how) {
+          const q = questionOf(key);
+          if (!q) return;
+          const orig = details[key].orig[q.field];
+          const n = answer(key, q.field, value, how);
+          if (n < 0) { say(key, 'l', q.field === 'year' ? 'Use a 4-digit year.' : 'That doesn’t look right. Try again.'); renderThread(); qa.input.focus(); return; }
+          say(key, 'l', askText(q));
+          say(key, 'u', how === 'leave' ? (orig ? `Leave it as “${orig}”` : 'Leave it blank') : value);
+          chat.answered++;
+          afterAnswer(key, n);
+        }
+        function afterAnswer(key, spread) {
+          if (spread > 0) say(key, 'l', `Also used for ${spread} related ${spread === 1 ? 'song' : 'songs'}.`);
+          qa.input.value = '';
+          renderThread();
+          const next = qa.log.querySelector('.af-opt');
+          if (next) next.focus(); else if (!qa.next.disabled) qa.next.focus(); else qa.input.focus();
+        }
+
+        /* ---- Drawing ---- */
+        function askedSongs() { return state.tracks.filter(t => { const e = entryOf(t); return e && e.q && e.q.length; }); }
+        function songRow(t) {
+          const key = keyOf(t), e = entryOf(t), n = e && e.q ? e.q.length : 0;
+          return `<button type="button" class="qt-song" data-key="${escapeHtml(key)}" aria-current="${key === chat.key}"><span><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.artist || t.fileName)}</small></span>${n ? `<span class="qt-n" aria-label="${n} ${n === 1 ? 'question' : 'questions'}">${n}</span>` : ''}</button>`;
+        }
+        function renderList() {
+          const asked = askedSongs(), seen = new Set(asked);
+          const cur = trackForKey(chat.key);
+          const earlier = state.tracks.filter(t => !seen.has(t) && (t === cur || threadOf(keyOf(t)).log.length))
+            .sort((a, b) => threadOf(keyOf(b)).at - threadOf(keyOf(a)).at);
+          const part = (title, list) => (list.length ? `<h3>${title}</h3>${list.slice(0, LIST_MAX).map(songRow).join('')}${list.length > LIST_MAX ? `<div class="qt-more">and ${list.length - LIST_MAX} more</div>` : ''}` : '');
+          const top = qa.list.scrollTop;
+          const hadFocus = qa.list.contains(document.activeElement);
+          qa.list.innerHTML = part('Has Questions', asked) + part('Talked About', earlier);
+          qa.list.scrollTop = top;
+          const on = qa.list.querySelector('[aria-current="true"]');
+          if (on) { on.scrollIntoView({ block: 'nearest' }); if (hadFocus) on.focus({ preventScroll: true }); }
+          qa.count.textContent = asked.length
+            ? `${asked.length} ${asked.length === 1 ? 'song has' : 'songs have'} questions${chat.answered ? ` · ${chat.answered} answered` : ''}`
+            : `No open questions${chat.answered ? ` · ${chat.answered} answered` : ''}`;
+          qa.next.disabled = !asked.some(t => keyOf(t) !== chat.key);
+        }
+        function renderThread() {
+          if (!qa.dialog.open || !qa.steer.hidden) return;
+          renderList();
+          const track = trackForKey(chat.key);
+          if (!track) return;
+          const key = chat.key, e = entryOf(track);
+          qa.cover.innerHTML = artHTML(track, 28);
+          qa.name.textContent = `${track.title}${track.artist ? ' · ' + track.artist : ''}`;
+          qa.file.textContent = qa.file.title = track.relPath || track.fileName;
+          const bubble = (w, html) => `<p class="qt-bubble ${w === 'u' ? 'qt-user' : 'qt-lab'}">${html}</p>`;
+          const th = threadOf(key);
+          let html = th.log.map(m => bubble(m.w, escapeHtml(m.t))).join('');
+          const q = questionOf(key), matches = chat.matches.get(key);
+          const asking = !!q && !matches && chat.busy !== key;
+          if (chat.busy === key) html += bubble('l', 'Searching…');
+          else if (matches) {
+            html += `<div class="qt-matches">${matches.map((m, i) => `<button type="button" class="qt-match" data-match="${i}"><span><b>${escapeHtml(m.title)}</b><small>${escapeHtml([m.artist, m.album, m.year].filter(Boolean).join(' · '))}</small></span>${m.fit > 0 ? '<span class="qt-fit">Same Length</span>' : ''}</button>`).join('')}</div>`
+              + '<div class="qt-opts"><button type="button" class="af-opt" data-none>None of These</button></div>';
+          } else if (q) {
+            const now = e.orig[q.field] || '';
+            html += bubble('l', `<b>${escapeHtml(askText(q))}</b>${escapeHtml(q.why || '')}`)
+              + `<div class="qt-opts" role="group" aria-label="Suggested Answers">${q.options.map((o, i) => `<button type="button" class="af-opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}<button type="button" class="af-opt" data-leave>${now ? `Leave as “${escapeHtml(now.length > 24 ? now.slice(0, 23) + '…' : now)}”` : 'Leave It Blank'}</button></div>`;
+          } else {
+            const have = [track.title, track.artist, track.album, track.year].filter(Boolean).join(' · ');
+            html += bubble('l', `<b>${escapeHtml(have)}</b>${th.log.length ? 'This is what I have now. Tell me if something’s still wrong.' : 'This is what I have. If something’s wrong, give me a clue and I’ll search again.'}`);
+          }
+          qa.log.innerHTML = html;
+          qa.log.scrollTop = qa.log.scrollHeight;
+          qa.save.hidden = !asking;
+          if (asking) qa.save.textContent = `Save as ${LABEL[q.field].replace(/(^|\s)\S/g, c => c.toUpperCase())}`;
+          qa.input.placeholder = asking ? `The ${LABEL[q.field]}, or a clue` : 'Time by Hans Zimmer, from Interstellar, the live version…';
+          qa.search.disabled = qa.save.disabled = !!chat.busy;
+        }
+        function openThread(key) {
+          if (key !== chat.key) { stopPreview(); qa.input.value = ''; }
+          chat.key = key;
+          qa.main.classList.remove('qt-show-list');
+          renderThread();
+          const first = qa.log.querySelector('.af-opt, .qt-match') || qa.input;
+          first.focus({ preventScroll: true });
+        }
+        function nextSong() {
+          const list = askedSongs();
+          const i = state.tracks.findIndex(t => keyOf(t) === chat.key);
+          const after = list.find(t => state.tracks.indexOf(t) > i) || list.find(t => keyOf(t) !== chat.key);
+          if (after) openThread(keyOf(after));
+        }
+
+        /* ---- The first question: what is the whole library like? ---- */
+        const steerForm = { folders: '', order: 'artist-title' };
+        function showSteer(then) {
+          chat.then = then || '';
+          stopPreview();
+          qa.artists.value = steer.artists.join(', ');
+          qa.words.value = steer.words;
+          steerForm.folders = steer.folders;
+          steerForm.order = pref().dashOrder;
+          setRadioGroup(qa.folders, steerForm.folders);
+          setRadioGroup(qa.order, steerForm.order);
+          qa.count.textContent = 'First, your music in general';
+          qa.steerSkip.textContent = steer.asked ? 'Cancel' : 'Skip';
+          qa.steer.hidden = false;
+          qa.main.hidden = qa.steerBtn.hidden = true;
+          qa.dialog.classList.add('qt-steering');
+          qa.artists.focus();
+        }
+        function leaveSteer() {
+          qa.steer.hidden = true;
+          qa.main.hidden = qa.steerBtn.hidden = false;
+          qa.dialog.classList.remove('qt-steering');
+          const first = askedSongs()[0];
+          const key = trackForKey(chat.then) ? chat.then : first ? keyOf(first) : '';
+          if (key) openThread(key); else closeQuestions();
+        }
+        async function saveSteerForm() {
+          const was = JSON.stringify([steer.artists, steer.words, steer.folders, pref().dashOrder]);
+          const seen = new Set();
+          steer.artists = qa.artists.value.split(/[,;\n]+/).map(a => a.replace(/\s+/g, ' ').trim().slice(0, 80))
+            .filter(a => { const n = norm(a); if (n.length < 2 || seen.has(n)) return false; seen.add(n); return true; })
+            .map(a => (a === a.toLowerCase() ? T.fixCase(a) : a)).slice(0, 60);
+          steer.words = qa.words.value.replace(/\s+/g, ' ').trim();
+          steer.folders = steerForm.folders;
+          steer.asked = true;
+          saveSteer();
+          if (steerForm.order !== pref().dashOrder) T.setDashOrder(steerForm.order);
+          knownCache.at = 0;
+          leaveSteer();
+          if (was === JSON.stringify([steer.artists, steer.words, steer.folders, pref().dashOrder]) || !pref().autoFill) return;
+          // Songs it wasn't sure about get another look, except ones the user already answered
+          const again = askedSongs().filter(t => !answeredByUser(entryOf(t)));
+          if (!again.length || !(await canRun())) return;
+          again.forEach(enqueue);
+          showToast(`Checking ${again.length} ${again.length === 1 ? 'song' : 'songs'} again with what you told me`);
+        }
+
+        function openDialog() {
+          if (qa.dialog.open) return;
+          chat.answered = 0;
           session.opener = document.activeElement;
-          if (!qa.dialog.open) {
-            qa.dialog.showModal();
-            qa.dialog.appendChild(dom.toastContainer);
-          }
-          showNext();
+          qa.dialog.showModal();
+          qa.dialog.appendChild(dom.toastContainer);
         }
-
-        function currentQuestion() {
-          // Drop questions answered meanwhile (directly or through a related song)
-          while (session.list.length) {
-            const c = session.list[0];
-            const e = details[c.key];
-            const q = e && typeof e === 'object' && e.q && e.q.find(x => x.field === c.field);
-            if (q && trackForKey(c.key)) return { ...c, q, e };
-            session.list.shift();
-          }
-          return null;
+        /** The questions, or one song's thread. The very first time, the general question comes first. */
+        function openQuestions(firstTrack) {
+          if (!firstTrack && !questionCount()) { showToast('No Questions Right Now'); return; }
+          const first = firstTrack || askedSongs()[0];
+          openDialog();
+          if (!steer.asked) { showSteer(keyOf(first)); return; }
+          chat.then = keyOf(first);
+          leaveSteer();
         }
+        function openSteer() { openDialog(); showSteer(''); }
 
         function stopPreview() {
           if (session.preview) { session.preview.pause(); session.preview.removeAttribute('src'); session.preview.load(); }
@@ -23192,91 +23899,67 @@ self.onmessage = async (e) => {
           qa.play.textContent = 'Play Preview';
           qa.play.setAttribute('aria-pressed', 'false');
         }
-
-        function showNext() {
-          const cur = currentQuestion();
-          const prevKey = session.cur && session.cur.key;
-          session.cur = cur;
-          // Count only questions still open (some may have been answered through a related song)
-          session.list = session.list.filter(c => {
-            const e = details[c.key];
-            return e && typeof e === 'object' && e.q && e.q.some(x => x.field === c.field);
-          });
-          const left = session.list.length;
-          qa.count.textContent = cur
-            ? `${left} ${left === 1 ? 'question' : 'questions'} left${session.answered ? ` · ${session.answered} answered` : ''}`
-            : `${session.answered} answered`;
-          qa.done.hidden = !!cur;
-          qa.ask.hidden = !cur;
-          qa.skip.disabled = qa.leave.disabled = !cur;
-          if (!cur) { stopPreview(); qa.status.textContent = ''; qa.close.textContent = 'Done'; qa.close.focus(); return; }
-          qa.close.textContent = 'Stop for Now';
-          const track = trackForKey(cur.key);
-          if (cur.key !== prevKey) stopPreview();
-          qa.cover.innerHTML = artHTML(track, 28);
-          qa.name.textContent = `${cur.e.f.title || track.title}${cur.e.f.artist ? ' · ' + cur.e.f.artist : ''}`;
-          qa.file.textContent = track.relPath || track.fileName;
-          qa.question.textContent = cur.q.ask || `What's the ${LABEL[cur.field]} of this song?`;
-          qa.why.textContent = cur.q.why || '';
-          const now = cur.e.orig[cur.field];
-          qa.leave.textContent = now ? `Leave as “${now.length > 24 ? now.slice(0, 23) + '…' : now}”` : 'Leave it blank';
-          qa.options.innerHTML = cur.q.options.map((o, i) =>
-            `<button type="button" class="af-opt" data-i="${i}">${escapeHtml(o)}</button>`).join('') ||
-            '<span class="af-qa-none">No suggestions. Type it below, or skip.</span>';
-          qa.free.value = '';
-          qa.free.placeholder = { year: 'e.g. 2019', track: 'e.g. 4' }[cur.field] || `Type the ${LABEL[cur.field]}`;
-          qa.free.inputMode = cur.field === 'year' || cur.field === 'track' ? 'numeric' : 'text';
-          qa.status.textContent = '';
-          const first = qa.options.querySelector('button') || qa.free;
-          first.focus();
-        }
-
-        function submit(value, how) {
-          const cur = session.cur;
-          if (!cur) return;
-          const n = answer(cur.key, cur.field, value, how);
-          if (n < 0) { qa.status.textContent = cur.field === 'year' ? 'Use a 4-digit year.' : 'That doesn\'t look right. Try again.'; qa.free.focus(); return; }
-          session.answered++;
-          session.list.shift();
-          showNext();
-          if (n > 0) qa.status.textContent = `Also used for ${n} related ${n === 1 ? 'song' : 'songs'}.`;
-        }
-
         function closeQuestions() {
           stopPreview();
           if (qa.dialog.open) qa.dialog.close();
         }
 
-        qa.options.addEventListener('click', (e) => {
-          const b = e.target.closest('.af-opt');
-          if (b && session.cur) submit(session.cur.q.options[+b.dataset.i], 'pick');
+        wireRadioGroup(qa.folders, (v) => { steerForm.folders = v; setRadioGroup(qa.folders, v); });
+        wireRadioGroup(qa.order, (v) => { steerForm.order = v; setRadioGroup(qa.order, v); });
+        qa.steer.addEventListener('submit', (e) => { e.preventDefault(); saveSteerForm(); });
+        qa.steerSkip.addEventListener('click', () => { steer.asked = true; saveSteer(); leaveSteer(); });
+        qa.steerBtn.addEventListener('click', () => showSteer(chat.key));
+        qa.list.addEventListener('click', (e) => { const b = e.target.closest('[data-key]'); if (b) openThread(b.dataset.key); });
+        qa.back.addEventListener('click', () => { qa.main.classList.add('qt-show-list'); const on = qa.list.querySelector('[aria-current="true"]'); if (on) on.focus(); });
+        qa.log.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          const key = chat.key;
+          if (!b || chat.busy === key) return;
+          if (b.dataset.match) pickMatch(key, (chat.matches.get(key) || [])[+b.dataset.match]);
+          else if ('none' in b.dataset) rejectMatches(key);
+          else if ('leave' in b.dataset) answerQuestion(key, '', 'leave');
+          else if (b.dataset.i) { const q = questionOf(key); if (q) answerQuestion(key, q.options[+b.dataset.i], 'pick'); }
         });
-        qa.form.addEventListener('submit', (e) => { e.preventDefault(); submit(qa.free.value, 'free'); });
-        qa.skip.addEventListener('click', () => {
-          const c = session.list.shift();
-          if (c && session.list.length) session.list.push(c);   // ask again at the end of this round
-          else if (c) { qa.status.textContent = 'Skipped. It stays in the list for later.'; }
-          if (c && !session.list.length) { session.cur = null; showNext(); qa.status.textContent = 'Skipped questions stay for later.'; return; }
-          showNext();
+        const typed = () => qa.input.value.replace(/\s+/g, ' ').trim();
+        qa.form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = typed();
+          if (!v || chat.busy) { qa.input.focus(); return; }
+          qa.input.value = '';
+          runClue(chat.key, v);
         });
-        qa.leave.addEventListener('click', () => submit('', 'leave'));
+        // Enter on a plain answer to an open question saves it; a clue ("by …", "from …") or the Search button searches
+        qa.input.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.isComposing || qa.save.hidden || chat.busy || !typed()) return;
+          const v = typed(), h = parseHint(v);
+          if (FIELDS.some(k => h[k] && k !== 'year') || h.version || h.swap || /\b(?:from|off)\s/i.test(v)) return;
+          e.preventDefault();
+          answerQuestion(chat.key, v, 'free');
+        });
+        qa.save.addEventListener('click', () => { const v = typed(); if (v) answerQuestion(chat.key, v, 'free'); else qa.input.focus(); });
+        qa.next.addEventListener('click', nextSong);
+        qa.edit.addEventListener('click', () => {
+          const t = trackForKey(chat.key);
+          closeQuestions();
+          if (t) Tagger.openForTrack(t.id);
+        });
         qa.close.addEventListener('click', closeQuestions);
         qa.dialog.addEventListener('close', () => {
           stopPreview();
           document.body.appendChild(dom.toastContainer);
           const left = questionCount();
-          if (left && session.answered) showToast(`Saved. ${left} ${left === 1 ? 'question' : 'questions'} left for later.`);
+          if (left && chat.answered) showToast(`Saved. ${left} ${left === 1 ? 'question' : 'questions'} left for later.`);
           updateChip();
           if (session.opener && session.opener.isConnected) session.opener.focus();
         });
         qa.play.addEventListener('click', () => {
-          const track = session.cur && trackForKey(session.cur.key);
+          const track = trackForKey(chat.key);
           if (!track) return;
           if (session.preview && !session.preview.paused) { session.preview.pause(); qa.play.textContent = 'Play Preview'; qa.play.setAttribute('aria-pressed', 'false'); return; }
           if (!session.preview) {
             session.previewUrl = URL.createObjectURL(track.file);
             session.preview = new Audio(session.previewUrl);
-            session.preview.volume = audio.volume;
+            applyVolumeTo(session.preview);
             if (track.duration > 60) session.preview.currentTime = Math.min(30, track.duration / 3);
             session.preview.addEventListener('ended', () => { qa.play.textContent = 'Play Preview'; qa.play.setAttribute('aria-pressed', 'false'); });
           }
@@ -23296,6 +23979,7 @@ self.onmessage = async (e) => {
             let unsorted = 0;
             for (const t of state.tracks) if (t.afState === 'unsorted') unsorted++;
             const qs = questionCount();
+            if (qa.dialog.open && qa.steer.hidden && !qa.log.contains(document.activeElement)) renderThread();   // [Song Lab]
             const parts = [];
             let mode = 'idle';
             syncLab(pref().autoFill ? qs : 0);
@@ -23417,13 +24101,13 @@ self.onmessage = async (e) => {
         }, REACH_TTL);
 
         return {
-          onEnriched, badgeHTML, updateChip, openQuestions, questionCount,
+          onEnriched, badgeHTML, updateChip, openQuestions, openSteer, questionCount,
           statusOf: (t) => (t && t.afState && pref().autoFill ? t.afState : ''),
           identifyBySound, canIdentify: () => AcoustID.ready(),   // [AcoustID]
           isOpen: () => qa.dialog.open,
           // For tests in the console
           _test: { details: () => details, answers: () => answers, isOnline, mbSearch, mbRecording, namesSure, parseMB, itSearch, parseIT, knownArtists, keyOf, folderKey, resumeUnsorted,
-            versionWords, sameVersion, lenFits, needsRecheck,
+            versionWords, sameVersion, lenFits, needsRecheck, parseHint, findMatches, steer: () => steer, threads: () => threads,
             reset: () => { reach.ok = null; knownCache.at = 0; } }
         };
       })();
@@ -23465,6 +24149,7 @@ self.onmessage = async (e) => {
         const lyBtn = $('labLyrics'), lyHint = $('labLyricsHint');
         let returnFocus = null, modelChecked = false;
         $('labQuestions').addEventListener('click', () => { close(false); AutoFill.openQuestions(); });
+        $('labSteer').addEventListener('click', () => { close(false); AutoFill.openSteer(); });
         const isOpen = () => !pop.hidden;
         function place() {
           const r = btn.getBoundingClientRect();
@@ -24345,6 +25030,8 @@ self.onmessage = async (e) => {
           next: ic('<line x1="4" y1="6" x2="14" y2="6"></line><line x1="4" y1="12" x2="14" y2="12"></line><polyline points="17 9 20 12 17 15"></polyline><line x1="4" y1="18" x2="10" y2="18"></line>'),
           queue: ic('<line x1="4" y1="6" x2="16" y2="6"></line><line x1="4" y1="12" x2="16" y2="12"></line><line x1="4" y1="18" x2="11" y2="18"></line><line x1="18" y1="15" x2="18" y2="21"></line><line x1="15" y1="18" x2="21" y2="18"></line>'),
           all: ic('<rect x="4" y="4" width="16" height="16" rx="3"></rect><polyline points="8.5 12 11 14.5 15.5 9.5"></polyline>'),
+          send: ic('<rect x="2.5" y="5" width="8" height="14" rx="2"></rect><path d="M14 12h7.5M18 8.5l3.5 3.5-3.5 3.5"></path>'),
+          share: ic('<path d="M12 15V3.5M8 7l4-3.5L16 7"></path><path d="M7 11H5.5v9.5h13V11H17"></path>'),
           ask: ic('<circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5"></path><line x1="12" y1="17.5" x2="12" y2="17.5"></line>'),
           info: ic('<circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.5"></line>')
         };
@@ -24354,8 +25041,24 @@ self.onmessage = async (e) => {
           const st = AutoFill.statusOf(t);
           if (st === 'question') return [null, { act: 'af-ask', label: 'Answer Localify’s Question', icon: MI.ask }];
           if (st === 'unsorted') return [null, { act: 'af-wait', label: 'Unsorted: fills in when you’re online', icon: MI.info, disabled: true, title: 'Localify fills in this song’s details when you’re back online.' }];
-          if (st) return [null, { act: 'af-review', label: 'See What Localify Filled In', icon: MI.info, kbd: 'I' }];
-          return [];
+          if (st) return [null, { act: 'af-ask', label: 'Ask Song Lab', icon: MI.ask }, { act: 'af-review', label: 'See What Localify Filled In', icon: MI.info, kbd: 'I' }];
+          return [null, { act: 'af-ask', label: 'Ask Song Lab', icon: MI.ask }];
+        }
+
+        // [Share] to a paired device, or through the phone's own share sheet (AirDrop, Messages, Files…)
+        function canShareFiles() {
+          try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.mp3', { type: 'audio/mpeg' })] })); }
+          catch (e) { return false; }
+        }
+        const shareItems = () => [
+          { act: 'send', label: 'Send to Another Device', icon: MI.send },
+          ...(canShareFiles() ? [{ act: 'share', label: IS_IOS ? 'Share or AirDrop' : 'Share File', icon: MI.share }] : [])
+        ];
+        function shareFiles(list) {
+          const files = list.map(t => (t.file.type ? t.file : new File([t.file], t.fileName, { type: 'audio/mpeg' })));
+          navigator.share({ files }).catch((err) => {
+            if (err && err.name !== 'AbortError') showToast('Couldn’t share that. Try fewer songs, or Send to Another Device.');
+          });
         }
 
         function multiItems(list) {
@@ -24369,6 +25072,8 @@ self.onmessage = async (e) => {
             { act: 'm-like', label: liked ? 'Remove from Liked Songs' : 'Add to Liked Songs', icon: SVG.heart, kbd: 'L', on: liked },
             { act: 'pl', label: 'Add to Playlist', icon: SVG.playlist, chev: true },
             ...(Playlists.isView(state.activeView) ? [{ act: 'm-remove', label: `Remove ${n} from this playlist`, icon: SVG.close, kbd: 'Del' }] : []),
+            null,
+            ...shareItems(),
             null,
             { act: 'm-all', label: 'Select All', icon: MI.all, kbd: 'Ctrl A' },
             { act: 'm-clear', label: 'Clear Selection', icon: SVG.close, kbd: 'Esc' }
@@ -24414,6 +25119,8 @@ self.onmessage = async (e) => {
             null,
             { act: 'album', label: 'Go to Album', icon: LOOKS_SVG.disc(16) },
             { act: 'artist', label: 'Go to Artist', icon: LOOKS_SVG.person(16) },
+            null,
+            ...shareItems(),
             // [AcoustID]
             ...(AutoFill.canIdentify() ? [null, { act: 'sound', label: 'Identify by Sound', icon: SOUND_ICON }] : []),
             ...statusItems(t)
@@ -24509,6 +25216,15 @@ self.onmessage = async (e) => {
           if (act.startsWith('pl-add:')) { close(); if (multi) Playlists.addMany(act.slice(7), multi); else Playlists.toggle(act.slice(7), t); return; }
           if (act === 'pl-new') { close(false); Playlists.create(multi || t); return; }
           if (act === 'af-wait') return;
+          if (act === 'send' || act === 'share') {   // [Share]
+            const list = multi || [t];
+            close(act === 'share');
+            if (act === 'share') { shareFiles(list); return; }
+            if (FsPlayer.isOpen()) FsPlayer.close(false);
+            window.LocalifyLibrary.openShare();
+            window.LocalifyShare.send(list.map(x => x.file));
+            return;
+          }
           if (act.startsWith('q-')) {   // [Queue]
             if (menu.querySelector(`[data-act="${act}"][aria-disabled="true"]`)) return;
             const q = qctx;
@@ -26951,19 +27667,18 @@ self.onmessage = async (e) => {
 
   <!-- [Account] Optional accounts + sending songs between your own devices -->
   <style>
+    .fx-off { opacity: 0.42; }   /* [iOS] needs Sound Effects on */
+    #setIosFxRow[hidden] { display: none; }
     .acct-box { gap: 12px; }
+    .share-pair { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .share-join { display: flex; gap: 8px; width: 100%; }
+    .share-join .share-code-in { flex: 1; min-width: 0; }
+    .share-join .share-code-in:not(:placeholder-shown) { text-transform: uppercase; letter-spacing: 0.08em; }
+    .share-code { font-size: 30px; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--text-primary); user-select: all; -webkit-user-select: all; }
+    .share-dot { display: inline-block; margin-right: 10px; }
+    @media (pointer: coarse) { #setAccount input { font-size: 16px; } }   /* smaller text makes iOS zoom the page */
     .acct-form, .acct-in { display: flex; flex-direction: column; gap: 10px; }
     .acct-status:empty { display: none; }
-    /* "Accounts aren't switched on": a soft notice card, not loose body text */
-    #acctOff {
-      margin: 0; padding: 11px 13px; border-radius: 12px;
-      font-size: 13px; line-height: 1.45; color: var(--text-secondary);
-      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.10), rgba(var(--accent-rgb), 0.03));
-      border: 1px solid rgba(var(--accent-rgb), 0.22);
-    }
-    #acctOff .as-link { display: inline-block; margin-top: 2px; }
-    .as-link { color: var(--accent); font-weight: 650; text-decoration: none; }
-    .as-link:hover { text-decoration: underline; text-underline-offset: 3px; }
     .settings-label.as-sub { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
     .acct-actions > .btn-primary, .acct-actions > .btn-secondary { min-height: 36px; }
     #setAccount [hidden] { display: none !important; }
@@ -27007,7 +27722,7 @@ self.onmessage = async (e) => {
         file goes to the account's CLOUD INBOX instead; the next device that opens Localify
         collects it and deletes the cloud copy.
       - Setup for whoever hosts Localify: docs/ACCOUNTS.md. Leave the two values below empty and
-        the Account section just says accounts aren't switched on.
+        the account part of the section stays hidden; sending with a code ([Share]) still works.
     */
     (function () {
       'use strict';
@@ -27028,7 +27743,7 @@ self.onmessage = async (e) => {
 
       var $ = function (id) { return document.getElementById(id); };
       var el = {
-        box: $('acctBox'), off: $('acctOff'), out: $('acctSignedOut'), inn: $('acctSignedIn'),
+        box: $('acctBox'), out: $('acctSignedOut'), inn: $('acctSignedIn'),
         email: $('acctEmail'), pass: $('acctPassword'), signIn: $('acctSignIn'), signUp: $('acctSignUp'),
         forgot: $('acctForgot'), who: $('acctWho'), signOut: $('acctSignOut'), name: $('acctDeviceName'),
         devices: $('acctDevices'), target: $('acctTarget'), send: $('acctSend'), files: $('acctFiles'),
@@ -27067,7 +27782,10 @@ self.onmessage = async (e) => {
       function deviceName() { return (store('name') || defaultDeviceName()).slice(0, 40); }
       function autoCollect() { var v = store('auto'); return v === null ? !isPhone : v === '1'; }
 
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { el.off.hidden = false; return; }
+      // [Share] uses the same transfer rows and device name
+      window.LocalifyXfer = { row: xferRow, state: xferState, deviceName: deviceName, mb: mb, plural: plural, toast: toast, isAudio: function (f) { return AUDIO_RE.test(f.name) || /^audio\//.test(f.type); } };
+
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { el.box.hidden = true; return; }   // accounts aren't set up in this copy
 
       /* ---- Supabase client (loaded on demand) ---- */
       var sb = null, sbLoading = null, user = null, session = null;
@@ -27473,13 +28191,14 @@ self.onmessage = async (e) => {
       document.addEventListener('visibilitychange', function () { if (!document.hidden && user) checkInbox(); });
 
       /* ---- transfer list ---- */
-      function xferRow(label) {
+      function xferRow(label, list) {
+        list = list || el.xfers;
         var li = document.createElement('li'), name = document.createElement('span'), st = document.createElement('span'), bar = document.createElement('span');
         li.className = 'acct-xfer'; name.className = 'acct-xfer-name'; st.className = 'acct-xfer-state'; bar.className = 'acct-bar';
         name.textContent = label; name.title = label; bar.appendChild(document.createElement('i'));
         li.appendChild(name); li.appendChild(st); li.appendChild(bar);
-        el.xfers.insertBefore(li, el.xfers.firstChild);
-        while (el.xfers.children.length > 30) el.xfers.lastChild.remove();
+        list.insertBefore(li, list.firstChild);
+        while (list.children.length > 30) list.lastChild.remove();
         return li;
       }
       function xferState(li, text, kind, ratio) {
@@ -27536,5 +28255,337 @@ self.onmessage = async (e) => {
     })();
   </script>
   <!-- [/Account] -->
+
+  <script>
+    /*
+      [Share] Send songs between two devices with a code. No account, nothing stored online.
+
+      - One device shows a code, the other types it. The songs travel over an encrypted WebRTC data
+        channel straight between the two.
+      - To find each other they swap one short message each through public MQTT relays (all of
+        RELAYS at once, so one being down doesn't matter). The relays aren't trusted: the topic and an
+        AES-GCM key are both worked out from the code, so a relay sees only scrambled text, and only
+        someone with the code can answer.
+      - A code works once and for 10 minutes. Nothing here connects to anything until a button is pressed.
+      - Either side can send once connected: {t:'file'}, binary chunks, {t:'end'}; each file is acked.
+    */
+    (() => {
+      'use strict';
+      const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+      const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+      const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
+      const CODE_LEN = 8, CODE_MS = 10 * 60000, JOIN_MS = 30000, CHUNK = 64 * 1024, MAX_FILE = 2 ** 31;
+      const X = window.LocalifyXfer;
+      const $ = (id) => document.getElementById(id);
+      const ui = {
+        idle: $('shareIdle'), wait: $('shareWait'), on: $('shareOn'), host: $('shareHost'), join: $('shareJoin'), codeIn: $('shareCodeIn'),
+        code: $('shareCode'), waitText: $('shareWaitText'), cancel: $('shareCancel'), peer: $('sharePeer'), off: $('shareOff'), pick: $('sharePick'),
+        files: $('shareFiles'), ready: $('shareReady'), readyText: $('shareReadyText'), clear: $('shareClear'), xfers: $('shareXfers'), status: $('shareStatus')
+      };
+      if (!X || !ui.host) return;
+
+      let link = null;      // the current attempt or connection
+      let waiting = [];     // songs to send once connected
+      const show = (which) => { for (const k of ['idle', 'wait', 'on']) ui[k].hidden = k !== which; };
+      const status = (msg, kind) => { ui.status.textContent = msg || ''; if (kind) ui.status.dataset.kind = kind; else delete ui.status.dataset.kind; };
+      function showWaiting() {
+        ui.ready.hidden = !waiting.length;
+        ui.readyText.textContent = `${X.plural(waiting.length, 'song', 'songs')} ready to send. Connect your other device.`;
+      }
+
+      /* ---- Code → topic and key ---- */
+      const enc = new TextEncoder(), dec = new TextDecoder();
+      const newCode = () => {
+        let out = '';
+        while (out.length < CODE_LEN) {   // skip the uneven tail so every letter is equally likely
+          const b = crypto.getRandomValues(new Uint8Array(1))[0];
+          if (b < 256 - (256 % ALPHABET.length)) out += ALPHABET[b % ALPHABET.length];
+        }
+        return out;
+      };
+      async function secrets(code) {
+        const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+        const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('localify-share-v1'), iterations: 250000 }, base, 384));
+        return {
+          topic: 'localify/' + Array.from(bits.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join(''),
+          key: await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt'])
+        };
+      }
+      async function seal(key, obj) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj))));
+        const out = new Uint8Array(12 + ct.length);
+        out.set(iv); out.set(ct, 12);
+        return out;
+      }
+      const unseal = async (key, bytes) => JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12))));
+
+      /* ---- A tiny MQTT 3.1.1 client: subscribe to one topic, publish to it ---- */
+      function relay(url, topic, onReady, onData, onGone) {
+        const str = (v) => { const b = enc.encode(v); return [b.length >> 8, b.length & 255, ...b]; };
+        const packet = (head, body) => {
+          const len = [];
+          let n = body.length;
+          do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n);
+          const out = new Uint8Array(1 + len.length + body.length);
+          out[0] = head; out.set(len, 1); out.set(body, 1 + len.length);
+          return out;
+        };
+        let ws, buf = new Uint8Array(0), ready = false, ping = 0;
+        try { ws = new WebSocket(url, 'mqtt'); } catch (e) { setTimeout(onGone, 0); return { publish() {}, close() {} }; }
+        ws.binaryType = 'arraybuffer';
+        ws.onopen = () => ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('lfy' + newCode() + newCode())]));
+        ws.onmessage = (e) => {
+          const add = new Uint8Array(e.data), all = new Uint8Array(buf.length + add.length);
+          all.set(buf); all.set(add, buf.length); buf = all;
+          for (;;) {   // a frame can hold part of a packet, or several
+            let len = 0, mul = 1, i = 1, d = 128;
+            while (d & 128) { if (i >= buf.length) return; if (i > 4) { ws.close(); return; } d = buf[i++]; len += (d & 127) * mul; mul *= 128; }
+            if (buf.length < i + len) return;
+            const type = buf[0] >> 4, body = buf.slice(i, i + len);
+            buf = buf.slice(i + len);
+            if (type === 2) { if (body[1]) { ws.close(); return; } ws.send(packet(0x82, [0, 1, ...str(topic), 0])); }
+            else if (type === 9) { ready = true; ping = setInterval(() => ws.send(new Uint8Array([0xc0, 0])), 30000); onReady(); }
+            else if (type === 3) onData(body.slice(2 + (body[0] << 8 | body[1])));
+          }
+        };
+        ws.onclose = () => { clearInterval(ping); ready = false; onGone(); };
+        return {
+          publish(bytes) { if (ready && ws.readyState === 1) ws.send(packet(0x30, [...str(topic), ...bytes])); },
+          close() { ws.onclose = null; clearInterval(ping); try { ws.close(); } catch (e) {} }
+        };
+      }
+
+      /* ---- Pairing ---- */
+      const gathered = (pc) => new Promise((res) => {   // all network routes in one message
+        if (pc.iceGatheringState === 'complete') return res();
+        setTimeout(res, 3000);
+        pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') res(); });
+      });
+      function drop(l, msg, kind) {
+        if (!l || l.dead) return;
+        l.dead = true;
+        l.timers.forEach(clearInterval);
+        l.relays.forEach((r) => r.close());
+        if (l.onDead) l.onDead();
+        try { if (l.dc) l.dc.close(); } catch (e) {}
+        try { if (l.pc) l.pc.close(); } catch (e) {}
+        if (link === l) { link = null; show('idle'); status(msg, kind); showWaiting(); }
+      }
+
+      async function start(code, hosting) {
+        if (link) drop(link);
+        if (!window.RTCPeerConnection || !(window.crypto && crypto.subtle)) { status('This browser can’t connect to another device. Try Safari, Chrome or Edge.', 'err'); return; }
+        if (navigator.onLine === false) { status('You’re offline. Both devices need internet or Wi-Fi to find each other.', 'err'); return; }
+        const l = link = { relays: [], timers: [], dead: false, pc: null, dc: null, up: false };
+        status('');
+        ui.code.hidden = !hosting;
+        ui.code.textContent = hosting ? `${code.slice(0, 4)}-${code.slice(4)}` : '';
+        ui.waitText.textContent = hosting ? 'Type this on your other device, in this same place. Waiting…' : 'Connecting…';
+        show('wait');
+        ui.cancel.focus();
+        l.timers.push(setTimeout(() => {
+          if (!l.up) drop(l, hosting ? 'That code ran out. Show a new one when you’re ready.' : 'Couldn’t connect. Check the code, that the other device still shows it, and that both are on the same Wi-Fi.', 'err');
+        }, hosting ? CODE_MS : JOIN_MS));
+
+        let sec, mine = null;   // mine: this side's sealed message, sent again until the other side has it
+        try { sec = await secrets(code); } catch (e) { drop(l, 'Something went wrong. Try again.', 'err'); return; }
+        if (l.dead) return;
+        const publish = () => { if (mine && !l.up) l.relays.forEach((r) => r.publish(mine)); };
+        const newPc = () => {
+          l.pc = new RTCPeerConnection({ iceServers: ICE });
+          l.pc.onconnectionstatechange = () => {
+            if (l.pc.connectionState === 'failed') drop(l, l.up ? 'The other device disconnected.' : 'The two devices couldn’t reach each other. Put both on the same Wi-Fi and try again.', 'err');
+          };
+        };
+        let offerId = '', answered = false;
+        async function onData(bytes) {
+          let m;
+          try { m = await unseal(sec.key, bytes); } catch (e) { return; }   // not from someone with the code
+          if (l.dead || l.up || !m || typeof m.sdp !== 'string') return;
+          try {
+            if (hosting && m.k === 'offer') {
+              if (offerId) { if (m.id === offerId) publish(); return; }   // the first device to answer gets the code
+              offerId = m.id;
+              ui.waitText.textContent = `${String(m.name || 'Your other device').slice(0, 40)} is connecting…`;
+              newPc();
+              l.pc.ondatachannel = (e) => wire(l, e.channel, m.name);
+              await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+              await l.pc.setLocalDescription(await l.pc.createAnswer());
+              await gathered(l.pc);
+              if (l.dead) return;
+              mine = await seal(sec.key, { k: 'answer', id: offerId, name: X.deviceName(), sdp: l.pc.localDescription.sdp });
+              publish();
+            } else if (!hosting && m.k === 'answer' && m.id === offerId && !answered) {
+              answered = true;
+              l.peerName = m.name;
+              await l.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
+            }
+          } catch (e) { drop(l, 'The two devices couldn’t connect. Try again with a new code.', 'err'); }
+        }
+        let gone = 0;
+        l.relays = RELAYS.map((url) => relay(url, sec.topic, publish, onData, () => {
+          if (++gone === RELAYS.length && !l.up && !l.pc?.remoteDescription) drop(l, 'Couldn’t reach the internet to find your other device. Check your connection and try again.', 'err');
+        }));
+        if (hosting) return;
+        try {
+          offerId = newCode() + newCode();
+          newPc();
+          wire(l, l.pc.createDataChannel('songs'), '');
+          await l.pc.setLocalDescription(await l.pc.createOffer());
+          await gathered(l.pc);
+          if (l.dead) return;
+          mine = await seal(sec.key, { k: 'offer', id: offerId, name: X.deviceName(), sdp: l.pc.localDescription.sdp });
+          publish();
+          l.timers.push(setInterval(() => { if (!answered) publish(); }, 3000));
+        } catch (e) { drop(l, 'The two devices couldn’t connect. Try again.', 'err'); }
+      }
+
+      /* ---- Connected: either side can send ---- */
+      function wire(l, dc, name) {
+        l.dc = dc;
+        dc.binaryType = 'arraybuffer';
+        dc.bufferedAmountLowThreshold = 1 << 20;
+        const opened = () => {
+          if (l.up || l.dead) return;
+          l.up = true;
+          l.name = String(name || l.peerName || 'your other device').slice(0, 40);
+          l.relays.forEach((r) => r.close());   // not needed any more, and the code is used up
+          l.timers.forEach(clearInterval);
+          ui.peer.textContent = l.name;
+          show('on');
+          status('');
+          X.toast(`Connected to ${l.name}`, 'ok');
+          if (waiting.length) { const files = waiting; waiting = []; sendFiles(files); }
+          showWaiting();
+        };
+        dc.onopen = opened;
+        if (dc.readyState === 'open') opened();
+        dc.onclose = () => drop(l, 'The other device disconnected.');
+
+        const acks = l.acks = new Map();
+        let cur = null, got = 0;
+        l.onDead = () => {
+          if (cur) X.state(cur.row, 'Stopped', 'err');
+          cur = null;
+          acks.forEach((f) => f(false));
+          acks.clear();
+          if (l.unblock) l.unblock();
+          if (l.wake) l.wake();
+        };
+        dc.onmessage = (e) => {
+          if (typeof e.data !== 'string') {
+            if (!cur) return;
+            cur.have += e.data.byteLength;
+            if (cur.have > cur.size) { X.state(cur.row, 'Didn’t arrive properly', 'err'); cur = null; return; }
+            cur.parts.push(e.data);
+            X.state(cur.row, `${X.mb(cur.have)} of ${X.mb(cur.size)}`, null, cur.have / cur.size);
+            return;
+          }
+          let m;
+          try { m = JSON.parse(e.data); } catch (err) { return; }
+          if (m.t === 'file') {
+            const fname = String(m.name || '').replace(/[\\/]/g, '_').slice(0, 200), size = +m.size;
+            cur = null;
+            if (!X.isAudio({ name: fname, type: '' }) || !(size > 0 && size < MAX_FILE)) return;   // songs only
+            cur = { i: m.i, name: fname, size, type: /^audio\//.test(m.type) ? m.type : '', mod: +m.mod || Date.now(), parts: [], have: 0, row: X.row(`From ${l.name}: ${fname}`, ui.xfers) };
+            awake(l);
+          } else if (m.t === 'end') {
+            let ok = false;
+            if (cur && cur.i === m.i && cur.have === cur.size) {
+              const file = new File(cur.parts, cur.name, { type: cur.type, lastModified: cur.mod });
+              const added = window.LocalifyLibrary.addReceived([file]);
+              got += added;
+              ok = true;
+              X.state(cur.row, added ? 'Received' : 'Already in your library', 'ok', 1);
+            } else if (cur) X.state(cur.row, 'Didn’t arrive properly', 'err');
+            cur = null;
+            dc.send(JSON.stringify({ t: 'ack', i: m.i, ok }));
+          } else if (m.t === 'ack') {
+            const f = acks.get(m.i);
+            acks.delete(m.i);
+            if (f) f(m.ok !== false);
+          } else if (m.t === 'done') {
+            X.toast(got ? `Got ${X.plural(got, 'song', 'songs')} from ${l.name}. Look in All Tracks, folder “Received”.` : `Those songs from ${l.name} were already in your library.`, 'ok');
+            got = 0;
+            if (l.wake && !l.sending) l.wake();
+          }
+        };
+      }
+
+      /** Keep the screen on while songs move: a phone that locks itself cuts the connection. */
+      function awake(l) {
+        if (l.wake || !navigator.wakeLock) return;
+        let lock = null, over = false;
+        l.wake = () => { over = true; l.wake = null; if (lock) lock.release().catch(() => {}); };
+        navigator.wakeLock.request('screen').then((x) => { lock = x; if (over) x.release().catch(() => {}); }).catch(() => {});
+      }
+
+      let nextId = 1, chain = Promise.resolve();
+      function sendFiles(files) {
+        const l = link;
+        const rows = files.map((f) => { const r = X.row(`${f.name} → ${l.name}`, ui.xfers); X.state(r, 'Waiting…', null, 0); return r; });
+        const job = async () => {
+          const dc = l.dc;
+          const size = Math.min(CHUNK, (l.pc.sctp && l.pc.sctp.maxMessageSize) || CHUNK);
+          let sent = 0;
+          l.sending = true;
+          awake(l);
+          for (let n = 0; n < files.length; n++) {
+            const f = files[n], row = rows[n];
+            if (l.dead) { X.state(row, 'Not sent', 'err'); continue; }
+            try {
+              const i = nextId++;
+              const acked = new Promise((res) => l.acks.set(i, res));
+              dc.send(JSON.stringify({ t: 'file', i, name: f.name, size: f.size, type: f.type, mod: f.lastModified }));
+              for (let off = 0; off < f.size; off += size) {
+                if (dc.bufferedAmount > 4 << 20) await new Promise((res) => { dc.onbufferedamountlow = l.unblock = res; });
+                const buf = await f.slice(off, off + size).arrayBuffer();
+                if (l.dead) throw new Error('gone');
+                dc.send(buf);
+                X.state(row, `${X.mb(Math.min(f.size, off + size))} of ${X.mb(f.size)}`, null, Math.min(1, (off + size) / f.size));
+              }
+              dc.send(JSON.stringify({ t: 'end', i }));
+              if (!(await acked)) throw new Error('refused');
+              sent++;
+              X.state(row, 'Sent', 'ok', 1);
+            } catch (e) { X.state(row, 'Not sent', 'err'); }
+          }
+          l.sending = false;
+          if (l.dead) return;
+          if (l.wake) l.wake();
+          if (sent) { dc.send(JSON.stringify({ t: 'done' })); X.toast(`Sent ${X.plural(sent, 'song', 'songs')} to ${l.name}`, 'ok'); }
+        };
+        chain = chain.then(job, job);
+      }
+
+      /** Send now if connected, otherwise keep them ready for when a device connects. */
+      function send(list) {
+        const files = Array.from(list).filter((f) => f && f.size && X.isAudio(f));
+        if (!files.length) { status('Pick MP3s or other audio files.', 'err'); return; }
+        if (link && link.up) { sendFiles(files); return; }
+        waiting = waiting.concat(files.filter((f) => !waiting.includes(f)));
+        showWaiting();
+      }
+
+      ui.host.addEventListener('click', () => start(newCode(), true));
+      ui.join.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = ui.codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== CODE_LEN || [...code].some((c) => !ALPHABET.includes(c))) { status('That code doesn’t look right. It has 8 letters and numbers.', 'err'); ui.codeIn.focus(); return; }
+        ui.codeIn.value = '';
+        start(code, false);
+      });
+      ui.cancel.addEventListener('click', () => { drop(link); ui.host.focus(); });
+      ui.off.addEventListener('click', () => { drop(link, 'Disconnected.'); ui.host.focus(); });
+      ui.pick.addEventListener('click', () => ui.files.click());
+      ui.files.addEventListener('change', () => { const f = Array.from(ui.files.files || []); ui.files.value = ''; if (f.length) send(f); });
+      ui.clear.addEventListener('click', () => { waiting = []; showWaiting(); });
+      window.addEventListener('pagehide', (e) => { if (!e.persisted) drop(link); });
+
+      window.LocalifyShare = { send };
+    })();
+  </script>
+  <!-- [/Share] -->
 </body>
 </html>
