@@ -17041,7 +17041,12 @@
         }
       });
 
+      // A click or tap picks its own row. Jumping to the playing song here would scroll the
+      // list mid-click, so the release lands somewhere else and the click is lost.
+      let listPointerAt = 0;
+      dom.tracklistBody.addEventListener('pointerdown', () => { listPointerAt = performance.now(); });
       dom.tracklistBody.addEventListener('focus', () => {
+        if (performance.now() - listPointerAt < 1000) return;
         if (state.focusIndex < 0) {
           const visible = getVisibleTracks();
           const cur = visible.findIndex(t => t.id === state.currentTrackId);
