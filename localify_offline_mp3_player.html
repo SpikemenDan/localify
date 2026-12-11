@@ -2379,7 +2379,7 @@
       .q-grip { opacity: 1; }
       .q-acts { position: static; transform: none; padding: 0; background: none; box-shadow: none; opacity: 1; pointer-events: auto; }
       /* touch: no hover, so keep the row short: Skip and ⋯ (the rest is in the ⋯ menu) */
-      .q-act[data-q="next"], .q-act[data-q="end"], .q-act[data-q="edit"] { display: none; }
+      .q-act[data-q="next"], .q-act[data-q="end"] { display: none; }
     }
 
     /* ==========================================================================
@@ -7878,7 +7878,7 @@
       top: 0;
       right: 0;
       bottom: var(--player-height);
-      width: min(440px, 100vw);
+      width: min(480px, 100vw);
       z-index: 46;
       display: flex;
       flex-direction: column;
@@ -25080,10 +25080,9 @@ self.onmessage = async (e) => {
           ];
         }
 
-        // [Queue] a row in Up Next: its place in the queue first, then the usual song actions
+        // [Queue] a row in Up Next: its place in the queue, and nothing else
         function queueItems(t) {
           const i = qctx.qIndex, first = state.queueIndex + 1, last = state.playQueue.length - 1;
-          const liked = state.likedKeys.has(t.likeKey);
           const arrow = (d) => ic(d);
           return [
             { act: 'q-play', label: 'Play Now', icon: MI.play, kbd: 'Enter' },
@@ -25093,15 +25092,8 @@ self.onmessage = async (e) => {
             { act: 'q-end', label: 'Move to End', icon: arrow('<polyline points="6 8 12 14 18 8"></polyline><line x1="6" y1="19" x2="18" y2="19"></line>'), kbd: 'Alt End', disabled: i >= last, title: 'Already at the end' },
             state.skippedKeys.has(t.likeKey)
               ? { act: 'q-skip', label: 'Unskip', icon: ic('<circle cx="12" cy="12" r="9"></circle><polyline points="8 12 11 15 16 9"></polyline>'), kbd: 'Del' }
-              : { act: 'q-skip', label: 'Skip (Keep Crossed Out)', icon: ic('<circle cx="12" cy="12" r="9"></circle><line x1="5.6" y1="18.4" x2="18.4" y2="5.6"></line>'), kbd: 'Del' },
-            null,
-            { act: 'edit', label: 'Edit Audio', icon: SVG.edit },
-            { act: 'like', label: liked ? 'Remove from Liked Songs' : 'Add to Liked Songs', icon: SVG.heart, on: liked },
-            { act: 'pl', label: 'Add to Playlist', icon: SVG.playlist, chev: true },
-            null,
-            { act: 'album', label: 'Go to Album', icon: LOOKS_SVG.disc(16) },
-            { act: 'artist', label: 'Go to Artist', icon: LOOKS_SVG.person(16) }
-          ];
+              : { act: 'q-skip', label: 'Skip (Keep Crossed Out)', icon: ic('<circle cx="12" cy="12" r="9"></circle><line x1="5.6" y1="18.4" x2="18.4" y2="5.6"></line>'), kbd: 'Del' }
+          ];   // only what you'd do to the queue; editing, liking and playlists live with the song in your library
         }
 
         function items(t) {
@@ -26175,7 +26167,6 @@ self.onmessage = async (e) => {
               <button type="button" class="q-act" data-q="next" tabindex="-1" aria-label="Play Next" title="Play Next"${isNext ? ' hidden' : ''}>${I_NEXT}</button>
               <button type="button" class="q-act" data-q="end" tabindex="-1" aria-label="Move to End" title="Move to End"${lastUp ? ' hidden' : ''}>${I_END}</button>
               <button type="button" class="q-act q-act-skip" data-q="skip" tabindex="-1" aria-pressed="${skipped}" aria-label="${skipped ? 'Unskip' : 'Skip'}" title="${skipped ? 'Unskip: Play It Again (Del)' : 'Skip: Keep It Crossed Out (Del)'}">${I_SKIP}</button>
-              <button type="button" class="q-act" data-q="edit" tabindex="-1" aria-label="Edit Audio" title="Edit Audio">${SVG.edit}</button>
               <button type="button" class="q-act" data-q="more" tabindex="-1" aria-label="More Actions" title="More Actions">${LOOKS_SVG.more}</button>
             </span>` : '';
           return `<li class="${cls}" tabindex="-1"${qIndex >= 0 ? ` data-qindex="${qIndex}"` : ''} data-tid="${escapeHtml(id)}" aria-label="${escapeHtml(label)}">
@@ -26232,13 +26223,21 @@ self.onmessage = async (e) => {
           }
           row.classList.add('is-hot');
           if (prefersReducedMotion()) return;
+          // Title and artist slide as one: same start, same pauses, same timing. Each goes
+          // only as far as it needs to; the longer one sets the pace (~38px/s, plus pauses).
+          const sliding = [];
           for (const box of text.querySelectorAll('.q-title, .q-artist')) {
             const inner = box.firstElementChild;
             if (!inner) continue;
             const over = Math.ceil(inner.getBoundingClientRect().width) - box.clientWidth;   // inline: its full width, clipped or not
-            if (over <= 2) continue;
+            if (over > 2) sliding.push([box, over]);
+          }
+          if (!sliding.length) return;
+          const longest = Math.max(...sliding.map(s => s[1]));
+          const t = Math.max(2.4, (longest + 4) / 38 + 1.6).toFixed(2) + 's';
+          for (const [box, over] of sliding) {
             box.style.setProperty('--q-slide', -(over + 4) + 'px');
-            box.style.setProperty('--q-slide-t', Math.max(2.4, (over + 4) / 38 + 1.6).toFixed(2) + 's');   // ~38px/s, plus pauses
+            box.style.setProperty('--q-slide-t', t);
             box.classList.add('is-sliding');
           }
         }
@@ -26394,7 +26393,6 @@ self.onmessage = async (e) => {
             case 'down': to = qIndex + 1; break;
             case 'end': to = last; break;
             case 'skip': toggleSkipTrack(tid); return;
-            case 'edit': Editor.open(tid, fromMenu ? null : root.querySelector(`.q-row[data-qindex="${qIndex}"] [data-q="edit"]`)); return;
             case 'remove': {
               removeQueueItem(qIndex);
               if (hadFocus) {
