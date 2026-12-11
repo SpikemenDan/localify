@@ -1995,21 +1995,24 @@
       gap: 24px;
     }
 
+    /* The song across the top (cover, then its name with all the width it needs),
+       Up Next underneath. */
     .np-grid {
-      display: grid;
-      grid-template-columns: minmax(260px, 360px) 1fr;
-      gap: 36px;
-      align-items: start;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      width: 100%;
+      max-width: 1120px;
     }
 
     .np-art-card {
-      position: sticky;
-      top: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
+      display: grid;
+      grid-template-columns: clamp(180px, 22vw, 252px) minmax(0, 1fr);
+      align-items: end;
+      gap: 32px;
       min-width: 0;
     }
+    .np-hero-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
     .np-art-stage { position: relative; }
     /* the album colour glows behind the cover and swells with the bass */
@@ -2075,7 +2078,7 @@
     @keyframes npEq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
 
     .np-track-title {
-      font-size: clamp(28px, 3.3vw, 44px);
+      font-size: clamp(30px, 4vw, 56px);
       font-weight: 800;
       letter-spacing: -0.035em;
       line-height: 1.04;
@@ -2115,49 +2118,35 @@
       min-width: 0;
     }
 
-    .visualizer-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .visualizer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .visualizer-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
+    /* A slim live strip under the song's name. It fades out at both ends, and the
+       style switch shows when you point at it. */
+    .visualizer-card { position: relative; }
 
     .visualizer-wrap {
       width: 100%;
-      height: 170px;
-      border-radius: var(--radius-md);
-      background: radial-gradient(circle at 50% 100%, rgba(var(--accent-rgb), 0.14), rgba(0, 0, 0, 0.45));
+      height: 56px;
       overflow: hidden;
       position: relative;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+              mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
     }
+
+    .vis-style {
+      position: absolute;
+      top: -6px;
+      right: 0;
+      height: 26px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      border-radius: var(--radius-full);
+      background: var(--bg-elevated);
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    .visualizer-card:hover .vis-style, .vis-style:focus-visible { opacity: 1; }
+    /* touch: no hover, so the switch sits under the strip instead of over it */
+    @media (hover: none) { .vis-style { position: static; display: block; margin: 6px 0 0 auto; opacity: 1; box-shadow: none; } }
 
     #visualizerCanvas {
       width: 100%;
@@ -4712,13 +4701,7 @@
         grid-template-columns: 1fr;
       }
       .np-art-card {
-        position: static;
-        max-width: 560px;
-        margin: 0 auto;
-        width: 100%;
-        display: grid;
-        grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
-        align-items: end;
+        grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
         gap: 18px 22px;
       }
       .volume-control {
@@ -7352,7 +7335,8 @@
       .hero-banner { padding: 36px 36px 26px; }
       .looks-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
       .looks-grid-wrap { padding: 4px 28px 40px; }
-      .np-grid { grid-template-columns: minmax(300px, 440px) 1fr; gap: 48px; }
+      .np-grid { max-width: 1320px; }
+      .np-art-card { grid-template-columns: 300px minmax(0, 1fr); gap: 40px; }
     }
 
     /* --- Windows PC: crisp scaling, focus, scrollbars --- */
@@ -7937,7 +7921,9 @@
       .q-dur { display: none; }
       #btnQueue { display: none; }   /* phones reach the queue from the full-screen player and Now Playing */
       .now-playing-view { padding: 18px 16px 28px; }
-      .np-art-card { grid-template-columns: 124px minmax(0, 1fr); gap: 14px 16px; }
+      /* phones: the cover on top, then the name with the full width */
+      .np-art-card { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .np-art-stage { width: min(240px, 64vw); }
       .np-track-title { font-size: 23px; }
       .np-track-artist { font-size: 15px; margin-top: 6px; }
       .np-eyebrow { margin-bottom: 6px; }
@@ -9938,11 +9924,20 @@
                   </svg>
                 </div>
               </div>
-              <div class="np-meta">
-                <div class="np-eyebrow"><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="npState">Now Playing</span></div>
-                <h1 class="np-track-title" id="npTitle">No Track Playing</h1>
-                <div class="np-track-artist" id="npArtist">Select a track to start listening</div>
-                <div class="np-track-album" id="npAlbum">Local Library</div>
+              <div class="np-hero-text">
+                <div class="np-meta">
+                  <div class="np-eyebrow"><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="npState">Now Playing</span></div>
+                  <h1 class="np-track-title" id="npTitle">No Track Playing</h1>
+                  <div class="np-track-artist" id="npArtist">Select a track to start listening</div>
+                  <div class="np-track-album" id="npAlbum">Local Library</div>
+                </div>
+                <!-- a slim live spectrum under the song, not a big panel of its own -->
+                <div class="visualizer-card">
+                  <div class="visualizer-wrap">
+                    <canvas id="visualizerCanvas" aria-hidden="true"></canvas>
+                  </div>
+                  <button class="btn-ghost vis-style" id="btnVisStyle" title="Switch between bars and a wave">Style: Bars</button>
+                </div>
               </div>
             </div>
 
@@ -9974,19 +9969,6 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
               </section>
-
-              <div class="visualizer-card">
-                <div class="visualizer-header">
-                  <div class="visualizer-title">
-                    <span class="live-dot"></span>
-                    <span>Audio Spectrum Visualizer</span>
-                  </div>
-                  <button class="btn-ghost" id="btnVisStyle">Style: Bars</button>
-                </div>
-                <div class="visualizer-wrap">
-                  <canvas id="visualizerCanvas"></canvas>
-                </div>
-              </div>
             </div>
           </div>
         </section>
