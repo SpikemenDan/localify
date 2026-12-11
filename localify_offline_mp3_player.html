@@ -4721,7 +4721,6 @@
         align-items: end;
         gap: 18px 22px;
       }
-      .np-art-card .np-edit-actions { grid-column: 1 / -1; }
       .volume-control {
         width: 96px;
       }
@@ -4897,16 +4896,6 @@
       }
     }
 
-    .np-edit-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .np-edit-actions[hidden] {
-      display: none;
-    }
 
     .btn-secondary[aria-disabled="true"] {
       opacity: var(--btn-off);
@@ -9954,10 +9943,6 @@
                 <h1 class="np-track-title" id="npTitle">No Track Playing</h1>
                 <div class="np-track-artist" id="npArtist">Select a track to start listening</div>
                 <div class="np-track-album" id="npAlbum">Local Library</div>
-              </div>
-              <div class="np-edit-actions" id="npEditActions" hidden>
-                <button type="button" class="btn-secondary ed-btn" id="btnNpEdit" title="Open this track in the built-in editor">Edit Audio</button>
-                <button type="button" class="btn-secondary ed-btn" id="btnNpTidy" title="Clean up this song's file name and tags">Tidy Name &amp; Tags</button>
               </div>
             </div>
 
@@ -16452,7 +16437,6 @@
       }
 
       function updateNowPlayingUI() {
-        if (typeof updateEditEntryPoints === 'function') try { updateEditEntryPoints(); } catch (err) { /* modules not ready yet */ }
         const track = state.trackMap.get(state.currentTrackId);
         if (!track) {
           dom.npTitle.textContent = 'No Track Playing';
@@ -24115,20 +24099,10 @@ self.onmessage = async (e) => {
       /* [/AI Tagger] auto-fill */
 
       /* ========================================================================
-         Editor entry points (track rows, Now Playing, player bar)
+         Editor entry points: track rows and the song's ⋯ menu in the library.
+         (Now Playing and the queue stay about listening.)
          ======================================================================== */
-      function updateEditEntryPoints() {
-        const track = state.trackMap.get(state.currentTrackId);
-        $('npEditActions').hidden = !track;
-      }
-
-      $('btnNpEdit').addEventListener('click', (e) => {
-        if (state.currentTrackId) Editor.open(state.currentTrackId, e.currentTarget);
-      });
       // [AI Tagger] entry points
-      $('btnNpTidy').addEventListener('click', (e) => {
-        if (state.currentTrackId) Tagger.openForTrack(state.currentTrackId, e.currentTarget);
-      });
       $('btnTidyHero').addEventListener('click', (e) => Tagger.openForShown(e.currentTarget));
 
       /* [Song Lab] One top-bar popover for changing songs: Tidy names & tags and
