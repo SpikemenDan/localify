@@ -1018,18 +1018,19 @@
     .recent-folder-item.has-sync:hover .recent-folder-info,
     .recent-folder-item.has-sync:focus-within .recent-folder-info { padding-right: 80px; }
     /* Busy or just answered: stays in view (in the accent colour) until the answer fades */
-    .recent-folder-sync.is-checking, .recent-folder-sync.is-done, .recent-folder-sync.has-new {
+    .recent-folder-sync.is-checking, .recent-folder-sync.is-done {
       opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); color: var(--accent);
     }
-    /* New songs from this folder wait in Song Lab: a small dot on the corner of its refresh icon */
-    .recent-folder-sync.has-new::after {
-      content: ""; position: absolute; top: -1px; right: -1px;
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 0 2px var(--bg-base, #121212), 0 0 8px rgba(var(--accent-rgb), 0.7);
+    .recent-folder-sync.has-new { color: var(--accent); }
+    /* New songs from this folder wait in Song Lab: a small dot just left of the folder's icon.
+       The buttons stay tucked away until you point at the folder, like every other row. */
+    .recent-folder-item.has-new::before {
+      content: ""; position: absolute; left: 1px; top: 0; bottom: 0; margin: auto 0;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.7);
       animation: rcDot 1.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes rcDot { 0% { transform: scale(0); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
-    .recent-folder-item:has(.recent-folder-sync.has-new) .recent-folder-info { padding-right: 80px; }
     /* Touch screens have no hover: the folder's buttons stay out */
     @media (hover: none) {
       .recent-folder-item .recent-folder-remove { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
@@ -8527,7 +8528,7 @@
       .hero-tool:hover svg, .search-box:hover .search-icon, .search-box:focus-within .search-icon,
       .lp-chip:hover .lp-avatar { transform: none; }
       .hero-tool.is-on svg, .focus-btn:hover svg, .focus-btn[aria-expanded="true"] svg,
-      .hero-tool.is-checking svg, .recent-folder-sync.is-checking svg, .is-done > .rc-tick, .recent-folder-sync.has-new::after,
+      .hero-tool.is-checking svg, .recent-folder-sync.is-checking svg, .is-done > .rc-tick, .recent-folder-item.has-new::before,
       .search-clear.visible { animation: none; }
       .recent-folder-sync svg { transition: none; }
       .recent-folder-sync:hover svg { transform: none; }
@@ -14534,8 +14535,10 @@
           return;
         }
         dom.recentFoldersSection.style.display = 'block';
-        dom.recentFoldersList.innerHTML = state.recentFolders.map(f => `
-          <div class="recent-folder-item has-sync" role="button" tabindex="0" data-folder-name="${escapeHtml(f.name)}" aria-label="${supportsDirectoryPicker ? 'Open folder' : 'Check for new songs in'} ${escapeHtml(folderLabel(f.name))}">
+        dom.recentFoldersList.innerHTML = state.recentFolders.map(f => {
+          const fresh = SongLog.newIn(f.name);   // [Folder recheck] new songs waiting in Song Lab: a dot left of the icon
+          return `
+          <div class="recent-folder-item has-sync${fresh ? ' has-new' : ''}" role="button" tabindex="0" data-folder-name="${escapeHtml(f.name)}" aria-label="${supportsDirectoryPicker ? 'Open folder' : 'Check for new songs in'} ${escapeHtml(folderLabel(f.name))}${fresh ? `, ${fresh} new ${fresh === 1 ? 'song' : 'songs'}` : ''}">
             ${folderIconHTML(f.name)}
             <div class="recent-folder-info">
               <div class="recent-folder-name" title="${escapeHtml(folderLabel(f.name) === f.name ? f.name : folderLabel(f.name) + ' (' + f.name + ')')}">${escapeHtml(folderLabel(f.name))}</div>
@@ -14544,7 +14547,8 @@
             ${recheckButtonHTML(f.name)}
             <button class="recent-folder-remove recent-folder-edit" data-edit-folder="${escapeHtml(f.name)}" title="Rename or Restyle" aria-label="Edit ${escapeHtml(folderLabel(f.name))}">${SVG.edit}</button>
             <button class="recent-folder-remove recent-folder-del" data-remove-folder="${escapeHtml(f.name)}" title="Remove Folder" aria-label="Remove ${escapeHtml(folderLabel(f.name))}">${SVG.trash}</button>
-          </div>`).join('');
+          </div>`;
+        }).join('');
       }
 
       /* ---- Reconnect previously-loaded folders on startup ---- */
